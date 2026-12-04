@@ -1964,7 +1964,10 @@ test("the header shows the learner's short name and photo; photos can be added a
     await accountLink.click();
 
     // Settings: sections menu, then add a photo. It's made into a small square in the browser.
-    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(7);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(8);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
     await expect(page.getByRole("img", { name: "Your initials, Test learner" })).toBeVisible();
     const canvasPng = await page.evaluate(async () => {
       const c = document.createElement("canvas");
@@ -2258,3 +2261,66 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
   }
 });
 
+
+test("support: search the help centre, send a request as a guest and as a learner, reply and mark it solved", async ({ browser }) => {
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const guestEmail = `qa-support-${randomUUID()}@example.com`;
+  try {
+    // Anyone can search the help centre and send a request.
+    const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await guest.newPage();
+    await page.goto("/support");
+    await expect(page.getByRole("heading", { name: "How can we help?", level: 1 })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.getByLabel("Search the help centre").fill("refund");
+    await expect(page.getByText(/answers? found/)).toBeVisible();
+    await expect(page.getByText("Can I get a refund?")).toBeVisible();
+    await expect(page.getByText("How do I delete my account?")).toHaveCount(0);
+    await page.getByLabel("Search the help centre").fill("");
+    await page.getByLabel("Your email").fill(guestEmail);
+    await page.getByLabel("What is it about?").selectOption("account");
+    await page.getByLabel("Subject").fill("Can't log in");
+    await page.getByLabel("Your message").fill("I never got the confirmation email.");
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByText(/Your request number is #\d+/)).toBeVisible();
+    const [saved] = await sql`SELECT category, learner_id FROM support_tickets WHERE email = ${guestEmail}`;
+    expect(saved).toMatchObject({ category: "account", learner_id: null });
+    await guest.close();
+
+    // A learner follows their request, replies, and marks it solved.
+    const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await signIn(context);
+    const lpage = await context.newPage();
+    await lpage.goto("/support?about=payments#contact");
+    await expect(lpage.getByLabel("What is it about?")).toHaveValue("payments");
+    await lpage.getByLabel("Subject").fill("Chapter 2 is locked");
+    await lpage.getByLabel("Your message").fill("I bought the course but Chapter 2 is still locked.");
+    await lpage.getByRole("button", { name: "Send request" }).click();
+    await expect(lpage).toHaveURL(/\/support\/requests\/\d+\?notice=sent/);
+    await expect(lpage.getByRole("heading", { name: "Chapter 2 is locked", level: 1 })).toBeVisible();
+    await expect(lpage.getByText("Waiting for us")).toBeVisible();
+    expect((await new AxeBuilder({ page: lpage }).analyze()).violations).toEqual([]);
+    const number = Number(new URL(lpage.url()).pathname.split("/").pop());
+    // The team replies (straight into the database here; the admin test covers the admin side).
+    const [t] = await sql`SELECT id FROM support_tickets WHERE number = ${number}`;
+    await sql`INSERT INTO support_messages(ticket_id, author, admin_name, body) VALUES(${t.id}, 'team', 'Esther Okafor', 'It is open now. Sorry!')`;
+    await sql`UPDATE support_tickets SET status = 'waiting' WHERE id = ${t.id}`;
+    await lpage.reload();
+    await expect(lpage.getByText("It is open now. Sorry!")).toBeVisible();
+    await expect(lpage.getByText(/Esther, Buggle Learn/)).toBeVisible();
+    await lpage.getByLabel("Your message").fill("Thank you, it works.");
+    await lpage.getByRole("button", { name: "Send reply" }).click();
+    await expect(lpage.getByText("Reply sent.")).toBeVisible();
+    await lpage.getByRole("button", { name: /My problem is solved/ }).click();
+    await expect(lpage.getByText(/Marked as solved/)).toBeVisible();
+    await expect(lpage.getByText("Solved", { exact: true })).toBeVisible();
+    await lpage.goto("/support/requests");
+    await expect(lpage.getByRole("link", { name: new RegExp(`#${number} · Chapter 2 is locked`) })).toBeVisible();
+    expect((await new AxeBuilder({ page: lpage }).analyze()).violations).toEqual([]);
+    await context.close();
+  } finally {
+    await sql`DELETE FROM support_tickets WHERE email = ${guestEmail}`;
+    await sql.end();
+  }
+});

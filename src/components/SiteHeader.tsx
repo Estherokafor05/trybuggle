@@ -96,7 +96,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={`rounded-full px-4 py-2 transition-colors ${
+                className={`whitespace-nowrap rounded-full px-3 py-2 transition-colors xl:px-4 ${
                   current
                     ? "bg-navy text-white"
                     : "text-muted hover:bg-lavender hover:text-navy"

@@ -6,6 +6,7 @@ import { card, certificateName, shortDate } from "@/components/admin/format";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { overview, requireAdmin } from "@/server/admin";
 import { money } from "@/server/pricing";
+import { supportCounts } from "@/server/support";
 
 export const metadata: Metadata = { title: "Overview" };
 
@@ -22,7 +23,7 @@ function Tile({ label, value, detail, tone = "bg-white border border-line" }: { 
 export default async function AdminOverviewPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const admin = await requireAdmin();
   const { notice } = await searchParams;
-  const data = await overview();
+  const [data, support] = await Promise.all([overview(), supportCounts(admin.user.id)]);
   const passRate = data.checksTaken ? Math.round((data.checksPassed / data.checksTaken) * 100) : 0;
   return (
     <AdminShell current="/admin" email={admin.user.email}>
@@ -49,9 +50,12 @@ export default async function AdminOverviewPage({ searchParams }: { searchParams
           <p className="mt-2 font-display text-3xl font-bold">{data.forumWeek}</p>
           <p className="mt-1 text-sm text-ink">{data.openReports} reports waiting</p>
         </Link>
-        <Link href="/admin/learners" className="rounded-3xl border border-line bg-white p-5 hover:bg-lavender">
-          <p className="text-sm font-semibold text-navy">🔎 Find a learner</p>
-          <p className="mt-2 text-sm text-ink">Everything about one person: progress, purchases, settings, forum, and changes you can make.</p>
+        <Link href="/admin/support" className="rounded-3xl border border-line bg-white p-5 hover:bg-lavender">
+          <p className="text-sm font-semibold text-navy">🛟 Support</p>
+          <p className="mt-2 font-display text-3xl font-bold">{support.open}</p>
+          <p className="mt-1 text-sm text-ink">
+            {support.open === 1 ? "request needs" : "requests need"} a reply{support.urgent ? `, ${support.urgent} urgent` : ""}
+          </p>
         </Link>
       </section>
 

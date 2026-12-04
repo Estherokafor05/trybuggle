@@ -54,3 +54,67 @@ export async function sendAccountEmail(email: AccountEmail) {
   });
   if (!response.ok) throw new Error(`Email could not be sent (status ${response.status}).`);
 }
+
+// ---------------------------------------------------------------------------
+// Other emails (customer support). These never stop what the person is doing:
+// if an email can't be sent, it's logged and the request still goes through.
+
+export interface NoticeEmail {
+  to: string | string[];
+  subject: string;
+  heading: string;
+  /** Plain text; line breaks are kept. */
+  message: string;
+  /** A quoted message, such as a support reply. Plain text; line breaks are kept. */
+  quote?: string;
+  action?: { label: string; url: string };
+  /** Where replies by email go, such as the support inbox. */
+  replyTo?: string;
+}
+
+export function renderNotice(email: NoticeEmail) {
+  const text = [email.heading, email.message, email.quote ? email.quote.replace(/^/gm, "> ") : null, email.action ? `${email.action.label}: ${email.action.url}` : null, "Buggle Learn"]
+    .filter(Boolean)
+    .join("\n\n");
+  const para = (s: string) => escape(s).replace(/\n/g, "<br>");
+  const html = `<!doctype html><html><body style="margin:0;background:#f6f5fb;font-family:Arial,Helvetica,sans-serif;color:#17243c">
+<div style="max-width:560px;margin:0 auto;padding:32px 24px">
+<p style="font-weight:bold;font-size:18px;margin:0 0 24px">Buggle Learn</p>
+<div style="background:#ffffff;border-radius:16px;padding:28px">
+<h1 style="font-size:22px;margin:0 0 12px">${escape(email.heading)}</h1>
+<p style="font-size:16px;line-height:1.6;margin:0 0 20px">${para(email.message)}</p>
+${email.quote ? `<div style="border-left:4px solid #b9a8f5;background:#f6f5fb;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.6;margin:0 0 24px">${para(email.quote)}</div>` : ""}
+${email.action ? `<a href="${escape(email.action.url)}" style="display:inline-block;background:#17243c;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:999px">${escape(email.action.label)}</a>` : ""}
+</div>
+</div></body></html>`;
+  return { text, html };
+}
+
+/** Sends a notice. Returns false (and logs) instead of failing. */
+export async function sendNotice(email: NoticeEmail): Promise<boolean> {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    console.warn(`[email not sent: no RESEND_API_KEY] ${email.subject}`);
+    return false;
+  }
+  try {
+    const { text, html } = renderNotice(email);
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: process.env.EMAIL_FROM || "Buggle Learn <onboarding@resend.dev>",
+        to: Array.isArray(email.to) ? email.to : [email.to],
+        subject: email.subject,
+        text,
+        html,
+        ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+      }),
+    });
+    if (!response.ok) throw new Error(`status ${response.status}`);
+    return true;
+  } catch (error) {
+    console.error(`[email not sent] ${email.subject}: ${error instanceof Error ? error.message : "unknown error"}`);
+    return false;
+  }
+}

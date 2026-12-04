@@ -27,6 +27,7 @@ import { googleAuthConfigured } from "@/lib/auth-configured";
 import { authMessage, notices } from "@/lib/auth-messages";
 import { db } from "@/server/database";
 import { learnerPortalAction, refundAction } from "@/app/actions/deep-dive";
+import { myTickets } from "@/server/support";
 import { myPurchases } from "@/server/learner-payments";
 import { money } from "@/server/pricing";
 import { hiddenFromLeaderboard } from "@/server/rewards";
@@ -45,6 +46,7 @@ const SECTIONS = [
   { id: "language", label: "Language", icon: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm-7 7h14M10 3c2 2 2.8 4.5 2.8 7S12 15 10 17c-2-2-2.8-4.5-2.8-7S8 5 10 3Z" },
   { id: "appearance", label: "Appearance", icon: "M16 12.3A6.5 6.5 0 0 1 7.7 4a6.5 6.5 0 1 0 8.3 8.3Z" },
   { id: "purchases", label: "Purchases", icon: "M3 6.5h14v9H3zM3 9h14M6 13h3" },
+  { id: "help", label: "Help and support", icon: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM7.9 7.8a2.2 2.2 0 0 1 4.2.9c0 1.5-2.1 1.8-2.1 3.1M10 14.2h.01" },
   { id: "data", label: "Your data", icon: "M4 5.5C4 4.1 6.7 3 10 3s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Zm0 0v9C4 15.9 6.7 17 10 17s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" },
   { id: "leave", label: "Sign out or delete", icon: "M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M13 13.5 16.5 10 13 6.5M16.5 10H8" },
 ];
@@ -90,10 +92,12 @@ export default async function AccountPage({
   const google = accounts.find((a) => a.providerId === "google");
   const [pref] = await db()`SELECT locale FROM learner_preferences WHERE learner_id = ${session.user.id}`.catch(() => []);
   const locale = isLocale(pref?.locale) ? pref.locale : DEFAULT_LOCALE;
-  const [hidden, purchases] = await Promise.all([
+  const [hidden, purchases, tickets] = await Promise.all([
     hiddenFromLeaderboard(session.user.id).catch(() => false),
     myPurchases(session.user.id).catch(() => []),
+    myTickets(session.user.id).catch(() => []),
   ]);
+  const openTickets = tickets.filter((t) => t.status !== "closed").length;
   const subscription = purchases.find((p) => p.kind === "all_access");
   const methods = [password && "email and password", google && "Google"].filter(Boolean).join(" or ");
 
@@ -379,6 +383,27 @@ export default async function AccountPage({
                 . A bought course can be refunded until you start its paid chapters. All-access can be cancelled any time; it stays open until the end of the time
                 you&apos;ve paid for.
               </p>
+            </Section>
+
+            <Section id="help" title="Help and support" intro="Quick answers, and a real person when you need one.">
+              <ul className="mt-4 grid gap-2 sm:grid-cols-3">
+                {[
+                  { href: "/support", label: "Search the help centre", note: "Answers to common questions" },
+                  { href: "/support#contact", label: "Send us a request", note: "We reply by email" },
+                  {
+                    href: "/support/requests",
+                    label: "Your requests",
+                    note: tickets.length ? `${openTickets} open, ${tickets.length - openTickets} solved` : "None yet",
+                  },
+                ].map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="flex h-full min-h-11 flex-col rounded-2xl border border-line bg-white p-4 hover:bg-lavender">
+                      <span className="font-semibold text-navy">{l.label}</span>
+                      <span className="text-sm text-muted">{l.note}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </Section>
 
             <Section id="data" title="Your data" intro="What we keep for your account.">

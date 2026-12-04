@@ -22,6 +22,7 @@ const en = {
   "footer.organisations": "For organisations",
   "footer.pricing": "Prices",
   "footer.gifts": "Gifts",
+  "footer.help": "Help",
   "footer.privacy": "Privacy",
   "footer.nav": "Footer navigation",
 };
