@@ -1,0 +1,373 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 4 December 2026",
+  "duration": 152,
+  "audioDuration": 149.55,
+  "scenes": [
+    {
+      "id": "word",
+      "title": "Word has spread",
+      "description": "After the open day, people at the community centre say that Maya knows about AI.",
+      "start": 0,
+      "end": 9.19
+    },
+    {
+      "id": "spreadsheet",
+      "title": "A messy spreadsheet",
+      "description": "Grace, a new volunteer, arrives early. Rosa gives her a members spreadsheet with duplicates and phone numbers in the wrong columns.",
+      "start": 9.19,
+      "end": 23.97
+    },
+    {
+      "id": "paste",
+      "title": "The whole list",
+      "description": "Grace pastes the full members list, with names, phone numbers, home addresses and notes about who needs help getting to the centre, into an AI chat tool and is about to press Send.",
+      "start": 23.97,
+      "end": 43.92
+    },
+    {
+      "id": "choice",
+      "title": "What should Grace do?",
+      "description": "The learner is asked what Grace should do before she sends the message.",
+      "start": 43.92,
+      "end": 50.04
+    },
+    {
+      "id": "stop",
+      "title": "Has that gone yet?",
+      "description": "Maya stops Grace and explains that what you send to an online chat tool goes to the company running it, which may keep it, have staff review it or use it to improve the AI.",
+      "start": 50.04,
+      "end": 77.85
+    },
+    {
+      "id": "rewrite",
+      "title": "A better request",
+      "description": "Grace deletes the unsent message. With Maya, she asks how to remove duplicates using a few made-up rows, then follows the steps in the centre's own spreadsheet.",
+      "start": 77.85,
+      "end": 109.29
+    },
+    {
+      "id": "settings",
+      "title": "The privacy settings",
+      "description": "Maya shows Grace privacy settings: stopping chats being used for training, and temporary chats. Keeping a chat out of your history does not necessarily mean nothing is stored.",
+      "start": 109.29,
+      "end": 124.34
+    },
+    {
+      "id": "before",
+      "title": "Before you paste",
+      "description": "Check what is in a message before you paste it. Keep passwords, bank codes and card details out, and check which tools your workplace allows.",
+      "start": 124.34,
+      "end": 141.81
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something to ask AI and how to explain it with made-up details.",
+      "start": 141.81,
+      "end": 152
+    }
+  ],
+  "cues": [
+    {
+      "scene": "word",
+      "text": "The open day is over, and word has spread around the community centre.",
+      "start": 0.12,
+      "end": 3.74,
+      "index": 0
+    },
+    {
+      "scene": "word",
+      "text": "“If you need help with something, ask Maya. She knows about AI.”",
+      "start": 4.8,
+      "end": 8.8,
+      "index": 1
+    },
+    {
+      "scene": "spreadsheet",
+      "text": "On Monday morning, a new volunteer called Grace arrives early.",
+      "start": 9.58,
+      "end": 13.58,
+      "index": 2
+    },
+    {
+      "scene": "spreadsheet",
+      "text": "Rosa gives her a spreadsheet to tidy.",
+      "start": 14.18,
+      "end": 16.34,
+      "index": 3
+    },
+    {
+      "scene": "spreadsheet",
+      "text": "Some members are listed twice.",
+      "start": 16.94,
+      "end": 18.62,
+      "index": 4
+    },
+    {
+      "scene": "spreadsheet",
+      "text": "Phone numbers are in the wrong columns.",
+      "start": 19,
+      "end": 20.94,
+      "index": 5
+    },
+    {
+      "scene": "spreadsheet",
+      "text": "Grace can see this taking all morning.",
+      "start": 21.48,
+      "end": 23.72,
+      "index": 6
+    },
+    {
+      "scene": "paste",
+      "text": "Then she has an idea.",
+      "start": 24.22,
+      "end": 25.68,
+      "index": 7
+    },
+    {
+      "scene": "paste",
+      "text": "“I could ask that AI tool Maya uses.”",
+      "start": 26.24,
+      "end": 28.78,
+      "index": 8
+    },
+    {
+      "scene": "paste",
+      "text": "She copies the list and pastes it into a chat.",
+      "start": 29.36,
+      "end": 32.06,
+      "index": 9
+    },
+    {
+      "scene": "paste",
+      "text": "Names. Phone numbers. Home addresses.",
+      "start": 32.56,
+      "end": 35.02,
+      "index": 10
+    },
+    {
+      "scene": "paste",
+      "text": "Even the notes about who needs help getting to the centre.",
+      "start": 35.46,
+      "end": 37.9,
+      "index": 11
+    },
+    {
+      "scene": "paste",
+      "text": "She types, “Please tidy this list.”",
+      "start": 38.88,
+      "end": 41.38,
+      "index": 12
+    },
+    {
+      "scene": "paste",
+      "text": "Her finger moves towards Send.",
+      "start": 41.78,
+      "end": 43.66,
+      "index": 13
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. What should Grace do before she sends it?",
+      "start": 44.18,
+      "end": 47.44,
+      "index": 14
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 47.9,
+      "end": 49.76,
+      "index": 15
+    },
+    {
+      "scene": "stop",
+      "text": "“Grace, has that gone yet?” Maya asks.",
+      "start": 50.32,
+      "end": 53.14,
+      "index": 16
+    },
+    {
+      "scene": "stop",
+      "text": "“Not yet. Why?”",
+      "start": 53.52,
+      "end": 54.7,
+      "index": 17
+    },
+    {
+      "scene": "stop",
+      "text": "“You’ve put everyone’s personal details in there.”",
+      "start": 55.26,
+      "end": 57.8,
+      "index": 18
+    },
+    {
+      "scene": "stop",
+      "text": "Grace looks at the screen.",
+      "start": 58.34,
+      "end": 59.6,
+      "index": 19
+    },
+    {
+      "scene": "stop",
+      "text": "“But I’m only asking it to fix the spreadsheet.”",
+      "start": 60.04,
+      "end": 62.48,
+      "index": 20
+    },
+    {
+      "scene": "stop",
+      "text": "“When you send something to an online chat tool, you’re sending it to the company running it,” Maya explains.",
+      "start": 63.02,
+      "end": 68.98,
+      "index": 21
+    },
+    {
+      "scene": "stop",
+      "text": "“Depending on the service and its settings, it may keep what you send.",
+      "start": 69.38,
+      "end": 73.16,
+      "index": 22
+    },
+    {
+      "scene": "stop",
+      "text": "Some chats may be reviewed by staff or used to improve the AI.”",
+      "start": 73.64,
+      "end": 77.52,
+      "index": 23
+    },
+    {
+      "scene": "rewrite",
+      "text": "Grace deletes the unsent message.",
+      "start": 78.18,
+      "end": 80.16,
+      "index": 24
+    },
+    {
+      "scene": "rewrite",
+      "text": "Together, they write a new request.",
+      "start": 80.56,
+      "end": 82.66,
+      "index": 25
+    },
+    {
+      "scene": "rewrite",
+      "text": "“I have a spreadsheet with names in one column and phone numbers in another. Some rows appear twice. How can I find and remove the duplicates?”",
+      "start": 83.2,
+      "end": 91.74,
+      "index": 26
+    },
+    {
+      "scene": "rewrite",
+      "text": "This time, they include a few made-up rows to show the problem.",
+      "start": 92.32,
+      "end": 95.7,
+      "index": 27
+    },
+    {
+      "scene": "rewrite",
+      "text": "The tool explains what to do.",
+      "start": 96.18,
+      "end": 97.84,
+      "index": 28
+    },
+    {
+      "scene": "rewrite",
+      "text": "Grace follows the steps in the centre’s spreadsheet.",
+      "start": 98.3,
+      "end": 100.96,
+      "index": 29
+    },
+    {
+      "scene": "rewrite",
+      "text": "The real member details stay in the centre’s own system.",
+      "start": 101.38,
+      "end": 104.64,
+      "index": 30
+    },
+    {
+      "scene": "rewrite",
+      "text": "“So I can get help without sending the actual list?”",
+      "start": 105.16,
+      "end": 107.84,
+      "index": 31
+    },
+    {
+      "scene": "rewrite",
+      "text": "“Exactly.”",
+      "start": 108.2,
+      "end": 108.96,
+      "index": 32
+    },
+    {
+      "scene": "settings",
+      "text": "Later, Maya shows her the privacy settings.",
+      "start": 109.62,
+      "end": 112.38,
+      "index": 33
+    },
+    {
+      "scene": "settings",
+      "text": "Some tools let you stop your chats being used for training.",
+      "start": 112.86,
+      "end": 115.94,
+      "index": 34
+    },
+    {
+      "scene": "settings",
+      "text": "Some offer temporary chats.",
+      "start": 116.38,
+      "end": 118.1,
+      "index": 35
+    },
+    {
+      "scene": "settings",
+      "text": "The options vary, and keeping a chat out of your history doesn’t necessarily mean nothing is stored.",
+      "start": 118.56,
+      "end": 124.08,
+      "index": 36
+    },
+    {
+      "scene": "before",
+      "text": "Before you paste, check what’s in the message.",
+      "start": 124.6,
+      "end": 127.04,
+      "index": 37
+    },
+    {
+      "scene": "before",
+      "text": "A complaint email, a CV or a screenshot might contain details you’ve forgotten are there.",
+      "start": 127.44,
+      "end": 132.88,
+      "index": 38
+    },
+    {
+      "scene": "before",
+      "text": "Keep passwords, bank codes and card details out.",
+      "start": 133.4,
+      "end": 136.72,
+      "index": 39
+    },
+    {
+      "scene": "before",
+      "text": "For private information from work, check which tools your workplace allows.",
+      "start": 137.16,
+      "end": 141.5,
+      "index": 40
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of something you might ask AI to help with.",
+      "start": 142.12,
+      "end": 145.76,
+      "index": 41
+    },
+    {
+      "scene": "turn",
+      "text": "Could you explain the problem using made-up details instead?",
+      "start": 146.18,
+      "end": 149.4,
+      "index": 42
+    }
+  ]
+}

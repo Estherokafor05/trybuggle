@@ -116,7 +116,7 @@ export const modules: Module[] = [
       "Protect your information, your money and the people you care about, now that AI makes scams and fake content easier to produce.",
     outcome: "A one-page safety checklist to use yourself and share with family and colleagues.",
     track: "foundations",
-    status: "planned",
+    status: "next",
     handsOn: false,
     lessons: [
       { slug: "the-volunteer-list", title: "The Volunteer List", summary: "What happens to what you type into a chat tool, and what never to share." },

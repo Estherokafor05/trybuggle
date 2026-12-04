@@ -9,6 +9,8 @@ const exampleAnswers: Record<string, string> = {
     "My phone's alarm follows set instructions. My music app's suggestions might learn from what I play. Before I call something AI, I would ask what it actually does and how it decides.",
   "what-ai-can-do":
     "AI could help me draft emails. I would always check names, dates and prices. A decision about someone's job or health is one I would keep for a person.",
+  "the-volunteer-list":
+    "I always take out names, phone numbers and addresses before I paste. To get help with a letter to my landlord, I would write \u201cmy landlord\u201d and \u201cmy flat\u201d instead of their name and my address.",
   "the-grant-that-didnt-exist":
     "I might ask a chat tool whether I can claim back the cost of a cancelled train. I would use the answer to learn what to ask, then check the train company's own refund page or an official consumer advice service.",
   "thirty-pages-by-friday":
