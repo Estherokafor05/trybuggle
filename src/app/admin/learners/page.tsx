@@ -13,7 +13,7 @@ export default async function AdminLearnersPage({ searchParams }: { searchParams
   return (
     <AdminShell current="/admin/learners" email={admin.user.email}>
       <AdminHeading title="Learners" intro="Find a learner by email or name to see their progress, results and certificates." />
-      <form className="mb-5 flex flex-col gap-2 sm:flex-row" role="search">
+      <form className="mb-5 flex flex-col gap-2 sm:flex-row" role="search" aria-label="Search this list">
         <label className="sr-only" htmlFor="q">
           Search learners
         </label>
