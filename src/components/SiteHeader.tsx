@@ -31,11 +31,6 @@ const NAV = [
     label: "nav.forum" as MessageKey,
     match: (p: string) => p.startsWith("/forum"),
   },
-  {
-    href: "/support",
-    label: "nav.help" as MessageKey,
-    match: (p: string) => p.startsWith("/support"),
-  },
 ];
 
 export function SiteHeader() {

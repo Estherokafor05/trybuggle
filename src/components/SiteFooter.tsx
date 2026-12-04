@@ -28,7 +28,10 @@ export function SiteFooter() {
           <Link href="/gift" className="hover:text-brand">
             {t("footer.gifts")}
           </Link>
-          <Link href="/support" className="hover:text-brand">
+          <Link href="/support" className="inline-flex items-center gap-1.5 hover:text-brand">
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM7.9 7.8a2.2 2.2 0 0 1 4.2.9c0 1.5-2.1 1.8-2.1 3.1M10 14.2h.01" />
+            </svg>
             {t("footer.help")}
           </Link>
           <Link href="/verify" className="hover:text-brand">

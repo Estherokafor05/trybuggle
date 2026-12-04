@@ -1964,7 +1964,10 @@ test("the header shows the learner's short name and photo; photos can be added a
     await accountLink.click();
 
     // Settings: sections menu, then add a photo. It's made into a small square in the browser.
-    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(7);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(8);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
     await expect(page.getByRole("img", { name: "Your initials, Test learner" })).toBeVisible();
     const canvasPng = await page.evaluate(async () => {
       const c = document.createElement("canvas");
