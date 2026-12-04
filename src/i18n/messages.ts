@@ -9,6 +9,8 @@ const en = {
   "nav.modules": "All modules",
   "nav.forum": "Forum",
   "nav.dashboard": "Dashboard",
+  "nav.myLearning": "My learning",
+  "nav.deepDive": "Deep Dive",
   "nav.account": "Your account",
   "nav.logIn": "Log in",
   "nav.signUp": "Sign up",
