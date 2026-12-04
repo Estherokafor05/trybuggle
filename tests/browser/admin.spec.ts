@@ -101,7 +101,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByLabel("6-digit code").fill(await code());
   await page.getByRole("button", { name: "Turn it on" }).click();
   await expect(page.getByText("Your authenticator app is set up.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Hello, Ada" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back, Ada" })).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
@@ -110,7 +110,22 @@ test("admins are separate, set up with an authenticator app, and can change chec
   expect(cookies.some((c) => /^(__Secure-)?buggle-admin\.session_token$/.test(c.name))).toBe(true);
   expect(cookies.some((c) => /better-auth/.test(c.name))).toBe(false);
 
-  // Course editor: change Lesson 1's pass mark and tries.
+  // The overview charts each have their numbers as a table for screen readers.
+  await expect(page.getByRole("heading", { name: "New learners" })).toBeVisible();
+  await expect(page.locator("table caption", { hasText: "New learners per day" })).toHaveCount(1);
+  await expect(page.getByRole("list", { name: /How far learners get/ })).toBeVisible();
+
+  // Search from the top bar finds a learner by email.
+  await page.getByRole("searchbox", { name: /Search learners/ }).fill(email);
+  await page.getByRole("searchbox", { name: /Search learners/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Learners" })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(email) })).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+
+  // Course editor: change Lesson 1's pass mark and tries. On a phone the menu slides out.
+  await page.getByRole("button", { name: "Open the menu" }).click();
+  await expect(page.getByRole("dialog", { name: "Admin menu" })).toBeVisible();
   await page.getByRole("navigation", { name: "Admin menu" }).getByRole("link", { name: "Course" }).click();
   await expect(page.getByRole("heading", { name: "AI Literacy", level: 1 })).toBeVisible();
   await page.locator("#check-what-counts-as-ai summary").click();
@@ -269,7 +284,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   for (const label of ["Changed check settings", "Invited an admin", "Joined the admin team", "Set up their authenticator app", "Changed learner prices", "Gave a learner Deep Dive access", "Gave or ended an organisation's plan", "Replied to and solved a support request"])
     await expect(page.getByText(label).first()).toBeVisible();
 
-  // Sign out, then sign in: password, then a code.
+  // Sign out (from the menu, on a phone), then sign in: password, then a code.
+  await page.getByRole("button", { name: "Open the menu" }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("You've signed out of the admin area.")).toBeVisible();
   await page.goto(base + "/admin");
@@ -283,7 +299,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.waitForTimeout(((30 - (Math.floor(Date.now() / 1000) % 30)) % 30) * 1000 + 1000);
   await page.getByLabel("6-digit code").fill(await code());
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Hello, Ada" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome back, Ada" })).toBeVisible();
 
   // Set-up is closed now that admins exist.
   await page.goto(base + "/admin/setup");

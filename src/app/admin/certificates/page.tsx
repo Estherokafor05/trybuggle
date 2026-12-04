@@ -25,7 +25,7 @@ export default async function AdminCertificatesPage({
         title="Certificates"
         intro="Find a certificate by ID or name. Withdrawing one makes its public check page say it no longer counts. You can restore it later."
       />
-      <form className="mb-5 flex flex-col gap-2 sm:flex-row" role="search">
+      <form className="mb-5 flex flex-col gap-2 sm:flex-row" role="search" aria-label="Search this list">
         <label className="sr-only" htmlFor="q">
           Search certificates
         </label>
