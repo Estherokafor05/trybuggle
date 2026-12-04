@@ -102,7 +102,14 @@ export default async function PricingPage() {
           </li>
         </ul>
 
-        <p className="mt-3 rounded-2xl bg-blush p-4 text-sm text-ink">🎁 Coming soon: buy a course or all-access as a gift for a friend.</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush p-4 text-sm text-ink">
+          <p>
+            🎁 <b>Gifts:</b> give a course to keep for good, or all-access for a month or a year. Paid once, sent as a gift code.
+          </p>
+          <Link href="/gift" className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-semibold text-navy hover:bg-lavender">
+            Give a gift
+          </Link>
+        </div>
 
         <h2 className="mt-10 text-2xl font-bold">👥 For organisations</h2>
         <ul className="mt-4 grid gap-4 md:grid-cols-3">
@@ -123,7 +130,10 @@ export default async function PricingPage() {
             See organisation plans
           </Link>
         </p>
-        <p className="mt-3 rounded-2xl bg-blush p-4 text-sm text-ink">🎁 Coming soon: organisations buying single courses for their colleagues, to keep for good.</p>
+        <p className="mt-3 rounded-2xl bg-blush p-4 text-sm text-ink">
+          🎁 <b>Places on a course:</b> organisations can also buy places on a single course for colleagues, with or without a plan, to keep for good. Same price
+          per place as one course{prices?.course.active ? ` (${money(prices.course.amount)})` : ""}.
+        </p>
       </main>
       <SiteFooter />
     </>

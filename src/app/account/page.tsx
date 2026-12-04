@@ -316,7 +316,7 @@ export default async function AccountPage({
               </div>
             </Section>
 
-            <Section id="purchases" title="Purchases" intro="Courses you've bought and your all-access subscription.">
+            <Section id="purchases" title="Purchases" intro="Courses you've bought, gifts, and your all-access subscription.">
               {message("purchases")}
               {purchases.length ? (
                 <ul className="mt-4 grid gap-2">
@@ -324,7 +324,11 @@ export default async function AccountPage({
                     <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-canvas p-4">
                       <span className="min-w-0">
                         <span className="block font-semibold text-ink">
-                          {p.slug ? (
+                          {p.kind === "gift" ? (
+                            <Link href="/gift#your-gifts" className="underline-offset-4 hover:underline">
+                              {p.title}
+                            </Link>
+                          ) : p.slug ? (
                             <Link href={`/learn/${p.slug}`} className="underline-offset-4 hover:underline">
                               {p.title}
                             </Link>
@@ -368,7 +372,11 @@ export default async function AccountPage({
                 </form>
               )}
               <p className="mt-3 text-sm text-muted">
-                A bought course can be refunded until you start its paid chapters. All-access can be cancelled any time; it stays open until the end of the time
+                Gift codes, and refunds for unused gifts, are on the{" "}
+                <Link href="/gift#your-gifts" className="font-semibold text-navy underline underline-offset-4">
+                  gifts page
+                </Link>
+                . A bought course can be refunded until you start its paid chapters. All-access can be cancelled any time; it stays open until the end of the time
                 you&apos;ve paid for.
               </p>
             </Section>

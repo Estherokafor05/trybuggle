@@ -24,7 +24,7 @@ async function customerFor(learner: string) {
   return (row?.stripe_customer_id as string) ?? null;
 }
 
-async function deepDiveCourse(slug: string) {
+export async function deepDiveCourse(slug: string) {
   if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
   const [row] = await db()`SELECT id, slug, title FROM courses WHERE slug = ${slug} AND kind = 'deep_dive' AND status = 'published' AND source = 'builder'`;
   return row ? { id: row.id as string, slug: row.slug as string, title: row.title as string } : null;
@@ -207,8 +207,13 @@ export async function myPurchases(learner: string) {
   return Promise.all(
     rows.map(async (r) => ({
       id: r.id as string,
-      kind: r.kind as "course" | "all_access",
-      title: r.kind === "all_access" ? `All-access, ${r.interval === "month" ? "monthly" : "yearly"}` : ((r.course_title as string) ?? "A course"),
+      kind: r.kind as "course" | "all_access" | "gift",
+      title:
+        r.kind === "all_access"
+          ? `All-access, ${r.interval === "month" ? "monthly" : "yearly"}`
+          : r.kind === "gift"
+            ? `Gift: ${r.course_title ?? (r.interval === "month" ? "all-access for 1 month" : "all-access for 1 year")}`
+            : ((r.course_title as string) ?? "A course"),
       slug: (r.slug as string | null) ?? null,
       amount: r.amount_paid as number,
       currency: r.currency as string,

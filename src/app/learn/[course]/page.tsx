@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const NOTICES: Record<string, string> = {
   "test-unlocked": "Test purchase done: no payment was taken. Every chapter is open.",
   "test-ended": "Test purchase undone. The paid chapters are locked again.",
+  "gift-redeemed": "🎁 Your gift is open: this course is yours to keep.",
 };
 
 export default async function LearnCoursePage({ params, searchParams }: Props) {

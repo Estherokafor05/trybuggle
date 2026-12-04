@@ -161,7 +161,7 @@ export async function organisationInsight(id: string) {
     memberProgress(id),
     sql`SELECT c.id, c.title, c.status, (SELECT count(*) FROM course_items i WHERE i.course_id = c.id)::int AS lessons
         FROM courses c WHERE c.organization_id = ${id} ORDER BY c.updated_at DESC`,
-    sql`SELECT kind, interval, amount_paid, currency, discount, status, created_at FROM purchases WHERE org_id = ${id} ORDER BY created_at DESC LIMIT 50`,
+    sql`SELECT kind, interval, course_title, quantity, amount_paid, currency, discount, status, created_at FROM purchases WHERE org_id = ${id} ORDER BY created_at DESC LIMIT 50`,
     sql`SELECT o.created_at, u.email AS creator FROM organisations o LEFT JOIN "auth_user" u ON u.id = o.created_by WHERE o.id = ${id}`,
   ]);
   return {
@@ -172,6 +172,7 @@ export async function organisationInsight(id: string) {
     courses: courses.map((c) => ({ id: c.id as string, title: c.title as string, status: c.status as string, lessons: c.lessons as number })),
     purchases: purchases.map((p) => ({
       kind: p.kind as string,
+      what: paymentLabel(p),
       interval: (p.interval as string | null) ?? null,
       amount: p.amount_paid as number,
       currency: p.currency as string,
@@ -238,10 +239,21 @@ export async function adminSetRole(orgId: string, user: string, role: unknown): 
 // ---------------------------------------------------------------------------
 // Payments, all of them
 
+/** What a payment was for, in words. */
+export function paymentLabel(p: Record<string, unknown>) {
+  const every = p.interval === "month" ? "monthly" : "yearly";
+  const title = (p.course_title as string | null) ?? "A course";
+  if (p.kind === "course") return title;
+  if (p.kind === "all_access") return `All-access, ${every}`;
+  if (p.kind === "gift") return `Gift: ${p.course_title ? title : p.interval === "month" ? "all-access for 1 month" : "all-access for 1 year"}`;
+  if (p.kind === "team_courses") return `${p.quantity ?? 1} ${p.quantity === 1 ? "place" : "places"} on ${title}`;
+  return `Organisation plan, ${every}`;
+}
+
 export async function allPayments() {
   const sql = db();
   const [rows, [totals], [subs]] = await Promise.all([
-    sql`SELECT p.id, p.kind, p.course_title, p.interval, p.amount_paid, p.currency, p.discount, p.status, p.created_at,
+    sql`SELECT p.id, p.kind, p.course_title, p.interval, p.quantity, p.amount_paid, p.currency, p.discount, p.status, p.created_at,
           p.learner_id, u.email, p.org_id, o.name AS org_name
         FROM purchases p LEFT JOIN "auth_user" u ON u.id = p.learner_id LEFT JOIN organisations o ON o.id = p.org_id
         ORDER BY p.created_at DESC LIMIT 200`,
@@ -255,7 +267,7 @@ export async function allPayments() {
     payments: rows.map((r) => ({
       id: r.id as string,
       kind: r.kind as string,
-      what: r.kind === "course" ? ((r.course_title as string) ?? "A course") : r.kind === "all_access" ? `All-access, ${r.interval === "month" ? "monthly" : "yearly"}` : `Organisation plan, ${r.interval === "month" ? "monthly" : "yearly"}`,
+      what: paymentLabel(r),
       amount: r.amount_paid as number,
       currency: r.currency as string,
       discount: (r.discount as string | null) ?? null,

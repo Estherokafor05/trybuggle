@@ -2156,7 +2156,8 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await expect(page.getByText("Opening soon").first()).toBeVisible();
     await sql`UPDATE learner_prices SET amount = CASE code WHEN 'course' THEN 2900 WHEN 'all_month' THEN 999 ELSE 7900 END, active = true`;
     await page.reload();
-    await expect(page.getByText("$29.00")).toBeVisible();
+    await expect(page.getByText("$29.00", { exact: true })).toBeVisible();
+    await expect(page.getByText(/Places on a course:.*\(\$29\.00\)/)).toBeVisible();
     await expect(page.getByText("$9.99")).toBeVisible();
     await expect(page.getByText("$79.00")).toBeVisible();
     await expect(page.getByText(/20% off your first purchase/)).toBeVisible();
@@ -2176,3 +2177,84 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await sql.end();
   }
 });
+
+test("gifts: a learner gives a course and a friend opens it with the code; an organisation gives a place to a member", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const slug = `ai-gift-${randomUUID().slice(0, 6)}`;
+  const orgName = `QA Gift Org ${randomUUID().slice(0, 6)}`;
+  const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status)
+    VALUES(${slug}, 'AI for Gift Tests', 'A course to give.', 'builder', 'deep_dive', 1, 5, 'published') RETURNING id`;
+  try {
+    // The buyer makes a test gift (no Stripe keys on test sites).
+    const buyer = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await signIn(buyer);
+    const page = await buyer.newPage();
+    await page.goto(`/gift?course=${slug}#buy`);
+    await expect(page.getByRole("heading", { name: "Give someone a head start with AI", level: 1 })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await expect(page.getByLabel("Which course")).toHaveValue(slug);
+    await page.getByLabel(/Who is it for/).fill("Tolu");
+    await page.getByLabel(/A short message/).fill("Happy birthday!");
+    await page.getByRole("button", { name: "Make a test gift (no payment)" }).click();
+    await expect(page.getByText(/Your gift is ready/)).toBeVisible();
+    const gifts = page.getByRole("region", { name: "Your gifts" });
+    await expect(gifts.getByText("AI for Gift Tests")).toBeVisible();
+    await expect(gifts.getByText("Not used yet")).toBeVisible();
+    const code = (await gifts.locator("code").first().textContent())!;
+    expect(code).toMatch(/^[2-9A-HJKMNP-Z]{4}(-[2-9A-HJKMNP-Z]{4}){3}$/);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // A wrong code gets a plain message; the right one opens the course for good.
+    const friend = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await signIn(friend);
+    const fpage = await friend.newPage();
+    await fpage.goto("/gift#redeem");
+    await fpage.getByRole("textbox", { name: "Gift code" }).fill("ABCD-EFGH-JKMN-PQRS");
+    await fpage.getByRole("button", { name: "Open my gift" }).click();
+    await expect(fpage.getByRole("region", { name: "Got a gift code?" }).getByRole("alert")).toContainText("isn't right");
+    await fpage.getByRole("textbox", { name: "Gift code" }).fill(code.toLowerCase());
+    await fpage.getByRole("button", { name: "Open my gift" }).click();
+    await expect(fpage).toHaveURL(new RegExp(`/learn/${slug}`));
+    await expect(fpage.getByText(/Your gift is open/)).toBeVisible();
+
+    await page.reload();
+    await expect(gifts.getByText(/Used on/)).toBeVisible();
+    await expect(gifts.locator("code")).toHaveCount(0);
+
+    // The unlock panel and the prices page point to gifts.
+    await page.goto("/pricing");
+    await expect(page.getByRole("link", { name: "Give a gift" })).toBeVisible();
+
+    // An organisation (no plan needed) buys a test place and gives it to a member.
+    const owner = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await signIn(owner);
+    const opage = await owner.newPage();
+    await opage.goto("/organisations/new");
+    await opage.getByLabel("Organisation name").fill(orgName);
+    await opage.getByRole("button", { name: "Create organisation" }).click();
+    const team = opage.getByRole("region", { name: /Courses for your team/ });
+    await team.getByLabel("Course").selectOption(slug);
+    await team.getByLabel("Number of places").fill("2");
+    await team.getByRole("button", { name: "Make test places (no payment)" }).click();
+    await expect(team.getByText(/Your places are ready/)).toBeVisible();
+    await expect(team.getByText("0 of 2 places given")).toBeVisible();
+    expect((await new AxeBuilder({ page: opage }).analyze()).violations).toEqual([]);
+    expect(await opage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await team.getByRole("button", { name: /Give place/ }).click();
+    await expect(team.getByText(/Place given/)).toBeVisible();
+    await expect(team.getByText("1 of 2 places given")).toBeVisible();
+    await expect(team.getByText(/Everyone in your organisation already has this course/)).toBeVisible();
+    await team.getByText(/Send a code instead/).click();
+    await expect(team.locator("code")).toHaveCount(1);
+    for (const ctx of [buyer, friend, owner]) await ctx.close();
+  } finally {
+    await sql`DELETE FROM gifts WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM purchases WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM organisations WHERE name = ${orgName}`;
+    await sql`DELETE FROM courses WHERE id = ${c.id}`;
+    await sql.end();
+  }
+});
+

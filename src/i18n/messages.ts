@@ -21,6 +21,7 @@ const en = {
   "footer.verify": "Check a certificate",
   "footer.organisations": "For organisations",
   "footer.pricing": "Prices",
+  "footer.gifts": "Gifts",
   "footer.privacy": "Privacy",
   "footer.nav": "Footer navigation",
 };

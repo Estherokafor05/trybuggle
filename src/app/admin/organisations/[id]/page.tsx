@@ -190,7 +190,7 @@ export default async function AdminOrganisationPage({
               <ul className="mt-2 grid gap-1 text-sm">
                 {data.purchases.map((p, i) => (
                   <li key={i}>
-                    {shortDate(p.at)} · {money(p.amount, p.currency)} · {p.interval === "month" ? "monthly" : "yearly"}
+                    {shortDate(p.at)} · {p.what} · {money(p.amount, p.currency)}
                     {p.discount ? ` (${p.discount})` : ""}
                     {p.status === "refunded" ? " · refunded" : ""}
                   </li>

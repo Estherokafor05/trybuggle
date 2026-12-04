@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { currentSession } from "@/auth";
 import { sendAccountEmail } from "@/server/email";
+import { giveNextPlace, refundGifts, startTeamCheckout } from "@/server/gifts";
 import {
   acceptJoin,
   canManage,
@@ -178,4 +179,42 @@ export async function acceptJoinAction(form: FormData) {
   const result = await acceptJoin(token, { id: user.id, email: user.email ?? "" });
   if ("error" in result) redirect(`/join/${token}?error=${encodeURIComponent(result.error)}`);
   redirect(`/org/${result.slug}?notice=${result.already ? "already-member" : "joined"}`);
+}
+
+// ---------------------------------------------------------------------------
+// Places on a course for colleagues, kept for good
+
+const places = (back: string) => `${back}&part=places#team-courses`;
+
+export async function buyPlacesAction(form: FormData) {
+  const { org, user, back } = await orgAs(form, "owner", "/billing");
+  let url: string;
+  try {
+    const result = await startTeamCheckout(org, user, { course: form.get("course"), places: form.get("places"), code: form.get("code") }, await siteOrigin());
+    if ("error" in result) redirect(places(go(back, "error", result.error)));
+    url = result.url;
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(places(go(back, "error", "Payments aren't working right now. Please try again shortly.")));
+  }
+  revalidatePath(back);
+  redirect(url);
+}
+
+export async function givePlaceAction(form: FormData) {
+  const { org, back } = await orgAs(form, "manager", "/billing");
+  const result = await giveNextPlace(org.id, text(form, "pack"), text(form, "member"));
+  redirect(places(go(back, "error" in result ? "error" : "notice", "error" in result ? result.error : "place-given")));
+}
+
+export async function refundPlacesAction(form: FormData) {
+  const { org, back } = await orgAs(form, "owner", "/billing");
+  let result: { error: string } | { ok: true };
+  try {
+    result = await refundGifts({ org: org.id }, text(form, "pack"));
+  } catch (error) {
+    unstable_rethrow(error);
+    result = { error: "The refund couldn't be made right now. Please try again shortly." };
+  }
+  redirect(places(go(back, "error" in result ? "error" : "notice", "error" in result ? result.error : "places-refunded")));
 }

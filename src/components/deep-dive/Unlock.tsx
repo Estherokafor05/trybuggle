@@ -151,7 +151,17 @@ export function UnlockPanel({
         </ul>
       )}
       <p className="mt-2 text-sm text-muted">Learning with an organisation? Its Buggle content plan includes every course.</p>
-      <p className="mt-1 text-sm text-muted">🎁 Buying for a friend, or for your colleagues? That&apos;s coming soon.</p>
+      <p className="mt-1 text-sm text-muted">
+        🎁{" "}
+        <Link href={`/gift?course=${course.slug}#buy`} className="font-semibold text-navy underline underline-offset-4">
+          Give this course as a gift
+        </Link>
+        , or{" "}
+        <Link href="/gift#redeem" className="font-semibold text-navy underline underline-offset-4">
+          use a gift code
+        </Link>
+        . Organisations can buy places for colleagues from their Plan and billing page.
+      </p>
       {canBuy && signedIn ? null : !signedIn ? (
         <Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/learn/${course.slug}`)}`} className={`${primary} mt-4`}>
           Log in to unlock
