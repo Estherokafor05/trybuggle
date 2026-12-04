@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Avatar";
 import { button, input } from "@/components/admin/styles";
 import { LOCALES } from "@/i18n/locales";
 import { deepDiveCourses, learnerInsight } from "@/server/admin-insight";
+import { myGifts } from "@/server/gifts";
 import { money } from "@/server/pricing";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
 import { card, certificateName, checkName, outline, shortDate } from "@/components/admin/format";
@@ -28,7 +29,7 @@ export default async function AdminLearnerPage({
   const { notice, message } = await searchParams;
   const learner = await learnerDetail(id);
   if (!learner) notFound();
-  const [progress, more, courses] = await Promise.all([learnerDashboard(id).catch(() => null), learnerInsight(id), deepDiveCourses()]);
+  const [progress, more, courses, gifts] = await Promise.all([learnerDashboard(id).catch(() => null), learnerInsight(id), deepDiveCourses(), myGifts(id).catch(() => [])]);
   const back = `/admin/learners/${encodeURIComponent(id)}`;
   return (
     <AdminShell current="/admin/learners" email={admin.user.email}>
@@ -175,7 +176,7 @@ export default async function AdminLearnerPage({
                   <span>
                     <span className="block font-semibold">{a.what}</span>
                     <span className="block text-muted">
-                      {{ purchase: "Bought", subscription: "Subscription", test: "Test purchase", admin: "Given by an admin", gift: "Gift" }[a.source] ?? a.source}
+                      {{ purchase: "Bought", subscription: "Subscription", test: "Test purchase", admin: "Given by an admin", gift: "Gift code" }[a.source] ?? a.source}
                       {" · "}
                       {a.active ? (a.ends ? `until ${shortDate(a.ends)}` : "for good") : `ended ${a.ends ? shortDate(a.ends) : ""}`}
                     </span>
@@ -194,6 +195,18 @@ export default async function AdminLearnerPage({
             </ul>
           ) : (
             <p className="mt-2 text-sm text-muted">No paid access.</p>
+          )}
+          {gifts.length > 0 && (
+            <>
+              <h3 className="mt-4 font-bold">Gifts they bought</h3>
+              <ul className="mt-2 grid gap-1 text-sm">
+                {gifts.map((g) => (
+                  <li key={g.id}>
+                    {shortDate(g.at)} · {g.title} · {g.status === "ready" ? "not used yet" : g.status === "claimed" ? `used ${shortDate(g.claimedAt!)}` : "refunded"}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           <form action={giveAccessAction} className="mt-4 grid gap-2 rounded-xl bg-canvas p-3 sm:grid-cols-[1fr_7rem_auto] sm:items-end">
             <input type="hidden" name="learner" value={learner.id} />

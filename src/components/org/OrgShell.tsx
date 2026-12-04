@@ -17,6 +17,9 @@ export const orgNotices: Record<string, string> = {
   "settings-saved": "Settings saved.",
   simulated: "Test plan switched on. No payment was taken: this is a test site.",
   "seats-saved": "Places updated.",
+  "places-ready": "Your places are ready. Give them to members below, or send a colleague a code.",
+  "place-given": "Place given. It's theirs to keep.",
+  "places-refunded": "Refunded. Those codes no longer work.",
   joined: "Welcome! You've joined.",
   "already-member": "You're already a member.",
 };

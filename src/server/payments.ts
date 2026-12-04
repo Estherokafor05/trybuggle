@@ -6,6 +6,7 @@
 // Without them, test sites can simulate a plan so testers can try everything.
 import Stripe from "stripe";
 import { db } from "./database";
+import { handleGiftEvent } from "./gifts";
 import { handleLearnerEvent, couponFor } from "./learner-payments";
 import { listPlans, orgBySubscription, setSubscription, type Organisation, type PlanCode } from "./organisations";
 import { quote } from "./pricing";
@@ -159,8 +160,8 @@ export async function handleWebhook(payload: string, signature: string | null) {
   const [fresh] = await db()`INSERT INTO stripe_events(id, type) VALUES(${event.id}, ${event.type}) ON CONFLICT DO NOTHING RETURNING id`;
   if (!fresh) return { status: 200, duplicate: true };
   try {
-    if (await handleLearnerEvent(event)) {
-      // A learner's course or all-access payment.
+    if ((await handleGiftEvent(event)) || (await handleLearnerEvent(event))) {
+      // A gift, places on a course for a team, or a learner's course or all-access payment.
     } else if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       const orgId = (session.metadata?.org_id as string | undefined) ?? session.client_reference_id;

@@ -25,6 +25,9 @@ export function SiteFooter() {
           <Link href="/pricing" className="hover:text-brand">
             {t("footer.pricing")}
           </Link>
+          <Link href="/gift" className="hover:text-brand">
+            {t("footer.gifts")}
+          </Link>
           <Link href="/verify" className="hover:text-brand">
             {t("footer.verify")}
           </Link>
