@@ -1,0 +1,50 @@
+# Keeps the LIVE database up to date: the migrations and the course import.
+#
+# Runs:
+# - when a tag starting with "live-db-" is pushed (used once, just before
+#   going live, so the live database is ready before the new site is), and
+# - whenever main changes after that, the same way the test database follows
+#   lms-platform.
+#
+# Every migration is additive and safe to run more than once, and each run is
+# all-or-nothing: if anything fails, nothing is changed.
+# Uses the LIVE_DATABASE_URL secret only (the Neon "unpooled" address of the
+# production branch). It never prints it.
+name: Update live database
+
+on:
+  push:
+    branches: [main]
+    tags: ["live-db-*"]
+
+concurrency:
+  group: live-database
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the secret is set
+        env:
+          LIVE_DATABASE_URL: ${{ secrets.LIVE_DATABASE_URL }}
+        run: |
+          if [ -z "$LIVE_DATABASE_URL" ]; then
+            echo "::error::Add the LIVE_DATABASE_URL secret in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.LIVE_DATABASE_URL }}
+        run: node scripts/migrate.mjs
+      - name: Import the course
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.LIVE_DATABASE_URL }}
+        run: npx tsx scripts/import-course.ts

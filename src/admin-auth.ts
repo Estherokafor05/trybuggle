@@ -3,6 +3,7 @@
 // own cookie, so a learner login never opens admin pages and an admin login
 // never appears on the learner site. There is no sign-up: admins join by
 // invite (src/server/admin.ts) and must use an authenticator app.
+import { AUTH_HOSTS, fallbackOrigin } from "@/lib/site-hosts";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { twoFactor } from "better-auth/plugins";
@@ -25,8 +26,8 @@ export const adminAuth = betterAuth({
   basePath: "/api/admin-auth",
   database: database(),
   baseURL: {
-    allowedHosts: ["trybuggle.vercel.app", "*.vercel.app", "localhost:3000", "127.0.0.1:3000"],
-    fallback: "https://trybuggle.vercel.app",
+    allowedHosts: AUTH_HOSTS,
+    fallback: fallbackOrigin(),
   },
   user: { modelName: "admin_user" },
   session: {

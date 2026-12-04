@@ -62,7 +62,7 @@ export function supportInbox() {
 export function senderHash(address: string | null) {
   if (!address) return null;
   const day = new Date().toISOString().slice(0, 10);
-  return createHash("sha256").update(`${process.env.BETTER_AUTH_SECRET ?? "buggle"}:${day}:${address}`).digest("hex").slice(0, 32);
+  return createHash("sha256").update(`${process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET || "buggle"}:${day}:${address}`).digest("hex").slice(0, 32);
 }
 
 const iso = (d: unknown) => (d ? new Date(d as Date).toISOString() : null);

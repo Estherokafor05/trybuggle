@@ -2,6 +2,7 @@
 // Accounts are stored in the auth_* tables (migrations/006_better_auth.sql).
 // Other sign-in methods are linked from Settings; accounts are never merged
 // automatically because two emails match.
+import { AUTH_HOSTS, fallbackOrigin } from "@/lib/site-hosts";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
@@ -49,10 +50,10 @@ async function adoptLegacyGoogleProgress(userId: string, googleAccountIds: strin
 export const auth = betterAuth({
   appName: "Buggle Learn",
   database: database(),
-  // Test sites live on *.vercel.app addresses; links in emails use the address the learner is on.
+  // The live domain and the *.vercel.app test sites; links in emails use the address the learner is on.
   baseURL: {
-    allowedHosts: ["trybuggle.vercel.app", "*.vercel.app", "localhost:3000", "127.0.0.1:3000"],
-    fallback: "https://trybuggle.vercel.app",
+    allowedHosts: AUTH_HOSTS,
+    fallback: fallbackOrigin(),
   },
   user: { modelName: "auth_user" },
   session: { modelName: "auth_session" },
