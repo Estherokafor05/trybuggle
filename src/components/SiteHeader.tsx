@@ -33,6 +33,23 @@ const NAV = [
   },
 ];
 
+// Once logged in, the learner's own pages replace the welcome tour.
+const LEARNER_NAV = [
+  NAV[0],
+  {
+    href: "/dashboard",
+    label: "nav.myLearning" as MessageKey,
+    match: (p: string) => p === "/dashboard",
+  },
+  NAV[3],
+  {
+    href: "/deep-dive",
+    label: "nav.deepDive" as MessageKey,
+    match: (p: string) => p.startsWith("/deep-dive") || p.startsWith("/learn/"),
+  },
+  NAV[4],
+];
+
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const t = useT();
@@ -89,7 +106,7 @@ export function SiteHeader() {
           aria-label={t("nav.main")}
           className="hidden items-center gap-1 rounded-full border border-line/70 bg-white/80 p-1 text-sm font-medium lg:flex"
         >
-          {NAV.map((item) => {
+          {(account ? LEARNER_NAV : NAV).map((item) => {
             const current = item.match(pathname);
             return (
               <Link
@@ -112,15 +129,6 @@ export function SiteHeader() {
           <ThemeButton />
           {account && (
             <div className="hidden items-center gap-1 lg:flex">
-              <Link
-                href="/dashboard"
-                aria-current={pathname === "/dashboard" ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold ${
-                  pathname === "/dashboard" ? "bg-lavender text-navy" : "text-navy hover:bg-lavender"
-                }`}
-              >
-                {t("nav.dashboard")}
-              </Link>
               <Link
                 href="/account"
                 aria-current={pathname === "/account" ? "page" : undefined}
@@ -173,7 +181,7 @@ export function SiteHeader() {
         className="border-t border-line/70 bg-white px-4 pb-4 pt-2 lg:hidden"
       >
         <ul className="grid gap-1">
-          {NAV.map((item) => {
+          {(account ? LEARNER_NAV : NAV).map((item) => {
             const current = item.match(pathname);
             return (
               <li key={item.href}>
@@ -217,14 +225,6 @@ export function SiteHeader() {
                 {t("nav.signedInAs")} <span className="font-semibold text-navy">{shortName(account.name)}</span>
               </span>
             </p>
-            <Link
-              href="/dashboard"
-              onClick={() => setOpen(false)}
-              aria-current={pathname === "/dashboard" ? "page" : undefined}
-              className="flex min-h-12 items-center rounded-2xl px-4 text-base font-semibold text-navy hover:bg-lavender"
-            >
-              {t("nav.dashboard")}
-            </Link>
             <Link
               href="/account"
               onClick={() => setOpen(false)}

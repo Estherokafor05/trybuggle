@@ -1571,7 +1571,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await page.getByRole("link", { name: /Your dashboard/ }).first().click();
     await expect(page).toHaveURL(`${base}/dashboard`);
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
-    await expect(page.getByRole("link", { name: "Dashboard" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "My learning" }).first()).toHaveAttribute("aria-current", "page");
     await context.close();
   }
 
@@ -2323,4 +2323,36 @@ test("support: search the help centre, send a request as a guest and as a learne
     await sql`DELETE FROM support_tickets WHERE email = ${guestEmail}`;
     await sql.end();
   }
+});
+
+test("welcome: the next step changes with the person, and the whole journey shows", async ({ browser }) => {
+  // A visitor is invited to start free.
+  const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await guest.newPage();
+  await page.goto("/welcome");
+  await expect(page.getByRole("heading", { name: "Ready when you are" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Start free/ })).toHaveAttribute("href", /\/sign-up\?callbackUrl=/);
+  await expect(page.getByRole("heading", { name: "The journey" })).toBeVisible();
+  for (const stage of ["The Essentials", "More AI courses"]) await expect(page.getByRole("heading", { name: new RegExp(stage), level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How you'll learn" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See prices" })).toHaveAttribute("href", "/pricing");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await guest.close();
+
+  // A new learner is greeted by name and sent to Lesson 1; the menu shows their own pages.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await signIn(context);
+  const lpage = await context.newPage();
+  await lpage.goto("/welcome");
+  await expect(lpage.getByRole("heading", { name: /Your first lesson is ready|Welcome back/ })).toBeVisible();
+  await expect(lpage.getByRole("heading", { name: "Your journey" })).toBeVisible();
+  const nav = lpage.getByRole("navigation", { name: "Main navigation" }).first();
+  await expect(nav.getByRole("link", { name: "My learning" })).toHaveAttribute("href", "/dashboard");
+  await expect(nav.getByRole("link", { name: "Deep Dive" })).toHaveAttribute("href", "/deep-dive");
+  await expect(nav.getByRole("link", { name: "Welcome" })).toHaveCount(0);
+  expect((await new AxeBuilder({ page: lpage }).analyze()).violations).toEqual([]);
+  await lpage.getByRole("link", { name: /Start Lesson 1|Continue/ }).click();
+  await expect(lpage).toHaveURL(/\/modules\//);
+  await context.close();
 });
