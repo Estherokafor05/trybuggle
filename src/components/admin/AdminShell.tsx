@@ -6,6 +6,7 @@ import { adminSignOutAction } from "@/app/admin/actions";
 
 const NAV = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/support", label: "Support" },
   { href: "/admin/learners", label: "Learners" },
   { href: "/admin/course", label: "Course" },
   { href: "/admin/builder", label: "Builder" },

@@ -26,6 +26,7 @@ test.afterAll(async () => {
   await sql`UPDATE learner_prices SET amount = 0, active = false`;
   await sql`DELETE FROM discount_codes WHERE code = 'FRIENDS50'`;
   await sql`DELETE FROM organisations WHERE name LIKE 'Admin Test Org%'`;
+  await sql`DELETE FROM support_tickets WHERE subject LIKE 'Admin test:%'`;
   await sql.end();
 });
 
@@ -217,6 +218,28 @@ test("admins are separate, set up with an authenticator app, and can change chec
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
+  // Support: the inbox, an internal note, then a reply that solves it.
+  const [ticket] = await sql`INSERT INTO support_tickets(learner_id, email, name, category, subject)
+    VALUES(${user.id}, 'admin-test-learner@example.com', 'Test Learner', 'payments', 'Admin test: refund please') RETURNING id, number`;
+  await sql`INSERT INTO support_messages(ticket_id, author, body) VALUES(${ticket.id}, 'person', 'I bought the wrong course.')`;
+  await page.goto(base + "/admin/support");
+  await expect(page.getByRole("heading", { name: "Support", level: 1 })).toBeVisible();
+  await axe(page);
+  await page.getByRole("link", { name: new RegExp(`#${ticket.number} · Admin test: refund please`) }).click();
+  await expect(page.getByText("I bought the wrong course.")).toBeVisible();
+  await page.getByLabel("Your reply").fill("Checked Stripe: not started, so refundable.");
+  await page.getByLabel(/Internal note/).check();
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByText("Internal note added.")).toBeVisible();
+  await expect(page.getByText(/Internal note ·/)).toBeVisible();
+  await page.getByLabel("Your reply").fill("Refunded. It should reach you in a few days.");
+  await page.getByRole("button", { name: "Send and mark solved" }).click();
+  await expect(page.getByText(/Reply (sent|saved)/)).toBeVisible();
+  await expect(page.getByText("Solved").first()).toBeVisible();
+  await expect(page).toHaveTitle(/Support request/);
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+
   // Invite a second admin; the link works once.
   await page.goto(base + "/admin/team");
   const second = `qa-admin-${randomUUID()}@example.com`;
@@ -243,7 +266,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
 
   // The activity log records it all.
   await page.goto(base + "/admin/activity");
-  for (const label of ["Changed check settings", "Invited an admin", "Joined the admin team", "Set up their authenticator app", "Changed learner prices", "Gave a learner Deep Dive access", "Gave or ended an organisation's plan"])
+  for (const label of ["Changed check settings", "Invited an admin", "Joined the admin team", "Set up their authenticator app", "Changed learner prices", "Gave a learner Deep Dive access", "Gave or ended an organisation's plan", "Replied to and solved a support request"])
     await expect(page.getByText(label).first()).toBeVisible();
 
   // Sign out, then sign in: password, then a code.

@@ -8,6 +8,7 @@ const en = {
   "nav.module1": "Module 1",
   "nav.modules": "All modules",
   "nav.forum": "Forum",
+  "nav.help": "Help",
   "nav.dashboard": "Dashboard",
   "nav.account": "Your account",
   "nav.logIn": "Log in",
@@ -22,6 +23,7 @@ const en = {
   "footer.organisations": "For organisations",
   "footer.pricing": "Prices",
   "footer.gifts": "Gifts",
+  "footer.help": "Help",
   "footer.privacy": "Privacy",
   "footer.nav": "Footer navigation",
 };

@@ -45,7 +45,7 @@ export default function PrivacyPage() {
             Buggle Learn is in beta testing. This policy explains what information we collect
             while you use it and what we do with it. We collect as little as we can.
           </p>
-          <p className="mt-3 text-sm text-navy">Last updated: 25 November 2026</p>
+          <p className="mt-3 text-sm text-navy">Last updated: 4 December 2026</p>
         </header>
 
         <Section id="who" title="Who we are">
@@ -93,6 +93,21 @@ export default function PrivacyPage() {
               An anonymous ID stored in a cookie on your device, with no personal details, linked
               to the knowledge check and assessment results you earned. They move into your
               account when you sign up or log in on that device.
+            </li>
+          </List>
+          <H3 id="support">If you contact support</H3>
+          <List>
+            <li>
+              Your email address, your name if you give it, and your messages with our team. We use
+              them only to help you. If you send a request without logging in, we also keep a
+              scrambled code made from your network address for one day, to stop floods of
+              requests; it can&apos;t be turned back into the address. Deleting your account deletes
+              the requests you sent while logged in.
+            </li>
+            <li>
+              If you choose to chat with us, the chat runs on Crisp. Nothing from Crisp loads until
+              you open the chat. If you&apos;re logged in, Crisp gets your name and email so we know who
+              we&apos;re talking to.
             </li>
           </List>
           <H3 id="waitlist">If you join an early-access list</H3>
@@ -178,7 +193,9 @@ export default function PrivacyPage() {
           <p>We share information only with the service providers that run Buggle Learn for us:</p>
           <List>
             <li>Google, if you choose to log in with Google, and to keep our early-access list in a Google Sheet.</li>
-            <li>Resend, which sends account emails such as email confirmation and password reset.</li>
+            <li>Resend, which sends emails such as email confirmation, password reset and support replies.</li>
+            <li>Stripe, which takes payments. We never see your full card details.</li>
+            <li>Crisp, for live chat, only if you open the chat.</li>
             <li>Vercel, which hosts the website.</li>
             <li>Neon, which stores accounts, progress and early-access sign-ups.</li>
             <li>PostHog, for anonymous visit counts and error reports, and fuller usage data only if you agree. It stores this data in the European Union.</li>

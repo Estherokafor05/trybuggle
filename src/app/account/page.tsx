@@ -381,6 +381,18 @@ export default async function AccountPage({
               </p>
             </Section>
 
+            <p className="rounded-2xl bg-canvas p-4 text-sm text-ink">
+              🛟 Need help?{" "}
+              <Link href="/support" className="font-semibold text-navy underline underline-offset-4">
+                Help and support
+              </Link>{" "}
+              has quick answers, and you can send us a request or see{" "}
+              <Link href="/support/requests" className="font-semibold text-navy underline underline-offset-4">
+                your requests
+              </Link>
+              .
+            </p>
+
             <Section id="data" title="Your data" intro="What we keep for your account.">
               <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
                 <li>Your knowledge check and final assessment answers and results</li>

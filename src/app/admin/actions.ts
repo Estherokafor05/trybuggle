@@ -38,6 +38,7 @@ import {
 import { saveCode, saveLearnerPrices, saveOffers, setCodeActive, type PriceCode } from "@/server/pricing";
 import { parseQuestionForm, saveQuestions } from "@/server/question-editor";
 import { siteOrigin } from "@/server/site";
+import { setTicket, teamReply } from "@/server/support";
 
 const text = (form: FormData, name: string) => {
   const value = form.get(name);
@@ -408,4 +409,37 @@ export async function adminOrgAction(form: FormData) {
   if ("error" in result) orgPage(org, `message=${encodeURIComponent(result.error)}`);
   await audit(admin, `organisation.${what}`, org, { plan: text(form, "plan"), seats: text(form, "seats"), days: text(form, "days"), user: text(form, "user"), role: text(form, "role"), name: text(form, "name") });
   orgPage(org, `notice=org-${what}`);
+}
+
+// ---------------------------------------------------------------------------
+// Customer support
+
+function ticketPage(number: string, query: string): never {
+  revalidatePath(`/admin/support/${number}`);
+  revalidatePath("/admin/support");
+  redirect(`/admin/support/${number}?${query}#reply`);
+}
+
+export async function supportReplyAction(form: FormData) {
+  const admin = await requireAdmin();
+  const number = text(form, "number").replace(/\D/g, "");
+  const internal = form.get("internal") === "on";
+  const close = form.get("close") === "yes";
+  const result = await teamReply({ id: admin.user.id, name: admin.user.name }, number, { body: form.get("body"), internal, close }, await siteOrigin());
+  if ("error" in result) ticketPage(number, `message=${encodeURIComponent(result.error)}`);
+  await audit(admin, internal ? "support.note" : close ? "support.reply-close" : "support.reply", `#${number}`);
+  ticketPage(number, `notice=${internal ? "support-note" : result.emailed ? "support-replied" : "support-replied-no-email"}`);
+}
+
+export async function supportUpdateAction(form: FormData) {
+  const admin = await requireAdmin();
+  const number = text(form, "number").replace(/\D/g, "");
+  const change: { status?: unknown; priority?: unknown; assignTo?: unknown } = {};
+  if (form.has("status")) change.status = form.get("status");
+  if (form.has("priority")) change.priority = form.get("priority");
+  if (form.has("assignTo")) change.assignTo = form.get("assignTo");
+  const result = await setTicket(number, change);
+  if ("error" in result) ticketPage(number, `message=${encodeURIComponent(result.error)}`);
+  await audit(admin, "support.update", `#${number}`, change as object);
+  ticketPage(number, "notice=support-saved");
 }
