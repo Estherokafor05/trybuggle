@@ -36,6 +36,14 @@ function NextCard({ next, name }: { next: NextStep; name: string }) {
         ? { mood: "wave", title: `Hi${hi}! Your first lesson is ready`, text: `Lesson 1: ${next.title}. Go at your own pace: your progress is saved.`, cta: "Start Lesson 1" }
         : next.kind === "continue"
           ? { mood: "happy", title: `Welcome back${hi}`, text: `Up next: ${next.label}, ${next.title}.`, cta: `Continue ${next.label}` }
+          : next.kind === "waiting"
+            ? {
+                mood: "cheer",
+                title: `You're all caught up${hi}!`,
+                text: "You've done every lesson that's ready. The next Essentials modules are on their way, and your certificate comes when they're done. Meanwhile, say hello in the forum.",
+                cta: "Go to the forum",
+                secondary: { label: "See what's coming", href: "/curriculum" },
+              }
           : next.kind === "certificate"
             ? { mood: "cheer", title: `You finished the Essentials${hi}!`, text: "Get your Essentials certificate. It also opens the Deep Dive.", cta: "Get your certificate" }
             : next.kind === "foundation"
