@@ -2,6 +2,7 @@
 // journey (Essentials, then "What is AI", then the other AI courses) with
 // where they are on it.
 import { firstLessonPath, modules } from "@course";
+import { essentialsStatus } from "./certificates";
 import { learnerDashboard, type ModuleSummary } from "./dashboard";
 import { catalogue } from "./deep-dive";
 import { coursePath } from "./progression";
@@ -11,6 +12,8 @@ export type NextStep =
   | { kind: "start"; href: string; title: string }
   | { kind: "continue"; href: string; label: string; title: string; done: number; total: number }
   | { kind: "certificate"; href: string }
+  /** Every lesson that's ready is done, but more Essentials modules are still being made. */
+  | { kind: "waiting"; href: string }
   | { kind: "foundation"; href: string; title: string }
   | { kind: "explore"; href: string };
 
@@ -46,7 +49,8 @@ export async function welcomeFor(user: { id: string } | null) {
   else if (dash.next && dash.overall.done === 0) next = { kind: "start", href: dash.next.href, title: dash.next.title };
   else if (dash.next)
     next = { kind: "continue", href: dash.next.href, label: dash.next.label, title: dash.next.title, done: dash.overall.done, total: dash.overall.total };
-  else if (!certificate) next = { kind: "certificate", href: "/certificate" };
+  else if (!certificate)
+    next = (await essentialsStatus(user!.id)).eligible ? { kind: "certificate", href: "/certificate" } : { kind: "waiting", href: "/forum" };
   else if (foundation && !foundation.finished)
     next = { kind: "foundation", href: `/learn/${foundation.slug}`, title: foundation.title };
   else next = { kind: "explore", href: "/deep-dive" };
