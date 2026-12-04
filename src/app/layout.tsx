@@ -1,3 +1,4 @@
+import { LIVE_ORIGIN } from "@/lib/site-hosts";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Inter } from "next/font/google";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
@@ -26,6 +27,7 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(LIVE_ORIGIN),
   title: "Buggle Learn",
   description:
     "Clear, practical AI education for curious beginners, students, and people across every kind of work. No technical background required.",
