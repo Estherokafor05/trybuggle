@@ -4,6 +4,7 @@ import { BuilderNotice, LessonEditorView } from "@/components/builder/BuilderVie
 import { OrgShell } from "@/components/org/OrgShell";
 import { lessonFor } from "@/server/builder";
 import { loadOrgBuilder } from "@/server/org-page";
+import { ComputerNotice } from "@/components/ComputerNotice";
 import { checkForEditing } from "@/server/question-editor";
 
 export const metadata: Metadata = { title: "Edit lesson | Buggle Learn" };
@@ -19,6 +20,7 @@ export default async function OrgLessonPage({ params, searchParams }: Props) {
   return (
     <OrgShell org={org} role={role} current="/courses">
       <h2 className="mb-4 break-words text-2xl font-bold">{lesson.title}</h2>
+      <ComputerNotice what="The course builder" />
       <BuilderNotice notice={notice} />
       <LessonEditorView actor={org.slug} base={`/org/${org.slug}/courses`} courseId={courseId} lesson={lesson} questions={check?.questions ?? []} />
     </OrgShell>

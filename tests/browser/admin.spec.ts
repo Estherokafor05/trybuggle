@@ -126,6 +126,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByRole("button", { name: "Turn it on" }).click();
   await expect(page.getByText("Your authenticator app is set up.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Welcome back, Ada" })).toBeVisible();
+  // On a phone, a short note says the admin area is made for a computer.
+  await expect(page.getByText("The admin area works best on a computer.")).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
