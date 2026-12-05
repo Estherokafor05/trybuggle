@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { BuilderNotice, CourseEditorView } from "@/components/builder/BuilderViews";
 import { OrgShell } from "@/components/org/OrgShell";
 import { courseOutlineFor } from "@/server/builder";
-import { ComputerNotice } from "@/components/ComputerNotice";
 import { loadOrgBuilder } from "@/server/org-page";
 
 export const metadata: Metadata = { title: "Edit course | Buggle Learn" };
@@ -18,7 +17,6 @@ export default async function OrgCoursePage({ params, searchParams }: Props) {
   return (
     <OrgShell org={org} role={role} current="/courses">
       <h2 className="mb-4 break-words text-2xl font-bold">{course.title}</h2>
-      <ComputerNotice what="The course builder" />
       <BuilderNotice notice={notice} />
       <CourseEditorView actor={org.slug} base={`/org/${org.slug}/courses`} course={course} />
     </OrgShell>

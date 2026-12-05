@@ -1827,9 +1827,9 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("button", { name: "Create course" }).click();
     await expect(page.getByText(/Course created/)).toBeVisible();
     // The "works best on a computer" note is for phones only.
-    await expect(page.getByText("The course builder works best on a computer.")).toBeHidden();
+    await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByText("The course builder works best on a computer.")).toBeVisible();
+    await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeVisible();
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Publishing an empty course is refused, and nothing typed is lost.
