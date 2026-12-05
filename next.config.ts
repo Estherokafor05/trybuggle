@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // Certificate PDFs embed the bundled Inter fonts (src/server/fonts).
   outputFileTracingIncludes: {
     "/api/me/certificates/**": ["src/server/fonts/**/*"],
+    "/verify/**": ["src/server/fonts/**/*"],
   },
 };
 
