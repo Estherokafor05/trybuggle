@@ -41,7 +41,16 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await sql`DELETE FROM admin_setup`;
   await sql`DELETE FROM admin_invites`;
 
-  // Signed out, or signed in as a learner: the admin area asks for an admin sign-in.
+  // Nobody can sign up as an admin: admin accounts come only from an invite (or the very first set-up).
+  const signUp = await (await browser.newContext()).request.post(base + "/api/admin-auth/sign-up/email", {
+    headers: { Origin: base },
+    data: { name: "Intruder", email: `qa-intruder-${randomUUID()}@example.com`, password: PASSWORD },
+  });
+  expect(signUp.ok()).toBe(false);
+  expect((await sql`SELECT count(*)::int AS n FROM admin_user`)[0].n).toBe(0);
+
+  // Signed out, or signed in as a learner: the admin area isn't there ("Page not found");
+  // the sign-in page itself only accepts admin accounts.
   const learner = await browser.newContext();
   const email = `qa-learner-${randomUUID()}@example.com`;
   const { user } = await (await learner.request.post(base + "/api/auth/sign-up/email", {
@@ -51,8 +60,12 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await sql`UPDATE auth_user SET "emailVerified" = true WHERE id = ${user.id}`;
   await learner.request.post(base + "/api/auth/sign-in/email", { headers: { Origin: base }, data: { email, password: PASSWORD } });
   const learnerPage = await learner.newPage();
-  await learnerPage.goto(base + "/admin/course");
-  await expect(learnerPage).toHaveURL(`${base}/admin/sign-in`);
+  for (const path of ["/admin", "/admin/course", "/admin/learners"]) {
+    const response = await learnerPage.goto(base + path);
+    expect(response?.status()).toBe(404);
+    await expect(learnerPage.getByRole("heading", { name: "We couldn't find that page" })).toBeVisible();
+  }
+  await learnerPage.goto(base + "/admin/sign-in");
   await learnerPage.getByLabel("Email").fill(email);
   await learnerPage.getByLabel("Password").fill(PASSWORD);
   await learnerPage.getByRole("button", { name: "Continue" }).click();
@@ -80,13 +93,22 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByLabel("Choose a password").fill(PASSWORD);
   await page.getByLabel("Type the password again").fill(PASSWORD);
   await page.getByRole("button", { name: "Create the first admin" }).click();
-  await expect(page.getByText(/Your admin account is ready/)).toBeVisible();
 
-  // Signing in sends a new admin to set up their authenticator app first.
-  await page.getByLabel("Email").fill(adminEmail);
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(`${base}/admin/security`);
+  // Straight on to the authenticator app; nothing else opens until it's set up.
+  await expect(page).toHaveURL(`${base}/admin/security?step=app`);
+  await expect(page.getByRole("heading", { name: "Step 2 of 2: set up your authenticator app" })).toBeVisible();
+  // Until then, the password alone can't sign in anywhere.
+  const elsewhere = await browser.newContext();
+  const elsewherePage = await elsewhere.newPage();
+  await elsewherePage.goto(base + "/admin/sign-in");
+  await elsewherePage.getByLabel("Email").fill(adminEmail);
+  await elsewherePage.getByLabel("Password").fill(PASSWORD);
+  await elsewherePage.getByRole("button", { name: "Continue" }).click();
+  await expect(elsewherePage.getByText(/never finished setting up its authenticator app/)).toBeVisible();
+  expect((await elsewhere.cookies(base)).some((c) => /buggle-admin\.session_token$/.test(c.name))).toBe(false);
+  await elsewhere.close();
+  // The refused sign-in left no session behind; only the set-up one is still open.
+  expect((await sql`SELECT count(*)::int AS n FROM admin_session s JOIN admin_user u ON u.id = s."userId" WHERE u.email = ${adminEmail}`)[0].n).toBe(1);
   await page.goto(base + "/admin/course");
   await expect(page).toHaveURL(`${base}/admin/security`, { timeout: 10_000 });
   await page.getByLabel("Your password").fill(PASSWORD);
@@ -104,6 +126,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByRole("button", { name: "Turn it on" }).click();
   await expect(page.getByText("Your authenticator app is set up.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Welcome back, Ada" })).toBeVisible();
+  // On a phone, a short note says the admin area is made for a computer.
+  await expect(page.getByText("The admin area works best on a computer.")).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
@@ -314,10 +338,44 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await invitedPage.getByLabel("Choose a password").fill(PASSWORD);
   await invitedPage.getByLabel("Type the password again").fill(PASSWORD);
   await invitedPage.getByRole("button", { name: "Create my admin account" }).click();
-  await expect(invitedPage.getByText(/Your admin account is ready/)).toBeVisible();
+  await expect(invitedPage.getByRole("heading", { name: "Step 2 of 2: set up your authenticator app" })).toBeVisible();
   await invitedPage.goto(link);
   await expect(invitedPage.getByRole("heading", { name: "This invite link doesn't work" })).toBeVisible();
   await invited.close();
+
+  // They stopped before linking the app: the account can't sign in, and the Team page says so.
+  const quitter = await browser.newContext();
+  const quitterPage = await quitter.newPage();
+  await quitterPage.goto(base + "/admin/sign-in");
+  await quitterPage.getByLabel("Email").fill(second);
+  await quitterPage.getByLabel("Password").fill(PASSWORD);
+  await quitterPage.getByRole("button", { name: "Continue" }).click();
+  await expect(quitterPage.getByText(/Ask an admin to send you a new invite/)).toBeVisible();
+  await quitter.close();
+  await page.goto(base + "/admin/team");
+  await expect(page.getByText(/set-up not finished: can't sign in until invited again/)).toBeVisible();
+
+  // A new invite replaces the unfinished account; this time they link the app and everything opens.
+  await page.getByLabel("Their email").fill(second);
+  await page.getByRole("button", { name: "Create invite" }).click();
+  const again = await page.getByLabel("Invite link").inputValue();
+  const rejoin = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const rejoinPage = await rejoin.newPage();
+  await rejoinPage.goto(again);
+  await rejoinPage.getByLabel("Your name").fill("Bola Admin");
+  await rejoinPage.getByLabel("Choose a password").fill(PASSWORD);
+  await rejoinPage.getByLabel("Type the password again").fill(PASSWORD);
+  await rejoinPage.getByRole("button", { name: "Create my admin account" }).click();
+  await expect(rejoinPage.getByRole("heading", { name: "Step 2 of 2: set up your authenticator app" })).toBeVisible();
+  await axe(rejoinPage);
+  await rejoinPage.getByLabel("Your password").fill(PASSWORD);
+  await rejoinPage.getByRole("button", { name: "Continue" }).click();
+  const secondKey = (await rejoinPage.locator("span.font-mono").first().textContent())!.trim();
+  await rejoinPage.getByLabel("6-digit code").fill(await createOTP(base32.decode(secondKey), { digits: 6, period: 30 }).totp());
+  await rejoinPage.getByRole("button", { name: "Turn it on" }).click();
+  await expect(rejoinPage.getByRole("heading", { name: "Welcome back, Bola" })).toBeVisible();
+  await rejoin.close();
+  expect((await sql`SELECT count(*)::int AS n FROM admin_user WHERE lower(email) = ${second}`)[0].n).toBe(1);
 
   // The activity log records it all.
   await page.goto(base + "/admin/activity");
@@ -341,8 +399,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Welcome back, Ada" })).toBeVisible();
 
-  // Set-up is closed now that admins exist.
-  await page.goto(base + "/admin/setup");
-  await expect(page.getByRole("heading", { name: "Set-up is closed" })).toBeVisible();
+  // Set-up is gone now that admins exist.
+  expect((await page.goto(base + "/admin/setup"))?.status()).toBe(404);
   await context.close();
 });

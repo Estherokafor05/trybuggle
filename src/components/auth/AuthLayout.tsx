@@ -22,16 +22,18 @@ export function AuthLayout({
   // Speak to the module the learner came from (Module 1 if we cannot tell).
   const fromModule =
     getModule(returnTo.match(/^\/modules\/([^/?#]+)/)?.[1] ?? "") ?? getModule("ai-foundations")!;
+  // Someone setting up an organisation goes back to the organisations page.
+  const forOrgs = returnTo.startsWith("/organisations") || returnTo.startsWith("/org/");
   return (
     <>
       <SiteHeader />
       <main className="mx-auto flex min-h-[70vh] max-w-[560px] items-center px-4 py-10 sm:px-6 sm:py-14">
         <section className="w-full rounded-3xl border border-line bg-white p-7 shadow-sm sm:p-10">
           <Link
-            href={returnTo.startsWith("/modules/") ? returnTo : `/modules/${fromModule.slug}`}
+            href={forOrgs ? "/organisations" : returnTo.startsWith("/modules/") ? returnTo : `/modules/${fromModule.slug}`}
             className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-deep hover:underline"
           >
-            <span aria-hidden="true">←</span> Back to Module {fromModule.order}
+            <span aria-hidden="true">←</span> {forOrgs ? "Back to Buggle Learn for organisations" : `Back to Module ${fromModule.order}`}
           </Link>
           <p className="mt-6 font-mono text-xs uppercase tracking-[0.12em] text-teal">{eyebrow}</p>
           <h1 className="mt-3 text-3xl font-bold">{title}</h1>

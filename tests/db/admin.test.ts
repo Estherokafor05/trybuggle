@@ -107,6 +107,16 @@ describe("admin accounts are separate and invite-only", () => {
       [address],
     );
     assert.ok(rows[0].password && !rows[0].password.includes(PASSWORD));
+
+    // Never linked the app: a new invite replaces the unfinished account.
+    const again = await admin.createInvite(address, null);
+    assert.ok("path" in again, "an unfinished account can be invited again");
+    assert.ok("email" in (await admin.acceptInvite(token(again.path!), "Ada", PASSWORD)));
+    const { rows: accounts } = await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM admin_user WHERE email = $1`, [address]);
+    assert.equal(accounts[0].n, 1, "replaced, not doubled");
+
+    // Once the app is linked, they're an admin and can't be invited again.
+    await db.query(`UPDATE admin_user SET "twoFactorEnabled" = true WHERE email = $1`, [address]);
     assert.ok("error" in (await admin.createInvite(address, null)), "already an admin");
   });
 
@@ -190,11 +200,18 @@ describe("the first admin", () => {
     assert.equal(admin.setupKeyConfigured(), false, "keys under 20 characters don't count");
     process.env.ADMIN_SETUP_KEY = "a-long-set-up-key-for-tests";
     assert.ok("error" in (await admin.createFirstAdmin("a-long-set-up-key-for-testz", email(), "Ada", PASSWORD)));
+    const abandoned = email();
+    assert.ok("email" in (await admin.createFirstAdmin("a-long-set-up-key-for-tests", abandoned, "Ada", PASSWORD)));
+    assert.equal(await admin.adminCount(), 0, "not an admin until the app is linked");
+    // The first admin never linked the app: set-up can start again, replacing that account.
     const first = email();
     assert.ok("email" in (await admin.createFirstAdmin("a-long-set-up-key-for-tests", first, "Ada", PASSWORD)));
+    const { rows } = await db.query<{ email: string }>(`SELECT email FROM admin_user`);
+    assert.deepEqual(rows.map((r) => r.email), [first]);
+    await db.query(`UPDATE admin_user SET "twoFactorEnabled" = true WHERE email = $1`, [first]);
     assert.equal(await admin.adminCount(), 1);
     assert.ok("error" in (await admin.createFirstAdmin("a-long-set-up-key-for-tests", email(), "Eve", PASSWORD)), "closed after");
-    assert.ok((await signIn(first)).response.token);
+    assert.ok((await signIn(first)).response.twoFactorRedirect, "the password works, then a code is asked for");
     delete process.env.ADMIN_SETUP_KEY;
   });
 });
