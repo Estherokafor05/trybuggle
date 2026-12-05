@@ -2,63 +2,67 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
 import { CertificateActions } from "@/components/admin/CertificateActions";
-import { card, certificateName, input, outline, shortDate } from "@/components/admin/format";
+import { certificateName, shortDate } from "@/components/admin/format";
+import { Cell, DataTable, Empty, FilterBar, listHref, MainCell, Person, Pill, Row } from "@/components/admin/table";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
-import { listCertificates, requireAdmin } from "@/server/admin";
+import { CERTIFICATE_FILTERS, type CertificateFilter, listCertificates, requireAdmin } from "@/server/admin";
 
 export const metadata: Metadata = { title: "Certificates" };
 
 export default async function AdminCertificatesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; notice?: string; message?: string }>;
+  searchParams: Promise<{ q?: string; filter?: string; notice?: string; message?: string }>;
 }) {
   const admin = await requireAdmin();
-  const { q: raw = "", notice, message } = await searchParams;
-  const q = raw.slice(0, 100);
-  const list = await listCertificates(q);
-  const back = q ? `/admin/certificates?q=${encodeURIComponent(q)}` : "/admin/certificates";
+  const { q: raw = "", filter: rawFilter, notice, message } = await searchParams;
+  const q = raw.normalize("NFKC").trim().slice(0, 100);
+  const filter = (rawFilter && rawFilter in CERTIFICATE_FILTERS ? rawFilter : "all") as CertificateFilter;
+  const list = await listCertificates(q, filter);
+  const back = listHref("/admin/certificates", { q, filter: filter === "all" ? undefined : filter });
   return (
     <AdminShell current="/admin/certificates" email={admin.user.email}>
       <AdminNotice notice={adminMessage(adminNotices, notice)} error={message} />
       <AdminHeading
         title="Certificates"
-        intro="Find a certificate by ID or name. Withdrawing one makes its public check page say it no longer counts. You can restore it later."
+        intro="Find a certificate by its ID or the learner's name. Withdrawing one makes its public check page say it no longer counts. You can restore it later."
       />
-      <form className="mb-5 flex flex-col gap-2 sm:flex-row" role="search">
-        <label className="sr-only" htmlFor="q">
-          Search certificates
-        </label>
-        <input id="q" name="q" defaultValue={q} placeholder="Certificate ID or name" className={input} />
-        <button type="submit" className={outline}>
-          Search
-        </button>
-      </form>
-      <section className={card} aria-label="Certificates">
-        {list.length ? (
-          <ul className="divide-y divide-line/70">
-            {list.map((c) => (
-              <li key={c.code} className="py-3">
-                <p className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="ph-mask font-semibold">{c.name}</span>
-                  <Link href={`/verify/${c.code}`} className="font-mono text-sm text-navy underline underline-offset-4">
-                    {c.code}
-                  </Link>
-                </p>
-                <p className="text-sm text-muted">
-                  {certificateName(c.kind, c.moduleSlug)} · issued {shortDate(c.issuedAt)} ·{" "}
-                  <Link href={`/admin/learners/${encodeURIComponent(c.learnerId)}`} className="underline underline-offset-4">
-                    learner
-                  </Link>
-                </p>
-                <CertificateActions code={c.code} withdrawn={c.withdrawn} back={back} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted">No certificates found.</p>
-        )}
-      </section>
+      <FilterBar
+        action="/admin/certificates"
+        q={q}
+        placeholder="Certificate ID or name"
+        keep={{ filter: filter === "all" ? undefined : filter }}
+        chips={(Object.keys(CERTIFICATE_FILTERS) as CertificateFilter[]).map((f) => ({
+          label: CERTIFICATE_FILTERS[f],
+          href: listHref("/admin/certificates", { q, filter: f === "all" ? undefined : f }),
+          active: filter === f,
+        }))}
+      />
+      <DataTable
+        title={filter === "all" ? "All certificates" : CERTIFICATE_FILTERS[filter]}
+        count={list.length === 100 ? "newest 100" : `${list.length} ${list.length === 1 ? "certificate" : "certificates"}${q ? ` matching "${q}"` : ""}`}
+        columns={["Learner", "Certificate", "ID", "Issued", "Status", "Actions"]}
+        empty={list.length ? undefined : <Empty>No certificates found.</Empty>}
+      >
+        {list.map((c) => (
+          <Row key={c.code}>
+            <MainCell label="Learner">
+              <Person name={c.name} href={`/admin/learners/${encodeURIComponent(c.learnerId)}`} />
+            </MainCell>
+            <Cell label="Certificate">{certificateName(c.kind, c.moduleSlug)}</Cell>
+            <Cell label="ID">
+              <Link href={`/verify/${c.code}`} className="font-mono text-xs text-navy underline underline-offset-4">
+                {c.code}
+              </Link>
+            </Cell>
+            <Cell label="Issued">{shortDate(c.issuedAt)}</Cell>
+            <Cell label="Status">{c.withdrawn ? <Pill tone="pink">Withdrawn</Pill> : <Pill tone="green">Valid</Pill>}</Cell>
+            <Cell label="Actions" className="[&_details]:mt-0 [&_form]:mt-0">
+              <CertificateActions code={c.code} withdrawn={c.withdrawn} back={back} />
+            </Cell>
+          </Row>
+        ))}
+      </DataTable>
     </AdminShell>
   );
 }
