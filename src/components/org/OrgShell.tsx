@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { ComputerNotice } from "@/components/ComputerNotice";
 import { canManage, planIncludes, type Organisation, type Role } from "@/server/organisations";
 
 export const orgNotices: Record<string, string> = {
@@ -90,6 +91,11 @@ export function OrgShell({
               ))}
             </ul>
           </nav>
+        )}
+        {manager && (
+          <div className="mt-5 md:hidden">
+            <ComputerNotice what="The organisation dashboard" />
+          </div>
         )}
         {(notice || error) && (
           <p role={error ? "alert" : "status"} className={`mt-5 rounded-2xl p-4 text-sm leading-relaxed ${error ? "bg-peach" : "bg-mint"}`}>

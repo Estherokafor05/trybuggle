@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { ThemeButton } from "@/components/theme/ThemeControls";
 import { initials, toneFor } from "@/lib/people";
+import { ComputerNotice } from "@/components/ComputerNotice";
 import { Icon, type IconName } from "./icons";
 
 export type NavGroup = { title?: string; items: { href: string; label: string; icon: IconName; count?: number; countLabel?: string }[] };
@@ -184,6 +185,7 @@ export function AdminFrame({
           </div>
         </header>
         <main id="admin-main" className="mx-auto max-w-[1320px] px-4 pb-14 pt-6 sm:px-8 sm:pt-8">
+          <ComputerNotice what="The admin area" />
           {children}
         </main>
       </div>
