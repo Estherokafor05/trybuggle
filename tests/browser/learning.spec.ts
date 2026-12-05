@@ -2481,3 +2481,18 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
   await context.close();
 });
+
+test("password boxes have an eye button to show and hide the password", async ({ page }) => {
+  await page.goto("/sign-in");
+  const box = page.getByLabel("Password", { exact: true });
+  await box.fill("my-secret-words");
+  await expect(box).toHaveAttribute("type", "password");
+  const eye = page.getByRole("button", { name: "Show password" });
+  await eye.click();
+  await expect(box).toHaveAttribute("type", "text");
+  await expect(page.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(box).toHaveAttribute("type", "password");
+  await expect(box).toHaveValue("my-secret-words");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
