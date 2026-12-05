@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import type { Certificate } from "@/server/certificates";
 import { emailShareUrl, facebookShareUrl, linkedInAddUrl, linkedInShareUrl, shareMessage, whatsAppShareUrl, xShareUrl } from "@/lib/certificate-links";
 
@@ -18,6 +18,15 @@ function NewTab({ href, children }: { href: string; children: React.ReactNode })
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
+}
+
+const noSubscribe = () => () => {};
+
+/** Changes when the name changes, so the preview picture is fetched again. */
+function previewVersion(c: { learnerName: string; issuedAt?: string }) {
+  let h = 0;
+  for (const ch of `${c.learnerName}|${c.issuedAt ?? ""}`) h = (h * 31 + ch.codePointAt(0)!) >>> 0;
+  return h.toString(36);
 }
 
 function longDate(iso: string) {
@@ -58,8 +67,11 @@ export function CertificatePanel({
   const [saved, setSaved] = useState("");
   const [copied, setCopied] = useState(false);
   // The phone's own share menu, where the browser has one (found after loading).
-  const [canShare, setCanShare] = useState(false);
-  useEffect(() => setCanShare(typeof navigator !== "undefined" && "share" in navigator), []);
+  const canShare = useSyncExternalStore(
+    noSubscribe,
+    () => "share" in navigator,
+    () => false,
+  );
   const verifyUrl = certificate ? `${origin}/verify/${encodeURIComponent(certificate.code)}` : "";
   async function copyLink() {
     try {
@@ -115,42 +127,33 @@ export function CertificatePanel({
 
       {certificate && (
         <>
-          {/* A faithful on-screen preview of the PDF. */}
-          <figure className="mt-4 overflow-hidden rounded-[1.5rem] border-[3px] border-brand bg-white p-2">
-            <div className="rounded-[1.1rem] border border-lavender px-5 py-7 text-center sm:px-10 sm:py-10">
-              <p className="text-xs font-bold tracking-[0.14em] text-brand">BUGGLE LEARN</p>
-              <p className="mt-3 font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold leading-tight text-navy">
-                Certificate of Completion
-              </p>
-              <p className="mt-4 text-sm text-muted">This certifies that</p>
-              <p className="ph-mask mx-auto mt-2 max-w-[28ch] break-words border-b-2 border-brand pb-2 font-display text-[clamp(1.5rem,4vw,2.2rem)] font-bold text-navy">
-                {certificate.learnerName}
-              </p>
-              <p className="mt-3 text-sm text-muted">has completed</p>
-              <p className="mt-1 text-lg font-bold text-teal sm:text-xl">{moduleTitle}</p>
-              <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-                <div>
-                  <dt className="text-muted">Completed on</dt>
-                  <dd className="font-bold text-navy">{longDate(certificate.completedOn)}</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Issued by</dt>
-                  <dd className="font-bold text-navy">Buggle Learn</dd>
-                </div>
-                <div>
-                  <dt className="text-muted">Certificate ID</dt>
-                  <dd className="font-mono font-bold text-navy">{certificate.code}</dd>
-                </div>
-              </dl>
-              <p className="mt-5 break-words text-xs font-semibold text-navy">
-                Check this certificate at {verifyUrl.replace(/^https?:\/\//, "")}
-              </p>
-              <p className="mt-2 text-xs text-muted">
-                This is a certificate of completion. It is not an accredited qualification or proof of professional competence.
-              </p>
-            </div>
+          {/* The certificate as a picture, drawn from the same design as the PDF. */}
+          <figure className="mt-4 overflow-hidden rounded-[1.25rem] bg-white shadow-[0_12px_40px_rgba(23,36,60,0.14)] ring-1 ring-line/60">
+            {/* A generated PNG that is already the right size, so next/image adds nothing. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/verify/${encodeURIComponent(certificate.code)}/certificate.png?v=${previewVersion(certificate)}`}
+              width={1685}
+              height={1191}
+              alt={`Your ${moduleTitle} certificate`}
+              className="ph-mask block h-auto w-full bg-[#fcfaf5]"
+            />
             <figcaption className="sr-only">Preview of your certificate</figcaption>
           </figure>
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <div className="flex gap-1.5">
+              <dt className="text-muted">Name:</dt>
+              <dd className="ph-mask font-semibold text-navy">{certificate.learnerName}</dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="text-muted">Completed:</dt>
+              <dd className="font-semibold text-navy">{longDate(certificate.completedOn)}</dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt className="text-muted">Certificate ID:</dt>
+              <dd className="font-mono font-semibold text-navy">{certificate.code}</dd>
+            </div>
+          </dl>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <a href={`${api}/pdf`} download className={primary}>
               <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4">
