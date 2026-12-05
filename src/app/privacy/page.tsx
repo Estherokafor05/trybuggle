@@ -86,6 +86,10 @@ export default function PrivacyPage() {
               answers and results, and any certificates you earn.
             </li>
             <li>The name you choose to show on your certificate.</li>
+            <li>
+              If you answer &ldquo;Was this lesson helpful?&rdquo;, your answer and any comment you add.
+              Only the Buggle Learn team sees these, and we use them to improve the lessons.
+            </li>
           </List>
           <H3>If you used Buggle Learn before accounts were needed</H3>
           <List>

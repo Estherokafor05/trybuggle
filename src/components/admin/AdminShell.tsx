@@ -40,6 +40,7 @@ export async function AdminShell({ current, email, children }: { current?: strin
     {
       items: [
         { href: "/admin", label: "Overview", icon: "overview" },
+        { href: "/admin/report", label: "How we're doing", icon: "report" },
         { href: "/admin/support", label: "Support", icon: "support", count: counts.support, countLabel: "need a reply" },
         { href: "/admin/activity", label: "Activity", icon: "activity" },
       ],
@@ -58,6 +59,7 @@ export async function AdminShell({ current, email, children }: { current?: strin
         { href: "/admin/course", label: "Course", icon: "course" },
         { href: "/admin/builder", label: "Builder", icon: "builder" },
         { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
+        { href: "/admin/feedback", label: "Lesson feedback", icon: "feedback" },
         { href: "/admin/forum", label: "Forum", icon: "forum", count: counts.reports, countLabel: "open reports" },
       ],
     },

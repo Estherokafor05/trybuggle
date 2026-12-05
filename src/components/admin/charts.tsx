@@ -200,7 +200,7 @@ export function Funnel({ steps, label }: { steps: { label: string; value: number
 }
 
 /** A number card with an optional change against the period before. */
-export function Stat({ label, value, detail, change, href, tone = "bg-white" }: { label: string; value: ReactNode; detail?: ReactNode; change?: number | null; href?: string; tone?: string }) {
+export function Stat({ label, value, detail, change, href, tone = "bg-white", compared = "the 30 days before" }: { label: string; value: ReactNode; detail?: ReactNode; change?: number | null; href?: string; tone?: string; compared?: string }) {
   const body = (
     <>
       <p className="text-sm font-semibold text-muted">{label}</p>
@@ -208,7 +208,7 @@ export function Stat({ label, value, detail, change, href, tone = "bg-white" }: 
         <span className="font-display text-[clamp(1.4rem,4vw,1.9rem)] font-bold leading-none text-ink">{value}</span>
         {change !== undefined && change !== null && (
           <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${change >= 0 ? "bg-mint text-mint-ink" : "bg-blush text-ink"}`}>
-            {change >= 0 ? "↑" : "↓"} {Math.abs(change)}%<span className="sr-only"> compared with the 30 days before</span>
+            {change >= 0 ? "↑" : "↓"} {Math.abs(change)}%<span className="sr-only"> compared with {compared}</span>
           </span>
         )}
       </p>

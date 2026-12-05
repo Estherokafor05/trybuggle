@@ -14,6 +14,8 @@ import { LockedStep } from "@/components/LockedStep";
 import { ForumPeek } from "@/components/forum/ForumPeek";
 import { checkIntro, checkQuestions, checkSettings, defaultCheckSettings, lessonCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
+import { CORE_COURSE, myFeedback } from "@/server/feedback";
+import { LessonFeedback } from "@/components/LessonFeedback";
 
 export async function generateMetadata({
   params,
@@ -116,6 +118,7 @@ export default async function LessonPage({
       }
     : undefined;
   const signInHref = `/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`;
+  const feedback = session?.user?.id ? await myFeedback(session.user.id, { course: CORE_COURSE, module: slug, lesson: lessonSlug }) : null;
   // Guests who reach the end of a free lesson sign in on their way to the next one.
   const nextNeedsSignIn = Boolean(next?.available && !next.free && !session?.user);
 
@@ -287,6 +290,10 @@ export default async function LessonPage({
             </>
           )}
         </section>
+
+        {session?.user?.id && (
+          <LessonFeedback course={CORE_COURSE} module={slug} lesson={lessonSlug} noun={mod.order === 1 ? "lesson" : "episode"} initial={feedback} />
+        )}
 
         <div className="mt-6">
           <ForumPeek
