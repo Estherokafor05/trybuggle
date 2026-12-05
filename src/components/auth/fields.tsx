@@ -1,5 +1,9 @@
 // Form parts for the sign-in pages, styled like the rest of Buggle Learn.
 import type { ReactNode } from "react";
+import { PasswordInput } from "./PasswordInput";
+
+const INPUT =
+  "w-full rounded-xl border-2 border-navy/30 bg-white px-3 py-2.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-brand-deep";
 
 export const primaryButton =
   "flex w-full min-h-12 items-center justify-center gap-3 rounded-xl bg-navy px-5 py-3.5 font-semibold text-white transition-colors hover:bg-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
@@ -29,13 +33,11 @@ export function TextField({
           {hint}
         </p>
       )}
-      <input
-        id={id}
-        name={id}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-2 w-full rounded-xl border-2 border-navy/30 bg-white px-3 py-2.5 text-base text-ink focus-visible:outline-2 focus-visible:outline-brand-deep"
-        {...input}
-      />
+      {input.type === "password" ? (
+        <PasswordInput id={id} aria-describedby={hint ? `${id}-hint` : undefined} className={INPUT} {...input} />
+      ) : (
+        <input id={id} name={id} aria-describedby={hint ? `${id}-hint` : undefined} className={`mt-2 ${INPUT}`} {...input} />
+      )}
     </div>
   );
 }
