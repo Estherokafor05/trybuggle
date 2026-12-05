@@ -3,6 +3,7 @@ import Link from "next/link";
 import { savePlanAction } from "@/app/admin/actions";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
 import { button, card, input, shortDate } from "@/components/admin/format";
+import { Cell, DataTable, Empty, Initials, MainCell, Pill, Row } from "@/components/admin/table";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { requireAdmin } from "@/server/admin";
 import { allOrganisations, listPlans, money } from "@/server/organisations";
@@ -11,20 +12,56 @@ import { stripeConfigured, testMode } from "@/server/payments";
 export const metadata: Metadata = { title: "Organisations" };
 
 const statusText = { none: "No plan", active: "Active", past_due: "Payment due", cancelled: "Cancelled", test: "Test plan" };
+const STATUS_TONE = { none: "grey", active: "green", past_due: "amber", cancelled: "pink", test: "blue" } as const;
 
 export default async function AdminOrganisationsPage({ searchParams }: { searchParams: Promise<{ notice?: string; message?: string }> }) {
   const admin = await requireAdmin();
   const { notice, message } = await searchParams;
   const [plans, orgs] = await Promise.all([listPlans(), allOrganisations()]);
+  const PLAN_NAMES: Record<string, string> = Object.fromEntries(plans.map((p) => [p.code, p.name]));
   return (
     <AdminShell current="/admin/organisations" email={admin.user.email}>
       <AdminNotice notice={adminMessage(adminNotices, notice)} error={message} />
-      <AdminHeading title="Organisations" intro="Set each plan's price per learner (yearly, and monthly if you offer it), switch plans on or off, and see every organisation. Prices for learners, offers and discount codes are under Pricing." />
+      <AdminHeading title="Organisations" intro="Every organisation, and their plans. Plan prices per learner are set at the bottom of this page; learner prices, offers and codes are under Pricing." />
       <p className="mb-6 rounded-2xl bg-lavender p-4 text-sm leading-relaxed">
         Payments:{" "}
         <b>{stripeConfigured() ? (testMode() ? "Stripe test mode (no real money)" : "Stripe live mode (real payments)") : "Stripe not set up: test sites can switch plans on without paying"}</b>
       </p>
-      <section id="prices" aria-labelledby="prices-title" className={`${card} scroll-mt-24`}>
+      <DataTable
+        title="All organisations"
+        count={`${orgs.length} in total`}
+        columns={["Organisation", "Owner", "Plan", "Places used", "Created", "Status"]}
+        empty={orgs.length ? undefined : <Empty>No organisations yet.</Empty>}
+      >
+        {orgs.map((o) => (
+          <Row key={o.id}>
+            <MainCell label="Organisation">
+              <Link href={`/admin/organisations/${o.id}`} className="flex min-w-0 items-center gap-3 hover:underline hover:underline-offset-4">
+                <Initials name={o.name} />
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold text-ink">{o.name}</span>
+                  <span className="block truncate text-sm text-muted">/{o.slug}</span>
+                </span>
+              </Link>
+            </MainCell>
+            <Cell label="Owner">
+              <span className="ph-mask block max-w-[14rem] truncate">{o.owner ?? <span className="text-muted">None</span>}</span>
+            </Cell>
+            <Cell label="Plan">{o.plan ? (PLAN_NAMES[o.plan] ?? o.plan) : <span className="text-muted">No plan</span>}</Cell>
+            <Cell label="Places used">
+              <span className="tabular-nums">
+                {o.members} of {o.seats}
+              </span>
+            </Cell>
+            <Cell label="Created">{shortDate(o.created)}</Cell>
+            <Cell label="Status">
+              <Pill tone={STATUS_TONE[o.status]}>{statusText[o.status]}</Pill>
+            </Cell>
+          </Row>
+        ))}
+      </DataTable>
+
+      <section id="prices" aria-labelledby="prices-title" className={`${card} mt-6 scroll-mt-24`}>
         <h2 id="prices-title" className="text-lg font-bold">
           Plans and prices
         </h2>
@@ -65,32 +102,6 @@ export default async function AdminOrganisationsPage({ searchParams }: { searchP
             </li>
           ))}
         </ul>
-      </section>
-      <section aria-labelledby="orgs-title" className={`${card} mt-6`}>
-        <h2 id="orgs-title" className="text-lg font-bold">
-          All organisations ({orgs.length})
-        </h2>
-        {orgs.length ? (
-          <ul className="mt-3 divide-y divide-line/70">
-            {orgs.map((o) => (
-              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <span className="min-w-0">
-                  <Link href={`/admin/organisations/${o.id}`} className="block font-semibold underline-offset-4 hover:underline">
-                    {o.name}
-                  </Link>
-                  <span className="ph-mask block break-all text-sm text-muted">
-                    Owner {o.owner ?? "none"} · created {shortDate(o.created)}
-                  </span>
-                </span>
-                <span className="text-sm text-muted">
-                  {statusText[o.status]} · {o.plan ?? "no plan"} · {o.members} of {o.seats} places
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-muted">No organisations yet.</p>
-        )}
       </section>
     </AdminShell>
   );

@@ -204,6 +204,14 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await expect(page.getByRole("heading", { name: "Payments", level: 1 })).toBeVisible();
   await axe(page);
 
+  // The learners list: a quick filter, then the table (cards on a phone).
+  await page.goto(base + "/admin/learners");
+  await page.getByRole("navigation", { name: "Quick filters" }).getByRole("link", { name: /New this week/ }).click();
+  await expect(page.getByRole("heading", { name: "New this week" })).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(email) })).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+
   // One learner, everything: settings, access, and changes an admin can make.
   await page.goto(base + `/admin/learners/${encodeURIComponent(user.id)}`);
   await expect(page.getByRole("heading", { name: "Account and settings" })).toBeVisible();
@@ -240,7 +248,13 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.goto(base + "/admin/support");
   await expect(page.getByRole("heading", { name: "Support", level: 1 })).toBeVisible();
   await axe(page);
-  await page.getByRole("link", { name: new RegExp(`#${ticket.number} · Admin test: refund please`) }).click();
+  // The board shows the request under "Needs a reply"; the list opens it.
+  await page.getByRole("link", { name: "Board" }).click();
+  await expect(page.getByRole("region", { name: /Needs a reply/ }).getByRole("link", { name: /Admin test: refund please/ })).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+  await page.getByRole("link", { name: "List" }).click();
+  await page.getByRole("link", { name: new RegExp(`#${ticket.number} Admin test: refund please`) }).click();
   await expect(page.getByText("I bought the wrong course.")).toBeVisible();
   await page.getByLabel("Your reply").fill("Checked Stripe: not started, so refundable.");
   await page.getByLabel(/Internal note/).check();
