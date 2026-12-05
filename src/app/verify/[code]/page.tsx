@@ -97,6 +97,18 @@ export default async function VerifyCodePage({ params }: Props) {
                 <dd className="mt-1 break-all font-mono font-bold text-navy">{cert.code}</dd>
               </div>
             </dl>
+            {cert.status === "valid" && (
+              <figure className="mt-5 overflow-hidden rounded-2xl bg-white shadow-[0_10px_30px_rgba(23,36,60,0.12)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/verify/${encodeURIComponent(cert.code)}/certificate.png`}
+                  width={1685}
+                  height={1191}
+                  alt={`The certificate: ${cert.learnerName} has successfully completed ${cert.title}.`}
+                  className="ph-mask block h-auto w-full bg-[#fcfaf5]"
+                />
+              </figure>
+            )}
             <p className="mt-5 text-sm leading-relaxed text-muted">
               This is a certificate of completion from Buggle Learn. It is not an accredited qualification or proof
               of professional competence.{" "}

@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { passMark, scoreAssessment } from "../src/lib/assessment-scoring.ts";
-import { certificatePdf, unprintableCharacters } from "../src/server/certificate-pdf.ts";
 
 const question = (id) => ({
   id,
@@ -25,16 +24,4 @@ test("70% pass mark: 7 of 10 for lesson checks, 6 of 8 for the final assessment"
   assert.throws(() => scoreAssessment(eight, answers(8)), /Answer every question/);
 });
 
-test("the certificate PDF prints names in many alphabets and flags unsupported characters", async () => {
-  assert.deepEqual(await unprintableCharacters("Chidiebere Okafor-Núñez"), []);
-  assert.deepEqual(await unprintableCharacters("Ελένη Иванова"), []);
-  assert.deepEqual(await unprintableCharacters("田中"), ["田", "中"]);
-  const bytes = await certificatePdf({
-    learnerName: "Ada Lovelace",
-    moduleTitle: "Foundations of Artificial Intelligence",
-    completedOn: new Date("2026-11-12"),
-    code: "BL-M1-ABCD-2345",
-  });
-  assert.equal(Buffer.from(bytes).subarray(0, 5).toString(), "%PDF-");
-  assert.ok(bytes.length > 5000);
-});
+// The certificate PDF and picture are tested in tests/db/certificate-design.test.ts.
