@@ -38,6 +38,7 @@ import {
 import { saveCode, saveLearnerPrices, saveOffers, setCodeActive, type PriceCode } from "@/server/pricing";
 import { parseQuestionForm, saveQuestions } from "@/server/question-editor";
 import { siteOrigin } from "@/server/site";
+import { setSummary } from "@/server/reminders";
 import { setTicket, teamReply } from "@/server/support";
 
 const text = (form: FormData, name: string) => {
@@ -194,6 +195,13 @@ export async function removeAdminAction(form: FormData) {
   if ("error" in result) redirect(`/admin/team?message=${encodeURIComponent(result.error!)}`);
   await audit(admin, "admin.removed", result.email!);
   redirect("/admin/team?notice=admin-removed");
+}
+
+export async function weeklySummaryAction(form: FormData) {
+  const admin = await requireAdmin();
+  const on = form.get("summary") === "on";
+  await setSummary(admin.user.id, on);
+  redirect(`/admin/team?notice=${on ? "summary-on" : "summary-off"}`);
 }
 
 // --- Course, learners, certificates -----------------------------------------

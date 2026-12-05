@@ -67,7 +67,9 @@ export default function PrivacyPage() {
               Your name and email address. You give us these when you sign up, or Google shares
               them, with your profile picture, if you use Google. We use them to run your account,
               show your name on certificates, and send emails you need, such as confirming your
-              email address or resetting your password.
+              email address or resetting your password. We may also send a short reminder, at most
+              every two weeks, if you stop partway through a course or your certificate is ready.
+              You can turn reminders off in Settings or from the link in any reminder.
             </li>
             <li>
               Your password, if you choose one. We store it only in scrambled (hashed) form, so

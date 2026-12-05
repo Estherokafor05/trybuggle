@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
@@ -1964,7 +1964,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await accountLink.click();
 
     // Settings: sections menu, then add a photo. It's made into a small square in the browser.
-    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(8);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(9);
     await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
@@ -2377,5 +2377,40 @@ test("learners can say whether a lesson was helpful, add a comment and change th
   await expect(box.getByLabel("What did you like? (optional)")).toHaveValue("The second example went too fast.");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+  await context.close();
+});
+
+test("reminder emails: switch them off in Settings, or from the link in a reminder", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const id = await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/account#emails");
+  const emails = page.getByRole("region", { name: "Emails" });
+  const box = emails.getByRole("checkbox", { name: /Reminder emails/ });
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await emails.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Reminder emails are off/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).check();
+  await page.getByRole("region", { name: "Emails" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Reminder emails are on.")).toBeVisible();
+
+  // The link in a reminder works without logging in, but only after pressing the button.
+  const secret = process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET || "buggle-local-only";
+  const token = `${Buffer.from(id).toString("base64url")}.${createHmac("sha256", secret).update(`reminders:${id}`).digest("base64url").slice(0, 32)}`;
+  const visitor = await browser.newContext();
+  const link = await visitor.newPage();
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token)}`);
+  await expect(link.getByRole("heading", { name: "Stop reminder emails?" })).toBeVisible();
+  expect((await new AxeBuilder({ page: link }).analyze()).violations).toEqual([]);
+  await link.getByRole("button", { name: "Stop reminder emails" }).click();
+  await expect(link.getByRole("heading", { name: "Reminder emails are off" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  // A changed link does nothing.
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token.slice(0, -2) + "xx")}`);
+  await expect(link.getByRole("heading", { name: "This link isn't working" })).toBeVisible();
+  await visitor.close();
   await context.close();
 });
