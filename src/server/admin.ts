@@ -290,12 +290,24 @@ export async function setCertificateWithdrawn(code: string, reason: string | nul
   return Boolean(rows[0]);
 }
 
-export async function listCertificates(search: string) {
+export const CERTIFICATE_FILTERS = { all: "All", valid: "Valid", withdrawn: "Withdrawn", essentials: "Essentials", module: "Modules", deep_dive: "Deep Dive" } as const;
+export type CertificateFilter = keyof typeof CERTIFICATE_FILTERS;
+
+export async function listCertificates(search: string, filter: CertificateFilter = "all") {
   const term = `%${search.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  const rows = await db()`
+  const sql = db();
+  const only = {
+    all: sql`true`,
+    valid: sql`c.revoked_at IS NULL`,
+    withdrawn: sql`c.revoked_at IS NOT NULL`,
+    essentials: sql`c.kind = 'essentials'`,
+    module: sql`c.kind = 'module'`,
+    deep_dive: sql`c.kind = 'deep_dive'`,
+  }[filter] ?? sql`true`;
+  const rows = await sql`
     SELECT c.code, c.kind, c.module_slug, c.learner_name, c.learner_id, c.issued_at, c.revoked_at, c.revoked_reason
     FROM certificates c
-    WHERE ${search.trim() ? db()`lower(c.code) LIKE ${term} OR lower(c.learner_name) LIKE ${term}` : db()`true`}
+    WHERE ${only} AND (${search.trim() ? sql`lower(c.code) LIKE ${term} OR lower(c.learner_name) LIKE ${term}` : sql`true`})
     ORDER BY c.issued_at DESC LIMIT 100`;
   return rows.map((c) => ({
     code: c.code as string,

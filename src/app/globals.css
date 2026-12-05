@@ -25,6 +25,12 @@
   --color-deep-line: #3d4a61;
   --color-gold: #087f72;
   --color-gold-ink: #087f72;
+  /* Status pills in admin lists. */
+  --color-sky: #dcecfb;
+  --color-sky-ink: #1d5f98;
+  --color-mint-ink: #0a6b60;
+  --color-amber-ink: #8a4b10;
+  --color-pink-ink: #9b2f6e;
   --font-display: var(--font-bricolage), "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-inter), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
@@ -62,6 +68,11 @@ html {
     --color-deep-bg: #0a0e1a;
     --color-gold: #5fd3c3;
     --color-gold-ink: #5fd3c3;
+    --color-sky: #16304a;
+    --color-sky-ink: #8cc4f5;
+    --color-mint-ink: #5fd3c3;
+    --color-amber-ink: #f5b57a;
+    --color-pink-ink: #f19ccc;
     color-scheme: dark;
   }
 }
@@ -87,6 +98,11 @@ html {
   --color-deep-bg: #0a0e1a;
   --color-gold: #5fd3c3;
   --color-gold-ink: #5fd3c3;
+  --color-sky: #16304a;
+  --color-sky-ink: #8cc4f5;
+  --color-mint-ink: #5fd3c3;
+  --color-amber-ink: #f5b57a;
+  --color-pink-ink: #f19ccc;
   color-scheme: dark;
 }
 

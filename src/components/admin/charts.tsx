@@ -207,7 +207,7 @@ export function Stat({ label, value, detail, change, href, tone = "bg-white" }: 
       <p className="mt-2 flex flex-wrap items-baseline gap-2">
         <span className="font-display text-[clamp(1.4rem,4vw,1.9rem)] font-bold leading-none text-ink">{value}</span>
         {change !== undefined && change !== null && (
-          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${change >= 0 ? "bg-mint text-teal" : "bg-blush text-ink"}`}>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${change >= 0 ? "bg-mint text-mint-ink" : "bg-blush text-ink"}`}>
             {change >= 0 ? "↑" : "↓"} {Math.abs(change)}%<span className="sr-only"> compared with the 30 days before</span>
           </span>
         )}
