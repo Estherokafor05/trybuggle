@@ -10,7 +10,6 @@ import { course, getModule, modules } from "@course";
 import { assessmentBank, moduleAssessmentBank } from "@course/assessments";
 import { passMark, scoreAssessment, type Question } from "@/lib/assessment-scoring";
 import { db } from "./database";
-import { finishFirstText, stepAccess } from "./progression";
 
 export type CheckSettings = {
   passPercent: number;
@@ -139,17 +138,6 @@ const table = (ref: CheckRef) =>
 export type Failure = { status: number; error: string; locked?: boolean };
 export type Outcome<T> = { failure: Failure; data?: never } | { failure?: never; data: T };
 
-/** Why a learner can't take a check right now, if they can't. */
-async function blocked(ref: CheckRef, learner: string): Promise<Failure | null> {
-  const access = await stepAccess(learner, ref.moduleSlug, ref.stepId);
-  if (access.open) return null;
-  return {
-    status: 403,
-    locked: true,
-    error: `This is locked for now. ${finishFirstText(access.finishFirst, ref.moduleSlug)} first.`,
-  };
-}
-
 const noTriesLeft = (max: number): Failure => ({
   status: 403,
   error: `You've used all ${max} ${max === 1 ? "try" : "tries"} for this check. Contact Buggle Learn support to ask for another go.`,
@@ -157,8 +145,6 @@ const noTriesLeft = (max: number): Failure => ({
 
 /** Questions (without answers), the latest result and tries left. */
 export async function loadCheck(ref: CheckRef, learner: string): Promise<Outcome<Record<string, unknown>>> {
-  const stop = await blocked(ref, learner);
-  if (stop) return { failure: stop };
   const [settings, questions] = await Promise.all([settingsFor(ref, learner), checkQuestions(ref)]);
   const sql = db();
   const t = table(ref);
@@ -205,8 +191,6 @@ export async function submitCheck(
   learner: string,
   body: unknown,
 ): Promise<Outcome<Record<string, unknown>>> {
-  const stop = await blocked(ref, learner);
-  if (stop) return { failure: stop };
   const settings = await settingsFor(ref, learner);
   const questions = await checkQuestions(ref);
   let submissionKey: string, answers: Record<string, string>, result;

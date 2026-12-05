@@ -1,4 +1,4 @@
-// Strict order and configurable checks (step 4), against a real in-memory
+// Open steps and configurable checks (step 4), against a real in-memory
 // Postgres served over a socket, using the same code the pages and API use.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -75,74 +75,34 @@ describe("the order rule", () => {
     assert.equal(keys.at(-1), "staying-safe-with-ai/the-volunteer-list");
   });
 
-  test("only the first lesson is open at the start", () => {
-    const path = progression.coursePath();
-    const none = new Set<string>();
-    assert.deepEqual(progression.accessFrom(path, none, "ai-foundations", "what-counts-as-ai"), { open: true });
-    const second = progression.accessFrom(path, none, "ai-foundations", "ai-in-your-day");
-    assert.equal(second.open, false);
-    assert.equal(!second.open && second.finishFirst.id, "what-counts-as-ai");
-    assert.deepEqual(progression.accessFrom(path, none, "ai-foundations", "welcome"), { open: true });
-  });
-
-  test("Module 2 opens only after the Module 1 final assessment", () => {
-    const path = progression.coursePath();
-    const allLessons = new Set(path.filter((s) => s.moduleSlug === "ai-foundations" && s.kind === "lesson").map((s) => s.key));
-    const blocked = progression.accessFrom(path, allLessons, "talking-to-ai", "a-new-helper");
-    assert.equal(!blocked.open && blocked.finishFirst.key, "ai-foundations/final-assessment");
-    allLessons.add("ai-foundations/final-assessment");
-    assert.equal(progression.accessFrom(path, allLessons, "talking-to-ai", "a-new-helper").open, true);
-  });
-
-  test("anything already passed stays open, even with a gap before it", () => {
-    const path = progression.coursePath();
-    const passed = new Set(["ai-foundations/before-chatgpt"]);
-    assert.equal(progression.accessFrom(path, passed, "ai-foundations", "before-chatgpt").open, true);
-  });
 });
 
-describe("checks follow the order", () => {
-  test("a later check can't be opened or submitted early", async () => {
+describe("nothing is locked by knowledge checks", () => {
+  test("a new learner can open and submit any check, in any module", async () => {
     const learner = await newLearner();
-    const ref = checks.lessonCheck("ai-in-your-day")!;
-    const load = await checks.loadCheck(ref, learner);
-    assert.equal(load.failure?.status, 403);
-    assert.equal(load.failure?.locked, true);
-    assert.match(load.failure!.error, /Lesson 1/);
-    const submit = await checks.submitCheck(ref, learner, submission(correctAnswers(ref.questions)));
-    assert.equal(submit.failure?.status, 403);
-    const { rows } = await db.query("SELECT 1 FROM assessment_attempts WHERE learner_id=$1", [learner]);
-    assert.equal(rows.length, 0, "nothing was saved");
+    const later = checks.lessonCheck("the-volunteer-list")!;
+    const load = await checks.loadCheck(later, learner);
+    assert.equal(load.failure, undefined);
+    const submit = await checks.submitCheck(later, learner, submission(correctAnswers(later.questions)));
+    assert.equal(submit.data?.passed, true);
+    const final = checks.finalCheck("talking-to-ai")!;
+    assert.equal((await checks.loadCheck(final, learner)).failure, undefined);
   });
 
-  test("passing a check opens the next one", async () => {
-    const learner = await newLearner();
-    const first = checks.lessonCheck("what-counts-as-ai")!;
-    const out = await checks.submitCheck(first, learner, submission(correctAnswers(first.questions)));
-    assert.equal(out.data?.passed, true);
-    assert.equal((await checks.loadCheck(checks.lessonCheck("ai-in-your-day")!, learner)).failure, undefined);
-    assert.equal((await progression.stepAccess(learner, "ai-foundations", "before-chatgpt")).open, false);
-  });
-
-  test("a failed check keeps the next one locked", async () => {
+  test("a failed check doesn't stop the learner taking the next one", async () => {
     const learner = await newLearner();
     const first = checks.lessonCheck("what-counts-as-ai")!;
     const out = await checks.submitCheck(first, learner, submission(wrongAnswers(first.questions)));
     assert.equal(out.data?.passed, false);
-    assert.equal((await progression.stepAccess(learner, "ai-foundations", "ai-in-your-day")).open, false);
+    const next = checks.lessonCheck("ai-in-your-day")!;
+    assert.equal((await checks.submitCheck(next, learner, submission(correctAnswers(next.questions)))).data?.passed, true);
   });
 
-  test("the final assessment opens after the last lesson, and Module 2 after that", async () => {
+  test("passing every Module 1 step marks it all done", async () => {
     const learner = await newLearner();
-    await passUpTo(learner, "ai-foundations", "final-assessment");
-    assert.equal((await progression.stepAccess(learner, "ai-foundations", "final-assessment")).open, true);
-    assert.equal((await progression.stepAccess(learner, "talking-to-ai", "a-new-helper")).open, false);
-    const final = checks.finalCheck("ai-foundations")!;
-    await checks.submitCheck(final, learner, submission(correctAnswers(final.questions)));
-    assert.equal((await progression.stepAccess(learner, "talking-to-ai", "a-new-helper")).open, true);
+    await passUpTo(learner, "talking-to-ai", "a-new-helper");
     const status = await progression.pathStatus(learner, "ai-foundations");
     assert.equal(status.done.length, 6);
-    assert.deepEqual(status.locked, {});
   });
 });
 
@@ -234,14 +194,14 @@ describe("check settings", () => {
 });
 
 describe("learner dashboard", () => {
-  test("a new learner starts at Lesson 1 with Modules 2 and 3 locked", async () => {
+  test("a new learner starts at Lesson 1 with Modules 2 and 3 ready to start", async () => {
     const learner = await newLearner();
     const data = await dashboard.learnerDashboard(learner);
     assert.equal(data.next?.key, "ai-foundations/what-counts-as-ai");
     assert.equal(data.current?.slug, "ai-foundations");
     assert.deepEqual(
       data.modules.map((m) => m.state),
-      ["notStarted", "locked", "locked", "comingSoon"],
+      ["notStarted", "notStarted", "notStarted", "comingSoon"],
     );
     assert.deepEqual(data.overall, {
       done: 0,
