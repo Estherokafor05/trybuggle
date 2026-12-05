@@ -15,6 +15,14 @@ if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Admin fixtures must run against a local application.");
 const SETUP_KEY = "browser-test-set-up-key-123";
 const PASSWORD = "a-long-admin-password";
+// These tests delete every admin account (and invites, the activity log and
+// more) when they finish. Refuse to touch any database that isn't on this
+// machine unless the run says, on purpose, that it's a throwaway one.
+const dbHost = new URL(process.env.DATABASE_URL!).hostname;
+if (!["localhost", "127.0.0.1"].includes(dbHost) && process.env.ALLOW_ADMIN_TEST_DB !== dbHost)
+  throw new Error(
+    `Admin browser tests wipe the admin tables of ${dbHost}. If that is a test database, run with ALLOW_ADMIN_TEST_DB=${dbHost}.`,
+  );
 const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
 
 test.afterAll(async () => {
