@@ -652,7 +652,7 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
   await reader.close();
 });
 
-test("Lessons 4 and 5: locked until earlier checks pass, every activity and accessibility", async ({
+test("Lessons 4 and 5: open from the start, every activity and accessibility", async ({
   browser,
 }) => {
   for (const viewport of [
@@ -663,16 +663,9 @@ test("Lessons 4 and 5: locked until earlier checks pass, every activity and acce
     await signIn(context);
     const page = await context.newPage();
 
-    // Lessons open in order: Lesson 4 is locked until Lessons 1 to 3 are passed.
-    await page.goto(lesson("ai-or-software"));
-    await expect(page.getByRole("heading", { name: "Lesson 4: AI or Ordinary Software?", level: 1 })).toBeVisible();
-    await expect(page.getByText("Not open yet")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Go to Lesson 1/ })).toHaveAttribute("href", `${lesson()}#knowledge-check`);
-    await expect(page.locator("video")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Knowledge checks don't lock later lessons: Lesson 4 and its check open straight away.
     const early = await context.request.get(`${base}/api/assessments/ai-or-software`);
-    expect(early.status()).toBe(403);
+    expect(early.status()).toBe(200);
     await passUpTo(context, "ai-foundations", "ai-or-software");
 
     // Lesson 4: Step into Daniel's reception
@@ -767,18 +760,15 @@ test("Lessons 4 and 5: locked until earlier checks pass, every activity and acce
   }
 });
 
-test("Module 1 final assessment: locked until the lessons, then the module is complete", async ({ browser }) => {
+test("Module 1 final assessment: open from the start, then the module is complete", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const id = await signIn(context);
   const page = await context.newPage();
   const final = moduleAssessmentBank["ai-foundations"];
   expect(final).toHaveLength(8);
 
-  // Locked until every lesson check is passed.
-  await page.goto("/modules/ai-foundations/final-assessment");
-  await expect(page.getByRole("heading", { name: "Module 1 final assessment", level: 1 })).toBeVisible();
-  await expect(page.getByText("Not open yet")).toBeVisible();
-  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(403);
+  // Open before any lesson check is passed.
+  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(200);
   await passUpTo(context, "ai-foundations", "what-ai-can-do");
 
   // Not complete yet: the last lesson check isn't passed.
@@ -1568,7 +1558,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
     await expect(page.getByText("0 of 12", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Locked");
+    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
 
     await passUpTo(context, "ai-foundations", "before-chatgpt");
     await page.reload();

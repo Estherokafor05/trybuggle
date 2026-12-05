@@ -20,6 +20,8 @@ import { ThirtyPagesByFriday } from "./ThirtyPagesByFriday";
 import pages from "../../public/lessons/thirty-pages-by-friday/narration.json";
 import { TheGrantThatDidntExist } from "./TheGrantThatDidntExist";
 import grant from "../../public/lessons/the-grant-that-didnt-exist/narration.json";
+import { TheVolunteerList } from "./TheVolunteerList";
+import volunteer from "../../public/lessons/the-volunteer-list/narration.json";
 function Root() {
   return React.createElement(
     React.Fragment,
@@ -57,6 +59,7 @@ function Root() {
         ["ThreeTriesAtTheFlyer", ThreeTriesAtTheFlyer, flyer.duration],
         ["ThirtyPagesByFriday", ThirtyPagesByFriday, pages.duration],
         ["TheGrantThatDidntExist", TheGrantThatDidntExist, grant.duration],
+        ["TheVolunteerList", TheVolunteerList, volunteer.duration],
       ] as const
     ).flatMap(([id, component, duration]) =>
       [false, true].map((mobile) =>

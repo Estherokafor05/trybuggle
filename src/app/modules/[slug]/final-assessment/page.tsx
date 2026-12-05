@@ -13,7 +13,6 @@ import { getModule } from "@course";
 import { passMark } from "@/lib/assessment-scoring";
 import { hasFinalAssessment, moduleRequirements } from "@/server/certificates";
 import { guestId, openToGuests } from "@/server/guest";
-import { LockedStep } from "@/components/LockedStep";
 import { checkIntro, checkQuestions, checkSettings, finalCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
 
@@ -38,17 +37,6 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
   const lastLesson = mod.lessons.at(-1)!;
   const unit = mod.order === 1 ? "lesson" : "episode";
   const path = await pathStatus(session?.user?.id, slug);
-  if (path.locked["final-assessment"])
-    return (
-      <LockedStep
-        moduleSlug={slug}
-        moduleOrder={mod.order}
-        title={`Module ${mod.order} final assessment`}
-        finishFirst={path.locked["final-assessment"]}
-        done={path.done}
-        locked={Object.keys(path.locked)}
-      />
-    );
   const [settings, questions] = await Promise.all([checkSettings(check), checkQuestions(check)]);
   const count = questions.length;
 
@@ -86,7 +74,6 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
             current="final-assessment"
             moduleSlug={slug}
             done={path.done}
-            locked={Object.keys(path.locked)}
           />
         </div>
         <KnowledgeCheck

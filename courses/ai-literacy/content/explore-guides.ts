@@ -703,4 +703,64 @@ export const exploreGuides: Record<string, ExploreGuide> = {
       },
     ],
   },
+  "the-volunteer-list": {
+    slug: "the-volunteer-list",
+    title: "Grace's list",
+    reflections: [
+      "One thing I will always take out before I paste is…",
+      "Something I could ask AI using made-up details instead is…",
+    ],
+    steps: [
+      {
+        id: "list-where",
+        title: "Where does it go?",
+        goal: "Follow Grace's message after she presses Send.",
+        reading: [
+          "On Monday morning, a new volunteer called Grace arrives early. Rosa gives her a spreadsheet to tidy. Some members are listed twice, and phone numbers are in the wrong columns. Grace has an idea: \u201cI could ask that AI tool Maya uses.\u201d She pastes the list into a chat: names, phone numbers, home addresses, even the notes about who needs help getting to the centre.",
+          "\u201cWhen you send something to an online chat tool, you\u2019re sending it to the company running it,\u201d Maya explains. \u201cDepending on the service and its settings, it may keep what you send. Some chats may be reviewed by staff or used to improve the AI.\u201d",
+        ],
+        takeaway: "What you send leaves your device and goes to the company that runs the tool.",
+      },
+      {
+        id: "list-sort",
+        title: "Fine, remove first, or never?",
+        goal: "Sort ten things into fine to share, remove the private details first, or never share.",
+        reading: [
+          "Plenty of what you might ask a chat tool has nothing private in it: opening times, a draft newsletter, a question about how to do something in a spreadsheet.",
+          "Some things are fine once you take the personal details out. And some things never go into a chat tool at all: passwords, card details, one-time codes and private details like someone\u2019s health.",
+        ],
+        takeaway: "General information is fine. Personal details come out first. Passwords, card details and codes stay out.",
+      },
+      {
+        id: "list-takeout",
+        title: "Take it out",
+        goal: "Swap the private details in a request for labels, then send it.",
+        reading: [
+          "Grace deletes the unsent message. Together, she and Maya write a new request that describes the problem, with a few made-up rows to show it. The tool explains what to do, and Grace follows the steps in the centre\u2019s own spreadsheet. The real member details stay in the centre\u2019s own system.",
+          "\u201cSo I can get help without sending the actual list?\u201d \u201cExactly.\u201d Labels like \u201cMember 1\u201d or \u201c[address]\u201d usually work just as well as the real thing.",
+        ],
+        takeaway: "Describe the problem with made-up details. The help is just as useful.",
+      },
+      {
+        id: "list-settings",
+        title: "Find the setting",
+        goal: "Switch off chat history and training on a made-up settings screen.",
+        reading: [
+          "Later, Maya shows Grace the privacy settings. Some tools let you stop your chats being used for training. Some offer temporary chats.",
+          "The options vary from tool to tool, and keeping a chat out of your history doesn\u2019t necessarily mean nothing is stored. The settings are worth using, but they don\u2019t replace keeping private details out.",
+        ],
+        takeaway: "Use the privacy settings, and still keep private details out.",
+      },
+      {
+        id: "list-turn",
+        title: "Your turn",
+        goal: "Decide what to take out of a CV, then plan one request of your own.",
+        reading: [
+          "Before you paste, check what\u2019s in the message. A complaint email, a CV or a screenshot might contain details you\u2019ve forgotten are there. Keep passwords, bank codes and card details out. For private information from work, check which tools your workplace allows.",
+          "Think of something you might ask AI to help with. Could you explain the problem using made-up details instead? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Before you paste, check what\u2019s in it.",
+      },
+    ],
+  },
 };

@@ -1,12 +1,7 @@
-// Strict order (FRD Version 2): a learner opens a lesson, episode or final
-// assessment only after passing every step before it, across all modules.
-// Module 2 opens after Module 1's final assessment, and so on. Steps that are
-// still being made are skipped, and anything a learner has already passed
-// stays open so they can revisit it.
-//
-// The rule itself is a pure function (`accessFrom`) so it can be tested
-// without a database; `stepAccess` and `pathStatus` add the learner's results.
-import { getModule, journeyFor, modules } from "@course";
+// Every lesson, episode and final assessment is open to a signed-in learner:
+// knowledge checks no longer lock later steps. The path still orders steps for
+// "done" marks and "what is next". Steps still being made are skipped.
+import { journeyFor, modules } from "@course";
 import { db } from "./database";
 
 export type PathStep = {
@@ -19,10 +14,6 @@ export type PathStep = {
   title: string;
   href: string;
 };
-
-export type Access =
-  | { open: true }
-  | { open: false; finishFirst: PathStep };
 
 export const stepKey = (moduleSlug: string, id: string) => `${moduleSlug}/${id}`;
 
@@ -46,22 +37,6 @@ export function coursePath(): PathStep[] {
     );
 }
 
-/** Whether a step is open, given the keys of the steps the learner has passed. */
-export function accessFrom(
-  path: PathStep[],
-  passed: ReadonlySet<string>,
-  moduleSlug: string,
-  id: string,
-): Access {
-  const key = stepKey(moduleSlug, id);
-  if (passed.has(key)) return { open: true };
-  const index = path.findIndex((step) => step.key === key);
-  // Not on the path (the welcome, or a step still being made): nothing to unlock.
-  if (index < 0) return { open: true };
-  const blocker = path.slice(0, index).find((step) => !passed.has(step.key));
-  return blocker ? { open: false, finishFirst: blocker } : { open: true };
-}
-
 /** Keys of every step the learner has passed. */
 export async function passedSteps(learner: string): Promise<Set<string>> {
   const sql = db();
@@ -80,31 +55,13 @@ export async function passedSteps(learner: string): Promise<Set<string>> {
   );
 }
 
-/** Whether this learner can open a step. */
-export async function stepAccess(learner: string, moduleSlug: string, id: string) {
-  return accessFrom(coursePath(), await passedSteps(learner), moduleSlug, id);
-}
-
-/** Which of a module's steps are done or locked for a learner, for paths and lists. */
+/** Which of a module's steps a learner has passed, for paths and lists. */
 export async function pathStatus(learner: string | null | undefined, moduleSlug: string) {
-  const path = coursePath();
   const passed = learner ? await passedSteps(learner).catch(() => null) : null;
-  const done: string[] = [];
-  const locked: Record<string, PathStep> = {};
-  if (passed)
-    for (const step of path.filter((s) => s.moduleSlug === moduleSlug)) {
-      if (passed.has(step.key)) done.push(step.id);
-      const access = accessFrom(path, passed, moduleSlug, step.id);
-      if (!access.open) locked[step.id] = access.finishFirst;
-    }
-  return { known: Boolean(passed), done, locked };
-}
-
-/** A plain sentence naming what to finish first, e.g. "Pass Lesson 2's knowledge check". */
-export function finishFirstText(step: PathStep, from: string) {
-  const mod = getModule(step.moduleSlug);
-  const where = step.moduleSlug === from || !mod ? "" : ` in Module ${mod.order}`;
-  return step.kind === "final"
-    ? `Pass the Module ${step.moduleOrder} final assessment`
-    : `Pass the knowledge check for ${step.label}${where}`;
+  const done = passed
+    ? coursePath()
+        .filter((step) => step.moduleSlug === moduleSlug && passed.has(step.key))
+        .map((step) => step.id)
+    : [];
+  return { known: Boolean(passed), done };
 }

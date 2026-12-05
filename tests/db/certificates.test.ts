@@ -77,7 +77,7 @@ describe("Essentials certificate", () => {
     const status = await certificates.essentialsStatus(learner);
     assert.equal(status.eligible, false);
     assert.equal(status.skipUnbuilt, true, "tests are not the live site");
-    assert.deepEqual(status.modules.map((m) => m.state), ["notStarted", "notStarted", "skipped", "skipped"]);
+    assert.deepEqual(status.modules.map((m) => m.state), ["notStarted", "notStarted", "notStarted", "skipped"]);
     const refused = await certificates.issueEssentialsCertificate(learner, "Ada Obi");
     assert.ok("error" in refused);
   });

@@ -1,4 +1,4 @@
-// The "Your choice" moments in the Module 2 films. The film pauses at the end of
+// The "Your choice" moments in the Module 2 and 3 films. The film pauses at the end of
 // its "choice" scene and asks the learner to choose. Unscored practice.
 import type { Option } from "@/components/blocks/Blocks";
 import type { FilmChoice } from "@/components/story/StoryPlayer";
@@ -6,6 +6,7 @@ import { missing } from "./EmailActivities";
 import { nextMessages } from "./FlyerActivities";
 import { checks } from "./GrantActivities";
 import { sendOptions } from "./PagesActivities";
+import { sendChoice } from "./VolunteerActivities";
 
 export type { FilmChoice };
 
@@ -21,4 +22,5 @@ export const filmChoices: Record<string, FilmChoice> = {
   "three-tries-at-the-flyer": { question: "What would you say to the chat tool next?", options: nextMessages },
   "thirty-pages-by-friday": { question: "Would you send it? What should Maya do?", options: sendOptions },
   "the-grant-that-didnt-exist": { question: "Before Maya sends her report, what would you check?", options: checks },
+  "the-volunteer-list": { question: "What should Grace do before she sends it?", options: sendChoice },
 };
