@@ -2356,3 +2356,26 @@ test("welcome: the next step changes with the person, and the whole journey show
   await expect(lpage).toHaveURL(/\/modules\//);
   await context.close();
 });
+
+test("learners can say whether a lesson was helpful, add a comment and change their answer", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/modules/ai-foundations/lessons/what-counts-as-ai");
+  const box = page.getByRole("region", { name: "Was this lesson helpful?" });
+  await box.getByRole("button", { name: /Not really/ }).click();
+  await expect(box.getByText("Thanks for telling us.")).toBeVisible();
+  await expect(box.getByRole("button", { name: /Not really/ })).toHaveAttribute("aria-pressed", "true");
+  await box.getByLabel("What was confusing or missing? (optional)").fill("The second example went too fast.");
+  await box.getByRole("button", { name: "Send" }).click();
+  await expect(box.getByText("Thank you. We've got your comment.")).toBeVisible();
+  // Change of mind: the answer changes, the comment stays.
+  await box.getByRole("button", { name: /Yes/ }).click();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(box.getByLabel("What did you like? (optional)")).toHaveValue("The second example went too fast.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+  await context.close();
+});

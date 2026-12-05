@@ -410,6 +410,7 @@ export default async function AccountPage({
               <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
                 <li>Your knowledge check and final assessment answers and results</li>
                 <li>Where you are in each lesson</li>
+                <li>Your answers to &ldquo;Was this lesson helpful?&rdquo; and any comments you added</li>
                 <li>Your certificates and the name shown on them</li>
                 <li>Your profile photo, if you add one</li>
                 <li>Your forum posts. If you delete your account, your name and words are removed from the forum; other people&apos;s replies stay.</li>
