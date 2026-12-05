@@ -8,8 +8,9 @@ import { requireAdmin } from "@/server/admin";
 export const metadata: Metadata = { title: "Set up your authenticator app" };
 
 // Every admin must use an authenticator app. Admin pages send here until it's on.
-export default async function AdminSecurityPage() {
+export default async function AdminSecurityPage({ searchParams }: { searchParams: Promise<{ step?: string }> }) {
   const admin = await requireAdmin({ setup: true });
+  const joining = (await searchParams).step === "app";
   if (admin.user.twoFactorEnabled)
     return (
       <AdminCard title="Your authenticator app is on">
@@ -23,8 +24,12 @@ export default async function AdminSecurityPage() {
     );
   return (
     <AdminCard
-      title="Set up your authenticator app"
-      intro="Admin accounts can change the course and people's results, so they need more than a password. You'll need a code from the app each time you sign in."
+      title={joining ? "Step 2 of 2: set up your authenticator app" : "Set up your authenticator app"}
+      intro={
+        joining
+          ? "Your password is saved. Now link an authenticator app, such as Google Authenticator or Microsoft Authenticator. The admin area opens as soon as the app is linked, and you'll need a code from it each time you sign in. Until then, this account can't sign in."
+          : "Admin accounts can change the course and people's results, so they need more than a password. You'll need a code from the app each time you sign in."
+      }
     >
       <TwoFactorSetupForm />
     </AdminCard>

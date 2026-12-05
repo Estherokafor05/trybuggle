@@ -24,7 +24,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 
 async function mayView(orgId: string | null, published: boolean) {
-  if (!orgId) return Boolean(await currentAdmin());
+  // An admin who hasn't set up their authenticator app yet can't see drafts.
+  if (!orgId) return Boolean((await currentAdmin())?.user.twoFactorEnabled);
   const session = await currentSession();
   if (!session?.user?.id) return false;
   const [m] = await db()`SELECT role FROM organisation_members WHERE org_id::text = ${orgId} AND user_id = ${session.user.id}`;
