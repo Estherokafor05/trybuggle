@@ -34,7 +34,7 @@ export default async function AdminTeamPage({ searchParams }: { searchParams: Pr
                     {a.id === admin.user.id && " (you)"}
                   </span>
                   <span className="ph-mask block break-all text-sm text-muted">
-                    {a.email} · since {shortDate(a.since)} · {a.twoFactor ? "app set up" : "app not set up yet"}
+                    {a.email} · since {shortDate(a.since)} · {a.twoFactor ? "app set up" : "set-up not finished: can't sign in until invited again"}
                   </span>
                 </span>
                 {a.id !== admin.user.id && (
