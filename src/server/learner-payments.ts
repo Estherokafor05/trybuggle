@@ -4,7 +4,7 @@
 // trusted once Stripe's signed notification (webhook) arrives.
 import type Stripe from "stripe";
 import { db } from "./database";
-import { stripe } from "./payments";
+import { stripe, stripeConfigured } from "./payments";
 import { learnerPrices, quote, countCodeUse, type Quote } from "./pricing";
 
 type Fail = { error: string };
@@ -199,6 +199,29 @@ export async function handleLearnerEvent(event: Stripe.Event): Promise<boolean> 
 
 // ---------------------------------------------------------------------------
 // The learner's own purchases, refunds and subscription
+
+/**
+ * Before an account is deleted: stop every all-access subscription, so Stripe
+ * never charges someone whose account is gone. False if Stripe couldn't be
+ * reached, so the account is kept and the learner can try again.
+ */
+export async function cancelSubscriptionsFor(learner: string): Promise<boolean> {
+  const rows = await db()`SELECT DISTINCT stripe_subscription_id AS id FROM purchases
+    WHERE learner_id = ${learner} AND kind = 'all_access' AND stripe_subscription_id IS NOT NULL`;
+  if (!rows.length || !stripeConfigured()) return true;
+  for (const { id } of rows) {
+    try {
+      const sub = await stripe().subscriptions.retrieve(id as string);
+      if (sub.status !== "canceled" && sub.status !== "incomplete_expired") await stripe().subscriptions.cancel(id as string);
+    } catch (error) {
+      // Already gone at Stripe: nothing to cancel.
+      if ((error as { code?: string }).code === "resource_missing") continue;
+      console.error("Couldn't cancel a subscription before deleting an account", error);
+      return false;
+    }
+  }
+  return true;
+}
 
 export async function myPurchases(learner: string) {
   const rows = await db()`SELECT p.id, p.kind, p.course_title, c.slug, p.interval, p.amount_paid, p.currency, p.discount, p.status, p.created_at,

@@ -26,6 +26,7 @@ const en = {
   "footer.gifts": "Gifts",
   "footer.help": "Help",
   "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
   "footer.nav": "Footer navigation",
 };
 

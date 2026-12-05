@@ -1252,8 +1252,16 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
     certUrl: verifyUrl,
   });
   await expect(page.getByRole("link", { name: /Add to LinkedIn profile/ })).toHaveAttribute("target", "_blank");
-  const share = new URL((await page.getByRole("link", { name: /Share in a LinkedIn post/ }).getAttribute("href"))!);
+  const share = new URL((await page.getByRole("link", { name: /LinkedIn post/ }).getAttribute("href"))!);
   expect(share.searchParams.get("url")).toBe(verifyUrl);
+  const whatsApp = new URL((await page.getByRole("link", { name: /WhatsApp/ }).getAttribute("href"))!);
+  expect(whatsApp.origin).toBe("https://wa.me");
+  expect(whatsApp.searchParams.get("text")).toContain(verifyUrl);
+  await expect(page.getByRole("list", { name: "Tell people about it" }).getByRole("link")).toHaveCount(5);
+  // Shared links show a picture of the certificate.
+  const preview = await context.request.get(`${base}/verify/${code}/opengraph-image`);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("image/png");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.waitForTimeout(800);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1314,6 +1322,7 @@ test("sign-up asks learners to confirm they are 15 or over", async ({ page }) =>
   await expect(age).toBeVisible();
   await expect(age).toHaveAttribute("required", "");
   await expect(page.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy");
+  await expect(page.getByRole("link", { name: "terms of use" })).toHaveAttribute("href", "/terms");
   await page.goto("/sign-up?error=AGE_REQUIRED");
   await expect(page.getByText(/Buggle Learn is for people aged 15 and over/)).toBeVisible();
   await page.waitForTimeout(600);
@@ -2378,4 +2387,14 @@ test("learners can say whether a lesson was helpful, add a comment and change th
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
   await context.close();
+});
+
+test("the terms of use are one click from every page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
+  await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: /Payments and refunds/ }).click();
+  await expect(page.getByRole("heading", { name: "4. Payments and refunds" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

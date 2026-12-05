@@ -437,8 +437,8 @@ export default async function AccountPage({
               <details id="delete" className="mt-3 scroll-mt-24 rounded-2xl border-2 border-red-200 p-4" open={Boolean(confirm)}>
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">Delete your account</summary>
                 <p className="mt-2 leading-relaxed">
-                  This permanently deletes everything listed under Your data, straight away, and signs you out. Your certificates will stop working. It cannot be
-                  undone. You can always start again later with a new account.
+                  This permanently deletes everything listed under Your data, straight away, and signs you out. Your certificates will stop working, and an
+                  all-access subscription is cancelled so you&apos;re not charged again. It cannot be undone. You can always start again later with a new account.
                 </p>
                 <form action={deleteAccountAction} className="mt-4">
                   <label className="flex min-h-11 cursor-pointer items-start gap-3 leading-relaxed">
@@ -448,6 +448,11 @@ export default async function AccountPage({
                   {confirm === "owner" && (
                     <p role="alert" className="mt-2 rounded-xl bg-peach/60 p-3 text-sm">
                       You own an organisation with a plan or other members. Contact us to hand it over or close it, then you can delete your account.
+                    </p>
+                  )}
+                  {confirm === "billing" && (
+                    <p role="alert" className="mt-2 rounded-xl bg-peach/60 p-3 text-sm">
+                      We couldn&apos;t cancel your all-access subscription just now, so your account hasn&apos;t been deleted. Please try again in a few minutes.
                     </p>
                   )}
                   {confirm === "required" && (

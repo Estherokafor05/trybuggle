@@ -63,6 +63,10 @@ export default async function SignUpPage({
         <button type="submit" className={primaryButton}>
           Create my account
         </button>
+        <p className="-mt-2 text-sm leading-relaxed text-muted">
+          By creating an account, with Google or your email, you agree to our{" "}
+          <Link href="/terms" className={textLink}>terms of use</Link>.
+        </p>
       </form>
 
       <p className="mt-7 leading-relaxed text-ink">
