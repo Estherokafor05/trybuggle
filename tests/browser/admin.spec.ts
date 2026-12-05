@@ -6,16 +6,15 @@ import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { localBase, localDatabaseUrl } from "./local-only";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
 
 process.loadEnvFile(".env.local");
-const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
-if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
-  throw new Error("Admin fixtures must run against a local application.");
+const base = localBase();
 const SETUP_KEY = "browser-test-set-up-key-123";
 const PASSWORD = "a-long-admin-password";
-const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+const sql = postgres(localDatabaseUrl(), { max: 1 });
 
 test.afterAll(async () => {
   await sql`DELETE FROM admin_user`;

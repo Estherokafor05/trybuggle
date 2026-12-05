@@ -2,11 +2,12 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { localBase, localDatabaseUrl } from "./local-only";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
 
 process.loadEnvFile(".env.local");
-const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const base = localBase();
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
 const lesson = (slug = "what-counts-as-ai") =>
@@ -31,7 +32,7 @@ async function signIn(context: import("@playwright/test").BrowserContext, id?: s
     });
     expect(signUp.status()).toBe(200);
     id = (await signUp.json()).user.id as string;
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       await sql`UPDATE auth_user SET "emailVerified" = true WHERE id = ${id}`;
     } finally {
@@ -90,7 +91,7 @@ async function trackGuest(context: import("@playwright/test").BrowserContext) {
 }
 test.afterAll(async () => {
   if (!users.length) return;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql.begin(async (tx) => {
       await tx`DELETE FROM forum_reports WHERE reporter_id IN ${tx(users)}`;
@@ -903,7 +904,7 @@ test("learning needs an account; results earned as a guest earlier move in at si
   const guestUuid = randomUUID();
   const guest = `guest:${guestUuid}`;
   users.push(guest);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql`INSERT INTO learners(id) VALUES(${guest})`;
     for (const slug of ["what-counts-as-ai", "ai-in-your-day", "before-chatgpt", "ai-or-software", "what-ai-can-do"]) {
@@ -1378,7 +1379,7 @@ test("a signed-in learner can delete their account and everything stored for it"
     await page.getByLabel(/will be deleted for good/).check();
     await page.getByRole("button", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "Your account has been deleted" })).toBeVisible();
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       const [{ n }] = await sql`SELECT (SELECT count(*) FROM learners WHERE id=${id}) + (SELECT count(*) FROM assessment_attempts WHERE learner_id=${id}) AS n`;
       expect(Number(n)).toBe(0);
@@ -1519,7 +1520,7 @@ test("Episode 2.1's film asks its approved question at 1:15", async ({ page, con
 
 test("AI for Testers page shows the programme and saves early-access sign-ups", async ({ browser }) => {
   const email = `qa-waitlist-${randomUUID()}@example.com`;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       const context = await browser.newContext({ viewport });
@@ -1722,7 +1723,7 @@ test("learners can choose their language in settings; languages not ready yet ar
 
 test("organisations: create, test plan, invite, join, team progress, logo, join link and leaving", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Org ${randomUUID().slice(0, 6)}`;
   await sql`UPDATE org_plans SET price_per_seat_year = 2400, currency = 'usd', active = true WHERE code = 'content'`;
   try {
@@ -1807,7 +1808,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
 
 test("lesson builder: an organisation builds a course with blocks and a check, and a member takes it in order", async ({ browser }) => {
   test.setTimeout(150_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Builders ${randomUUID().slice(0, 6)}`;
   const slug = `qa-builders-${randomUUID().slice(0, 8)}`;
   try {
@@ -2091,7 +2092,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
 
 test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `what-is-ai-${randomUUID().slice(0, 6)}`;
   const previous = await sql`SELECT id FROM courses WHERE is_foundation`;
   await sql`UPDATE courses SET is_foundation = false WHERE is_foundation`;
@@ -2169,7 +2170,7 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
 });
 
 test("prices: the public page shows what's free and what's paid, and Settings lists purchases", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -2202,7 +2203,7 @@ test("prices: the public page shows what's free and what's paid, and Settings li
 
 test("gifts: a learner gives a course and a friend opens it with the code; an organisation gives a place to a member", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `ai-gift-${randomUUID().slice(0, 6)}`;
   const orgName = `QA Gift Org ${randomUUID().slice(0, 6)}`;
   const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status)
@@ -2282,7 +2283,7 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
 
 
 test("support: search the help centre, send a request as a guest and as a learner, reply and mark it solved", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const guestEmail = `qa-support-${randomUUID()}@example.com`;
   try {
     // Anyone can search the help centre and send a request.
