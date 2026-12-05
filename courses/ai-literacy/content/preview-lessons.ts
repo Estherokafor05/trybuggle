@@ -240,6 +240,15 @@ export const builtLessons: PreviewLesson[] = [
       "Recognise that AI answers can include made-up or out-of-date names, figures and links, ask questions that give you something to verify, and check anything about money, health or the law before acting on it.",
     sources: [],
   },
+  {
+    slug: "the-volunteer-list",
+    title: "The Volunteer List",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Understand that what you type into an online chat tool goes to the company that runs it, take personal details out before you paste, and keep passwords, codes and card details out altogether.",
+    sources: [],
+  },
 ];
 export const previewLessons = builtLessons.filter((lesson) => lesson.preview);
 export function getPreviewLesson(slug: string): PreviewLesson | undefined {

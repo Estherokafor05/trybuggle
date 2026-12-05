@@ -67,11 +67,12 @@ async function passUpTo(learner: string, moduleSlug: string, id: string) {
 describe("the order rule", () => {
   test("the path runs through every built lesson and final assessment, module by module", () => {
     const keys = progression.coursePath().map((s) => s.key);
-    assert.equal(keys.length, 12);
+    assert.equal(keys.length, 13);
     assert.equal(keys[0], "ai-foundations/what-counts-as-ai");
     assert.equal(keys[5], "ai-foundations/final-assessment");
     assert.equal(keys[6], "talking-to-ai/a-new-helper");
-    assert.equal(keys.at(-1), "talking-to-ai/final-assessment");
+    assert.equal(keys[11], "talking-to-ai/final-assessment");
+    assert.equal(keys.at(-1), "staying-safe-with-ai/the-volunteer-list");
   });
 
   test("only the first lesson is open at the start", () => {
@@ -233,20 +234,20 @@ describe("check settings", () => {
 });
 
 describe("learner dashboard", () => {
-  test("a new learner starts at Lesson 1 with Module 2 locked", async () => {
+  test("a new learner starts at Lesson 1 with Modules 2 and 3 locked", async () => {
     const learner = await newLearner();
     const data = await dashboard.learnerDashboard(learner);
     assert.equal(data.next?.key, "ai-foundations/what-counts-as-ai");
     assert.equal(data.current?.slug, "ai-foundations");
     assert.deepEqual(
       data.modules.map((m) => m.state),
-      ["notStarted", "locked", "comingSoon", "comingSoon"],
+      ["notStarted", "locked", "locked", "comingSoon"],
     );
     assert.deepEqual(data.overall, {
       done: 0,
-      total: 12,
+      total: 13,
       minutesLeft: data.overall.minutesLeft,
-      openModules: 2,
+      openModules: 3,
       plannedModules: 4,
     });
     assert.ok(data.current!.minutesLeft > 30 && data.current!.minutesLeft < 120, "a believable estimate");

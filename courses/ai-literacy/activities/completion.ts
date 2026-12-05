@@ -10,6 +10,19 @@ const dayPlaces = ["home", "journey", "centre", "shopping"];
 /** Episode 2.3: which parts of Maya's first flyer draft to keep or change. */
 /** Episode 2.4: which of the guide's safety requirements the AI checklist covers. */
 export const pagesCheck: Record<string, "on" | "missing"> = { fire: "on", contacts: "on", firstaid: "missing" };
+/** Episode 3.1: fine to share, remove the private details first, or never share. */
+export const volunteerSort: Record<string, "fine" | "remove" | "never"> = {
+  hours: "fine",
+  newsletter: "fine",
+  duplicates: "fine",
+  members: "remove",
+  complaint: "remove",
+  notes: "remove",
+  password: "never",
+  card: "never",
+  code: "never",
+  health: "never",
+};
 export const flyerSort: Record<string, "keep" | "change"> = { opening: "change", date: "keep", place: "keep", ending: "change" };
 
 const rules: Record<string, (s: ActivityState | undefined, all: All) => boolean> = {
@@ -78,6 +91,11 @@ const rules: Record<string, (s: ActivityState | undefined, all: All) => boolean>
   "grant-steer": (s) => (s?.stage ?? 0) >= 2,
   "grant-funder": (s) => m(s, "q") === "criteria",
   "grant-turn": (s) => m(s, "q") === "check",
+  "list-where": (s) => (s?.stage ?? 0) >= 4,
+  "list-sort": (s) => allMatch(s, volunteerSort),
+  "list-takeout": (s) => (s?.stage ?? 0) >= 2,
+  "list-settings": (s) => ["history", "training"].every((id) => s?.items?.includes(id)),
+  "list-turn": (s) => m(s, "q") === "remove",
 };
 
 /** True once the learner has done what the step asks, not merely opened it. */
