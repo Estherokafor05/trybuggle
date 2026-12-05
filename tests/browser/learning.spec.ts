@@ -1822,6 +1822,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
 
     // The owner starts a course from the organisation's Courses tab.
     const page = await owner.newPage();
+    const addBlock = (kind: RegExp) => page.getByRole("form", { name: "Add a block" }).getByRole("button", { name: kind }).click();
     await page.goto(`/org/${slug}`);
     await page.getByRole("navigation", { name: "Organisation" }).getByRole("link", { name: "Courses" }).click();
     await page.getByLabel("Course title").fill("Safe AI at work");
@@ -1848,27 +1849,25 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("button", { name: "Save lesson details" }).click();
     await expect(page.getByText("Lesson saved.")).toBeVisible();
 
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Text/);
     const text = page.getByRole("listitem", { name: "Block 1: Text" });
     await text.getByLabel("Heading (optional)").fill("Keep it private");
     await text.getByLabel(/^Text/).fill("Never paste customer names into a chatbot.\n\n<b>Not bold</b>, just text.");
     await text.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("video");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Video/);
     const video = page.getByRole("listitem", { name: "Block 2: Video" });
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://example.com/clip");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(video.getByRole("alert")).toContainText("Use a YouTube or Vimeo link.");
-    await expect(video.getByLabel(/YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
+    await expect(video.getByLabel(/^YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
     await video.getByLabel(/Video title/).fill("Two-minute explainer");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("image");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Image/);
     const image = page.getByRole("listitem", { name: "Block 3: Image" });
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -1907,10 +1906,93 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("link", { name: "← Back to the course" }).click();
     await page.getByLabel("New lesson title").fill("Who to ask");
     await page.getByRole("button", { name: "+ Add lesson" }).click();
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Text/);
     await page.getByRole("listitem", { name: "Block 1: Text" }).getByLabel(/^Text/).fill("Ask your manager first.");
     await page.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
+    await page.getByRole("link", { name: "← Back to the course" }).click();
+
+    // A third lesson with the new blocks: parts, a narrated story, explain it,
+    // a quick question, sort it and audio. Uploads go to the database here.
+    await page.getByLabel("New lesson title").fill("Try it out");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await page.getByRole("button", { name: "Add Watch, Learn, Try it and Reflect" }).click();
+    await expect(page.getByText(/Parts added/)).toBeVisible();
+    await expect(page.getByRole("listitem", { name: /^Block \d+: Lesson part$/ })).toHaveCount(4);
+    const addAfter = async (n: number, kind: RegExp) => {
+      const block = page.getByRole("listitem", { name: new RegExp(`^Block ${n}: `) });
+      await block.getByText("+ Add a block here").click();
+      await block.getByRole("form", { name: `Add a block after block ${n}` }).getByRole("button", { name: kind }).click();
+      await expect(page.getByText("Block added.")).toBeVisible();
+    };
+    const mp3 = { name: "voice.mp3", mimeType: "audio/mpeg", buffer: Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]) };
+
+    await addAfter(1, /^Narrated story/);
+    const story = page.getByRole("listitem", { name: "Block 2: Narrated story" });
+    await story.getByLabel("Story title").fill("Maya's first question");
+    const scene1 = story.getByRole("listitem", { name: "Scene 1" });
+    await scene1.getByLabel("Choose a file for Scene 1 picture").setInputFiles({ name: "maya.png", mimeType: "image/png", buffer: png });
+    await expect(scene1.getByRole("img")).toBeVisible();
+    await scene1.getByLabel("Describe the picture").fill("Maya at her laptop");
+    await scene1.getByLabel("Choose a file for Scene 1 voice").setInputFiles(mp3);
+    await expect(scene1.locator("audio")).toHaveCount(1);
+    await scene1.getByLabel(/^Script/).fill("Maya types her first question.");
+    await story.getByRole("button", { name: "+ Add a scene" }).click();
+    await story.getByRole("listitem", { name: "Scene 2" }).getByLabel(/^Script/).fill("The answer surprises her.");
+    await story.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(3, /^Explain it/);
+    const explain = page.getByRole("listitem", { name: "Block 4: Explain it" });
+    await explain.getByLabel(/^Key idea/).fill("AI finds patterns in lots of examples.");
+    await explain.getByLabel(/^Explanation/).fill("It learns what usually comes next.");
+    // Changes save as you type.
+    await expect(explain.getByText("All changes saved")).toBeVisible();
+
+    await addAfter(5, /^Quick question/);
+    const q = page.getByRole("listitem", { name: "Block 6: Quick question" });
+    await q.getByLabel("Question", { exact: true }).fill("Which of these uses AI?");
+    await q.getByLabel("Answer 1", { exact: true }).fill("A light switch");
+    await q.getByLabel("Answer 2", { exact: true }).fill("A spam filter");
+    await q.getByLabel("Answer 2 is the right one").check();
+    await q.getByLabel(/^Why that/).fill("It learns from emails people mark as spam.");
+    await q.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(6, /^Sort it/);
+    const sort = page.getByRole("listitem", { name: "Block 7: Sort it" });
+    await sort.getByLabel("What to sort").fill("Which of these use AI?");
+    await sort.getByLabel("First group", { exact: true }).fill("AI");
+    await sort.getByLabel(/^Cards that belong in the first group/).fill("Spam filter\nFace unlock");
+    await sort.getByLabel("Second group", { exact: true }).fill("Not AI");
+    await sort.getByLabel(/^Cards that belong in the second group/).fill("Calculator");
+    await sort.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addBlock(/^Audio/);
+    const audio = page.getByRole("listitem", { name: "Block 9: Audio" });
+    await audio.getByLabel("Choose a file for Recording").setInputFiles(mp3);
+    await audio.getByLabel(/^Transcript/).fill("Welcome to the lesson.");
+    await expect(audio.getByText("All changes saved")).toBeVisible();
+    // Errors are shown on the block, and nothing typed is lost.
+    await expect(page.getByRole("listitem", { name: "Block 3: Lesson part" }).getByLabel(/^Part name/)).toHaveValue("Learn");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // A wide screen shows the live preview next to the blocks.
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.reload();
+    const preview = page.getByRole("complementary", { name: /Live preview/ });
+    await expect(preview.getByRole("heading", { name: "AI finds patterns in lots of examples." })).toBeVisible();
+    await expect(preview.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Drag the audio block above the block before it.
+    await page.getByRole("listitem", { name: "Block 8: Lesson part" }).scrollIntoViewIfNeeded();
+    await page.getByRole("listitem", { name: "Block 9: Audio" }).locator("span[title='Drag to move']").dragTo(page.getByRole("listitem", { name: "Block 8: Lesson part" }), {
+      targetPosition: { x: 40, y: 8 },
+    });
+    await expect(page.getByText("New order saved.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("listitem", { name: "Block 8: Audio" })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("link", { name: "← Back to the course" }).click();
     await page.getByLabel(/Published: learners can see it/).check();
     await page.getByRole("button", { name: "Save course" }).click();
@@ -1934,7 +2016,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     await m.getByRole("link", { name: /Open course/ }).click();
     await expect(m.getByRole("heading", { name: "Safe AI at work" })).toBeVisible();
-    await expect(m.getByText("Finish the lesson before first")).toBeVisible();
+    await expect(m.getByText("Finish the lesson before first").first()).toBeVisible();
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await m.getByRole("link", { name: /Start the course/ }).click();
@@ -1953,8 +2035,36 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await m.getByRole("link", { name: /Next lesson: Who to ask/ }).click();
     await expect(m.getByText("Ask your manager first.")).toBeVisible();
     await m.getByRole("button", { name: "Mark as done" }).click();
+
+    // The third lesson: its parts, the story, and practice with feedback.
+    await expect(m.getByRole("heading", { name: "Try it out", level: 1 })).toBeVisible();
+    await expect(m.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    await expect(m.getByRole("heading", { name: "Learn", level: 2 })).toBeVisible();
+    await expect(m.getByRole("img", { name: "Maya at her laptop" })).toBeVisible();
+    await expect(m.getByText("Maya types her first question.").first()).toBeVisible();
+    await expect(m.getByText("Scene 1 of 2")).toBeVisible();
+    await m.getByRole("button", { name: "Next scene" }).click();
+    await expect(m.getByText("Scene 2 of 2")).toBeVisible();
+    await expect(m.getByText("The answer surprises her.").first()).toBeVisible();
+    // Scene 2 has no recording; the audio block has one.
+    await expect(m.locator("audio")).toHaveCount(1);
+    const quick = m.getByRole("region", { name: "Which of these uses AI?" });
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText("Choose an answer first.")).toBeVisible();
+    await quick.getByLabel("A light switch").check();
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText('Not quite. The answer is "A spam filter".')).toBeVisible();
+    await expect(quick.getByText("It learns from emails people mark as spam.")).toBeVisible();
+    const sorting = m.getByRole("region", { name: "Which of these use AI?" });
+    for (const [card, group] of [["Spam filter", "AI"], ["Face unlock", "AI"], ["Calculator", "Not AI"]])
+      await sorting.getByRole("group", { name: card }).getByText(group, { exact: true }).click();
+    await sorting.getByRole("button", { name: "Check my answers" }).click();
+    await expect(sorting.getByText("3 of 3 right. Well done.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await m.getByRole("button", { name: "Mark as done" }).click();
     await expect(m.getByText(/finished every lesson in this course/)).toBeVisible();
-    await expect(m.getByText("2 of 2 lessons done")).toBeVisible();
+    await expect(m.getByText("3 of 3 lessons done")).toBeVisible();
 
     // Members can't open the builder.
     await m.goto(`/org/${slug}/courses`);

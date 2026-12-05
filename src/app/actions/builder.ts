@@ -4,33 +4,33 @@
 // organisation whose plan includes its own courses (actor = the org's slug).
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { currentSession } from "@/auth";
-import { audit, requireAdmin } from "@/server/admin";
+import { actorFrom } from "@/server/builder-actor";
 import {
   addBlock,
   addItem,
+  addTemplate,
   addSection,
   createCourse,
   deleteBlock,
   deleteCourse,
   deleteItem,
   deleteSection,
+  duplicateBlock,
   ensureCheck,
   moveBlock,
   moveItem,
   moveSection,
   removeCheck,
   renameSection,
+  reorderBlocks,
   updateBlock,
   updateCourse,
   updateCourseType,
   updateItem,
-  type Builder,
 } from "@/server/builder";
-import { canManage, isActive, orgForMember, planIncludes } from "@/server/organisations";
 import { parseQuestionForm, saveQuestions } from "@/server/question-editor";
 
-export type BuilderState = { error?: string };
+export type BuilderState = { error?: string; saved?: number };
 
 const text = (form: FormData, name: string) => {
   const v = form.get(name);
@@ -41,34 +41,6 @@ const id = (form: FormData, name: string) => {
   return /^[0-9a-f-]{36}$/i.test(v) ? v : "";
 };
 const direction = (form: FormData) => (text(form, "direction") === "up" ? "up" : "down");
-
-type Actor = { builder: Builder; base: string; label: string; log: (action: string, target: string | null, details?: object) => Promise<void> };
-
-async function actorFrom(form: FormData): Promise<Actor | { error: string }> {
-  const who = text(form, "actor");
-  if (who === "admin") {
-    const admin = await requireAdmin();
-    return {
-      builder: { kind: "admin", email: admin.user.email },
-      base: "/admin/builder",
-      label: admin.user.email,
-      log: (action, target, details = {}) => audit(admin, action, target, details),
-    };
-  }
-  if (!/^[a-z0-9-]{1,60}$/.test(who)) return { error: "Reload the page and try again." };
-  const session = await currentSession();
-  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(`/org/${who}/courses`)}`);
-  const found = await orgForMember(who, session.user.id);
-  if (!found || !canManage(found.role)) redirect(`/org/${who}`);
-  if (!planIncludes(found.org.plan).ownCourses || !isActive(found.org))
-    return { error: "Your organisation's plan doesn't include building your own courses. Choose a Platform plan to start." };
-  return {
-    builder: { kind: "org", orgId: found.org.id, userId: session.user.id },
-    base: `/org/${who}/courses`,
-    label: session.user.email,
-    log: async () => {},
-  };
-}
 
 /** Goes back to a builder page, refreshed, and to the right place on it. */
 function go(path: string, notice?: string, hash?: string): never {
@@ -162,10 +134,38 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
       go(lessonPage, "lesson-saved");
     }
     case "block.add": {
-      const out = await addBlock(b, item, text(form, "kind"));
+      const out = await addBlock(b, item, text(form, "kind"), id(form, "after") || undefined);
       if ("error" in out) return out;
       await actor.log("builder.block_added", course, { lesson: item, block: out.id, kind: text(form, "kind") });
       go(lessonPage, "block-added", `block-${out.id}`);
+    }
+    case "block.autosave": {
+      // Saved while typing: stay on the page, and only refresh the preview.
+      const out = await updateBlock(b, block, form);
+      if ("error" in out) return out;
+      await actor.logOnce("builder.block_saved", course, { lesson: item, block, autosave: true });
+      revalidatePath(lessonPage);
+      return { saved: Date.now() };
+    }
+    case "block.reorder": {
+      const order = text(form, "order").split(",").filter((v) => /^[0-9a-f-]{36}$/i.test(v));
+      const out = await reorderBlocks(b, item, order);
+      if ("error" in out) return out;
+      await actor.log("builder.block_moved", course, { lesson: item, order: order.length, how: "drag" });
+      revalidatePath(lessonPage);
+      return { saved: Date.now() };
+    }
+    case "block.duplicate": {
+      const out = await duplicateBlock(b, block);
+      if ("error" in out) return out;
+      await actor.log("builder.block_added", course, { lesson: item, block: out.id, copyOf: block });
+      go(lessonPage, "block-duplicated", `block-${out.id}`);
+    }
+    case "lesson.template": {
+      const out = await addTemplate(b, item);
+      if ("error" in out) return out;
+      await actor.log("builder.block_added", course, { lesson: item, template: "Watch, Learn, Try it, Reflect" });
+      go(lessonPage, "template-added", "blocks");
     }
     case "block.save": {
       const out = await updateBlock(b, block, form);
