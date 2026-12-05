@@ -1271,7 +1271,12 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await page.getByLabel("Name on your certificate").fill("Ada T. Learner");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText(/Name updated/)).toBeVisible();
-  await expect(page.locator("dd.font-mono")).toHaveText(code);
+  await expect(page.getByText("Ada T. Learner", { exact: true })).toBeVisible();
+  const picture = page.getByRole("img", { name: "Your AI Literacy Essentials certificate" });
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1685);
+  const png = await context.request.get(`${base}/verify/${code}/certificate.png`);
+  expect([png.status(), png.headers()["content-type"]]).toEqual([200, "image/png"]);
+  expect((await context.request.get(`${base}/verify/BL-E-AAAA-AAAA/certificate.png`)).status()).toBe(404);
   expect(
     (await (await context.request.post(base + "/api/me/certificates/essentials", { headers: { Origin: base }, data: { name: "Someone Else" } })).json())
       .certificate.code,

@@ -110,7 +110,8 @@ describe("Essentials certificate", () => {
     assert.equal(renamed?.code, issued.code);
 
     const check = await certificates.verifyCertificate(issued.code.toLowerCase().replaceAll("-", " "));
-    assert.deepEqual(check && Object.keys(check).sort(), ["code", "completedOn", "issuedAt", "learnerName", "status", "title"]);
+    assert.deepEqual(check && Object.keys(check).sort(), ["code", "completedOn", "issuedAt", "kind", "learnerName", "status", "title"]);
+    assert.equal(check?.kind, "essentials");
     assert.equal(check?.learnerName, "Ada N. Obi");
     assert.equal(check?.title, "AI Literacy Essentials");
     assert.equal(check?.status, "valid");

@@ -243,6 +243,7 @@ export async function renameEssentialsCertificate(learner: string, name: string)
 export type Verification = {
   code: string;
   title: string;
+  kind: "essentials" | "module" | "deep_dive";
   learnerName: string;
   completedOn: string;
   issuedAt: string;
@@ -275,6 +276,7 @@ export async function verifyCertificate(raw: string): Promise<Verification | nul
   return {
     ...toCertificate(row),
     title,
+    kind: row.kind as Verification["kind"],
     status: row.revoked_at ? "revoked" : "valid",
   };
 }

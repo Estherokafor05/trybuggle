@@ -27,6 +27,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     const bytes = await certificatePdf({
       learnerName: certificate.learnerName,
       moduleTitle: title,
+      kind: slug === ESSENTIALS ? "essentials" : "module",
       completedOn: new Date(certificate.completedOn),
       code: certificate.code,
       verifyUrl: `${await siteOrigin()}${verifyPath(certificate.code)}`,
