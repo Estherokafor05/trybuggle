@@ -827,7 +827,7 @@ test("Module 1 final assessment: open from the start, then the module is complet
   await page.goto("/certificate");
   await expect(page.getByRole("heading", { name: "AI Literacy Essentials", level: 1 })).toBeVisible();
   await expect(page.getByText("You're on your way.")).toBeVisible();
-  await expect(page.getByText("1 of 2 modules complete")).toBeVisible();
+  await expect(page.getByText("1 of 3 modules complete")).toBeVisible();
   const early = await context.request.post(base + "/api/me/certificates/essentials", {
     headers: { Origin: base },
     data: { name: "Test learner" },
@@ -1215,13 +1215,15 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await expect(page.getByText("6 of 6 done")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 2 complete", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 3: Staying Safe with AI" })).toBeVisible();
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 has its first episode now (3.1), so it's open.
+  await expect(page.getByRole("link", { name: "Start Module 3" })).toBeVisible();
 
   // Every open module complete: the Essentials certificate. Modules still being
   // made are skipped on test sites only.
+  await passUpTo(context, "every-open-module", "");
   await page.goto("/certificate");
-  await expect(page.getByText("2 of 2 modules complete")).toBeVisible();
-  await expect(page.getByText(/Test site:.*2 modules are still being made/)).toBeVisible();
+  await expect(page.getByText("3 of 3 modules complete")).toBeVisible();
+  await expect(page.getByText(/Test site:.*1 module is still being made/)).toBeVisible();
   const nameField = page.getByLabel("Name on your certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
@@ -1437,9 +1439,8 @@ test("sign-in and unbuilt modules speak to where the learner is", async ({ page,
   await signIn(context);
   await passUpTo(context, "talking-to-ai", "final-assessment");
   await page.goto("/modules/talking-to-ai");
-  await expect(page.getByRole("link", { name: /Next module · Staying Safe with AI \(coming soon\)/ })).toBeVisible();
-  await page.goto("/modules/staying-safe-with-ai");
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 is open now that Episode 3.1 is built; Module 4 is still being made.
+  await expect(page.getByRole("link", { name: /^Next module · Staying Safe with AI$/ })).toBeVisible();
   await page.goto("/modules/talking-to-ai/lessons/the-grant-that-didnt-exist");
   await expect(page.getByText(/You've reached the end of the module/)).toBeVisible();
 });
@@ -1556,7 +1557,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByRole("heading", { name: "Welcome, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Start learning" })).toHaveAttribute("href", lesson());
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
-    await expect(page.getByText("0 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 of 13", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
     await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
 
@@ -1564,7 +1565,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await page.reload();
     await expect(page.getByRole("heading", { name: "Welcome back, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", lesson("before-chatgpt"));
-    await expect(page.getByText("2 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 of 13", { exact: true })).toBeVisible();
     await expect(page.getByText("Lesson 2 knowledge check")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Module 1 progress" })).toHaveAttribute("aria-valuetext", "2 of 6 done");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1766,7 +1767,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     // The owner sees Ben's progress after he passes Lesson 1.
     await passUpTo(ben, "ai-foundations", "ai-in-your-day");
     await page.goto(`/org/${slug}`);
-    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 12 steps");
+    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 13 steps");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // A join link, and a logo that members see on their dashboard.
