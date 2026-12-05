@@ -27,6 +27,8 @@ test.afterAll(async () => {
   await sql`DELETE FROM discount_codes WHERE code = 'FRIENDS50'`;
   await sql`DELETE FROM organisations WHERE name LIKE 'Admin Test Org%'`;
   await sql`DELETE FROM support_tickets WHERE subject LIKE 'Admin test:%'`;
+  await sql`DELETE FROM lesson_feedback WHERE comment LIKE 'Admin test:%'`;
+  await sql`DELETE FROM admin_email_prefs`;
   await sql.end();
 });
 
@@ -200,6 +202,23 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await expect(page.getByRole("button", { name: "Switch off FRIENDS50" })).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
+  // Lesson feedback and the weekly report.
+  await sql`DELETE FROM lesson_feedback WHERE comment LIKE 'Admin test:%'`;
+  await sql`INSERT INTO lesson_feedback(learner_id, course, module_slug, lesson_slug, lesson_title, helpful, comment)
+    VALUES(${user.id}, 'ai-literacy', 'ai-foundations', 'ai-in-your-day', 'AI Is Already in Your Day', false, 'Admin test: the quiz felt rushed.')
+    ON CONFLICT DO NOTHING`;
+  await page.goto(base + "/admin/feedback");
+  await expect(page.getByRole("heading", { name: "Lesson feedback", level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: /AI Is Already in Your Day/ }).first().click();
+  await expect(page.getByText("Admin test: the quiz felt rushed.")).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+  await page.goto(base + "/admin/report");
+  await expect(page.getByRole("heading", { name: "How we're doing", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where learners stop" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Week by week", exact: true }).getByRole("row")).toHaveCount(9);
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
   await page.goto(base + "/admin/payments");
   await expect(page.getByRole("heading", { name: "Payments", level: 1 })).toBeVisible();
   await axe(page);
@@ -268,6 +287,13 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await expect(page).toHaveTitle(/Support request/);
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
+
+  // The weekly summary email can be switched off.
+  await page.goto(base + "/admin/team");
+  await page.getByRole("checkbox", { name: /Weekly summary/ }).uncheck();
+  await page.getByRole("region", { name: "Your emails" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("You won't get the weekly summary.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Weekly summary/ })).not.toBeChecked();
 
   // Invite a second admin; the link works once.
   await page.goto(base + "/admin/team");

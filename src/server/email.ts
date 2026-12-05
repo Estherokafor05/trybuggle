@@ -70,10 +70,15 @@ export interface NoticeEmail {
   action?: { label: string; url: string };
   /** Where replies by email go, such as the support inbox. */
   replyTo?: string;
+  /** Small print under the card, such as why they got it and how to stop. */
+  footer?: { text: string; link?: { label: string; url: string } };
+  /** Extra email headers, such as List-Unsubscribe. */
+  headers?: Record<string, string>;
 }
 
 export function renderNotice(email: NoticeEmail) {
-  const text = [email.heading, email.message, email.quote ? email.quote.replace(/^/gm, "> ") : null, email.action ? `${email.action.label}: ${email.action.url}` : null, "Buggle Learn"]
+  const footer = email.footer ? [email.footer.text, email.footer.link ? `${email.footer.link.label}: ${email.footer.link.url}` : null].filter(Boolean).join(" ") : null;
+  const text = [email.heading, email.message, email.quote ? email.quote.replace(/^/gm, "> ") : null, email.action ? `${email.action.label}: ${email.action.url}` : null, "Buggle Learn", footer]
     .filter(Boolean)
     .join("\n\n");
   const para = (s: string) => escape(s).replace(/\n/g, "<br>");
@@ -86,6 +91,7 @@ export function renderNotice(email: NoticeEmail) {
 ${email.quote ? `<div style="border-left:4px solid #b9a8f5;background:#f6f5fb;border-radius:8px;padding:14px 16px;font-size:15px;line-height:1.6;margin:0 0 24px">${para(email.quote)}</div>` : ""}
 ${email.action ? `<a href="${escape(email.action.url)}" style="display:inline-block;background:#17243c;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:999px">${escape(email.action.label)}</a>` : ""}
 </div>
+${email.footer ? `<p style="font-size:13px;line-height:1.5;color:#526174;margin:20px 4px 0">${escape(email.footer.text)}${email.footer.link ? ` <a href="${escape(email.footer.link.url)}" style="color:#17243c">${escape(email.footer.link.label)}</a>` : ""}</p>` : ""}
 </div></body></html>`;
   return { text, html };
 }
@@ -109,6 +115,7 @@ export async function sendNotice(email: NoticeEmail): Promise<boolean> {
         text,
         html,
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
+        ...(email.headers ? { headers: email.headers } : {}),
       }),
     });
     if (!response.ok) throw new Error(`status ${response.status}`);

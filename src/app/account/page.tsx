@@ -9,6 +9,7 @@ import {
   linkGoogleAction,
   setLanguageAction,
   setLeaderboardAction,
+  setRemindersAction,
   unlinkAction,
   updateNameAction,
 } from "@/app/actions/account";
@@ -31,6 +32,7 @@ import { myTickets } from "@/server/support";
 import { myPurchases } from "@/server/learner-payments";
 import { money } from "@/server/pricing";
 import { hiddenFromLeaderboard } from "@/server/rewards";
+import { remindersOn } from "@/server/reminders";
 
 const button =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep";
@@ -45,6 +47,7 @@ const SECTIONS = [
   { id: "sign-in", label: "Logging in", icon: "M6 9V6.5a4 4 0 0 1 8 0V9M5 9h10v7.5H5z" },
   { id: "language", label: "Language", icon: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm-7 7h14M10 3c2 2 2.8 4.5 2.8 7S12 15 10 17c-2-2-2.8-4.5-2.8-7S8 5 10 3Z" },
   { id: "appearance", label: "Appearance", icon: "M16 12.3A6.5 6.5 0 0 1 7.7 4a6.5 6.5 0 1 0 8.3 8.3Z" },
+  { id: "emails", label: "Emails", icon: "M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" },
   { id: "purchases", label: "Purchases", icon: "M3 6.5h14v9H3zM3 9h14M6 13h3" },
   { id: "help", label: "Help and support", icon: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM7.9 7.8a2.2 2.2 0 0 1 4.2.9c0 1.5-2.1 1.8-2.1 3.1M10 14.2h.01" },
   { id: "data", label: "Your data", icon: "M4 5.5C4 4.1 6.7 3 10 3s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Zm0 0v9C4 15.9 6.7 17 10 17s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" },
@@ -92,10 +95,11 @@ export default async function AccountPage({
   const google = accounts.find((a) => a.providerId === "google");
   const [pref] = await db()`SELECT locale FROM learner_preferences WHERE learner_id = ${session.user.id}`.catch(() => []);
   const locale = isLocale(pref?.locale) ? pref.locale : DEFAULT_LOCALE;
-  const [hidden, purchases, tickets] = await Promise.all([
+  const [hidden, purchases, tickets, reminders] = await Promise.all([
     hiddenFromLeaderboard(session.user.id).catch(() => false),
     myPurchases(session.user.id).catch(() => []),
     myTickets(session.user.id).catch(() => []),
+    remindersOn(session.user.id).catch(() => true),
   ]);
   const openTickets = tickets.filter((t) => t.status !== "closed").length;
   const subscription = purchases.find((p) => p.kind === "all_access");
@@ -320,6 +324,24 @@ export default async function AccountPage({
               </div>
             </Section>
 
+            <Section id="emails" title="Emails" intro="Emails you need, such as password resets and replies to your support requests, always come. Reminders are up to you.">
+              {message("emails")}
+              <form action={setRemindersAction} className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-canvas p-4">
+                <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3">
+                  <input type="checkbox" name="reminders" defaultChecked={reminders} className="mt-1 size-5 shrink-0 accent-brand" />
+                  <span>
+                    <span className="block font-semibold text-ink">Reminder emails</span>
+                    <span className="block text-sm text-muted">
+                      A short nudge if you stop partway through a course, or when your certificate is ready. At most one every two weeks.
+                    </span>
+                  </span>
+                </label>
+                <button type="submit" className={outlineButton}>
+                  Save
+                </button>
+              </form>
+            </Section>
+
             <Section id="purchases" title="Purchases" intro="Courses you've bought, gifts, and your all-access subscription.">
               {message("purchases")}
               {purchases.length ? (
@@ -410,6 +432,7 @@ export default async function AccountPage({
               <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
                 <li>Your knowledge check and final assessment answers and results</li>
                 <li>Where you are in each lesson</li>
+                <li>Your answers to &ldquo;Was this lesson helpful?&rdquo; and any comments you added</li>
                 <li>Your certificates and the name shown on them</li>
                 <li>Your profile photo, if you add one</li>
                 <li>Your forum posts. If you delete your account, your name and words are removed from the forum; other people&apos;s replies stay.</li>
@@ -436,8 +459,8 @@ export default async function AccountPage({
               <details id="delete" className="mt-3 scroll-mt-24 rounded-2xl border-2 border-red-200 p-4" open={Boolean(confirm)}>
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">Delete your account</summary>
                 <p className="mt-2 leading-relaxed">
-                  This permanently deletes everything listed under Your data, straight away, and signs you out. Your certificates will stop working. It cannot be
-                  undone. You can always start again later with a new account.
+                  This permanently deletes everything listed under Your data, straight away, and signs you out. Your certificates will stop working, and an
+                  all-access subscription is cancelled so you&apos;re not charged again. It cannot be undone. You can always start again later with a new account.
                 </p>
                 <form action={deleteAccountAction} className="mt-4">
                   <label className="flex min-h-11 cursor-pointer items-start gap-3 leading-relaxed">
@@ -447,6 +470,11 @@ export default async function AccountPage({
                   {confirm === "owner" && (
                     <p role="alert" className="mt-2 rounded-xl bg-peach/60 p-3 text-sm">
                       You own an organisation with a plan or other members. Contact us to hand it over or close it, then you can delete your account.
+                    </p>
+                  )}
+                  {confirm === "billing" && (
+                    <p role="alert" className="mt-2 rounded-xl bg-peach/60 p-3 text-sm">
+                      We couldn&apos;t cancel your all-access subscription just now, so your account hasn&apos;t been deleted. Please try again in a few minutes.
                     </p>
                   )}
                   {confirm === "required" && (

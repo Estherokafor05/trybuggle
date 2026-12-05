@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
@@ -1252,8 +1252,16 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
     certUrl: verifyUrl,
   });
   await expect(page.getByRole("link", { name: /Add to LinkedIn profile/ })).toHaveAttribute("target", "_blank");
-  const share = new URL((await page.getByRole("link", { name: /Share in a LinkedIn post/ }).getAttribute("href"))!);
+  const share = new URL((await page.getByRole("link", { name: /LinkedIn post/ }).getAttribute("href"))!);
   expect(share.searchParams.get("url")).toBe(verifyUrl);
+  const whatsApp = new URL((await page.getByRole("link", { name: /WhatsApp/ }).getAttribute("href"))!);
+  expect(whatsApp.origin).toBe("https://wa.me");
+  expect(whatsApp.searchParams.get("text")).toContain(verifyUrl);
+  await expect(page.getByRole("list", { name: "Tell people about it" }).getByRole("link")).toHaveCount(5);
+  // Shared links show a picture of the certificate.
+  const preview = await context.request.get(`${base}/verify/${code}/opengraph-image`);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("image/png");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.waitForTimeout(800);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1314,6 +1322,7 @@ test("sign-up asks learners to confirm they are 15 or over", async ({ page }) =>
   await expect(age).toBeVisible();
   await expect(age).toHaveAttribute("required", "");
   await expect(page.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy");
+  await expect(page.getByRole("link", { name: "terms of use" })).toHaveAttribute("href", "/terms");
   await page.goto("/sign-up?error=AGE_REQUIRED");
   await expect(page.getByText(/Buggle Learn is for people aged 15 and over/)).toBeVisible();
   await page.waitForTimeout(600);
@@ -1964,7 +1973,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await accountLink.click();
 
     // Settings: sections menu, then add a photo. It's made into a small square in the browser.
-    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(8);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(9);
     await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
@@ -2355,4 +2364,72 @@ test("welcome: the next step changes with the person, and the whole journey show
   await lpage.getByRole("link", { name: /Start Lesson 1|Continue/ }).click();
   await expect(lpage).toHaveURL(/\/modules\//);
   await context.close();
+});
+
+test("learners can say whether a lesson was helpful, add a comment and change their answer", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/modules/ai-foundations/lessons/what-counts-as-ai");
+  const box = page.getByRole("region", { name: "Was this lesson helpful?" });
+  await box.getByRole("button", { name: /Not really/ }).click();
+  await expect(box.getByText("Thanks for telling us.")).toBeVisible();
+  await expect(box.getByRole("button", { name: /Not really/ })).toHaveAttribute("aria-pressed", "true");
+  await box.getByLabel("What was confusing or missing? (optional)").fill("The second example went too fast.");
+  await box.getByRole("button", { name: "Send" }).click();
+  await expect(box.getByText("Thank you. We've got your comment.")).toBeVisible();
+  // Change of mind: the answer changes, the comment stays.
+  await box.getByRole("button", { name: /Yes/ }).click();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(box.getByLabel("What did you like? (optional)")).toHaveValue("The second example went too fast.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+  await context.close();
+});
+
+test("reminder emails: switch them off in Settings, or from the link in a reminder", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const id = await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/account#emails");
+  const emails = page.getByRole("region", { name: "Emails" });
+  const box = emails.getByRole("checkbox", { name: /Reminder emails/ });
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await emails.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Reminder emails are off/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).check();
+  await page.getByRole("region", { name: "Emails" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Reminder emails are on.")).toBeVisible();
+
+  // The link in a reminder works without logging in, but only after pressing the button.
+  const secret = process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET || "buggle-local-only";
+  const token = `${Buffer.from(id).toString("base64url")}.${createHmac("sha256", secret).update(`reminders:${id}`).digest("base64url").slice(0, 32)}`;
+  const visitor = await browser.newContext();
+  const link = await visitor.newPage();
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token)}`);
+  await expect(link.getByRole("heading", { name: "Stop reminder emails?" })).toBeVisible();
+  expect((await new AxeBuilder({ page: link }).analyze()).violations).toEqual([]);
+  await link.getByRole("button", { name: "Stop reminder emails" }).click();
+  await expect(link.getByRole("heading", { name: "Reminder emails are off" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  // A changed link does nothing.
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token.slice(0, -2) + "xx")}`);
+  await expect(link.getByRole("heading", { name: "This link isn't working" })).toBeVisible();
+  await visitor.close();
+  await context.close();
+});
+
+test("the terms of use are one click from every page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
+  await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: /Payments and refunds/ }).click();
+  await expect(page.getByRole("heading", { name: "4. Payments and refunds" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

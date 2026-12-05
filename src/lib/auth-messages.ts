@@ -54,5 +54,7 @@ export const notices: Record<string, string> = {
   LEADERBOARD_SHOWN: "You're on the leaderboards again.",
   LEADERBOARD_HIDDEN: "You're hidden from leaderboards. You still earn points and badges.",
   PHOTO_SAVED: "Your photo has been saved.",
+  REMINDERS_ON: "Reminder emails are on.",
+  REMINDERS_OFF: "Reminder emails are off. You'll still get emails you need, such as password resets.",
   PHOTO_REMOVED: "Your photo has been removed. Your initials show instead.",
 };

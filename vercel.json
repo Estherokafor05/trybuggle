@@ -1,4 +1,15 @@
 {
-  "regions": ["lhr1"],
-  "crons": [{ "path": "/api/cron/guest-cleanup", "schedule": "0 3 * * *" }]
+  "regions": [
+    "lhr1"
+  ],
+  "crons": [
+    {
+      "path": "/api/cron/guest-cleanup",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/cron/emails",
+      "schedule": "0 9 * * *"
+    }
+  ]
 }
