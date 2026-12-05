@@ -16,6 +16,8 @@ import { authMessage } from "@/lib/auth-messages";
 import { googleAuthConfigured } from "@/lib/auth-configured";
 import { safeReturnPath } from "@/lib/paths";
 
+const ORG_START = "/organisations/new";
+
 export const metadata: Metadata = {
   title: "Create your free account | Buggle Learn",
   description: "Create a free Buggle Learn account to start learning about AI.",
@@ -31,14 +33,48 @@ export default async function SignUpPage({
   if (await currentSession()) redirect(returnTo);
   const error = authMessage(params.error);
   const query = `?callbackUrl=${encodeURIComponent(returnTo)}`;
+  // "For my organisation" carries on to setting up the organisation after sign-up.
+  const forOrg = returnTo === ORG_START;
+  const choice = (on: boolean) =>
+    `flex min-h-11 flex-1 items-center justify-center rounded-full px-4 text-center text-sm font-semibold ${
+      on ? "bg-navy text-white" : "text-navy hover:bg-lavender"
+    }`;
 
   return (
     <AuthLayout
       returnTo={returnTo}
-      eyebrow="Start learning"
-      title="Create your free account"
-      intro={"Your progress, knowledge check results and certificates are saved to your account, on any device."}
+      eyebrow={forOrg ? "For organisations" : "Start learning"}
+      title={forOrg ? "Create your account, then your organisation" : "Create your free account"}
+      intro={
+        forOrg
+          ? "First your own account. Then you'll name your organisation, choose a plan and add your people."
+          : "Your progress, knowledge check results and certificates are saved to your account, on any device."
+      }
     >
+      <nav aria-label="Who is this account for?" className="mt-6">
+        <p className="mb-2 text-sm font-semibold text-ink">Who is this account for?</p>
+        <ul className="flex gap-1 rounded-full border border-line bg-white p-1">
+          <li className="flex flex-1">
+            <Link href={forOrg ? "/sign-up" : `/sign-up${query}`} aria-current={forOrg ? undefined : "page"} className={choice(!forOrg)}>
+              For myself
+            </Link>
+          </li>
+          <li className="flex flex-1">
+            <Link href={`/sign-up?callbackUrl=${encodeURIComponent(ORG_START)}`} aria-current={forOrg ? "page" : undefined} className={choice(forOrg)}>
+              For my organisation
+            </Link>
+          </li>
+        </ul>
+        {forOrg && (
+          <p className="mt-2 text-sm leading-relaxed text-muted">
+            For a company, school or team. You&apos;ll be the owner, and can add managers later.{" "}
+            <Link href="/organisations" className={textLink}>
+              What organisations get
+            </Link>
+          </p>
+        )}
+      </nav>
+
       {error && <FormMessage tone="error">{error}</FormMessage>}
 
       <form action={signUpWithEmailAction} className="mt-7 grid gap-5">

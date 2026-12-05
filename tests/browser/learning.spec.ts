@@ -2443,3 +2443,41 @@ test("the terms of use are one click from every page", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("organisations are easy to find: the switch at the top, and a choice on sign-up", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  const top = page.getByRole("navigation", { name: "Who Buggle Learn is for" });
+  await top.getByRole("button", { name: /For individuals/ }).click();
+  await expect(top.getByRole("link", { name: /For individuals/ })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Escape");
+  await expect(top.getByRole("link", { name: /For organisations/ })).toBeHidden();
+  await top.getByRole("button", { name: /For individuals/ }).click();
+  await top.getByRole("link", { name: /For organisations/ }).click();
+  await expect(page).toHaveURL(/\/organisations$/);
+  await expect(top.getByRole("button", { name: /For organisations/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Sign-up asks who the account is for; "For my organisation" goes on to set one up.
+  await page.goto("/sign-up");
+  const who = page.getByRole("navigation", { name: "Who is this account for?" });
+  await expect(who.getByRole("link", { name: "For myself" })).toHaveAttribute("aria-current", "page");
+  await who.getByRole("link", { name: "For my organisation" }).click();
+  await expect(page.getByRole("heading", { name: "Create your account, then your organisation" })).toBeVisible();
+  await expect(who.getByRole("link", { name: "For my organisation" })).toHaveAttribute("aria-current", "page");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const email = `qa-org-owner-${randomUUID()}@example.com`;
+  await page.getByLabel("I am 15 or over").check();
+  await page.getByLabel("Your name").fill("Ola Owner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Type your password again").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page).toHaveURL(/\/sign-up\/check-email\?callbackUrl=%2Forganisations%2Fnew/);
+  // Signed out, the "create an organisation" page sends people to sign up first.
+  await page.goto("/organisations/new");
+  await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
+  await context.close();
+});
