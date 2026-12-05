@@ -15,12 +15,14 @@ const base = localBase();
 const SETUP_KEY = "browser-test-set-up-key-123";
 const PASSWORD = "a-long-admin-password";
 const sql = postgres(localDatabaseUrl(), { max: 1 });
+// This local test database is wiped of admins on purpose; the live one refuses that.
+const allowWipe = () => sql`SELECT set_config('buggle.allow_admin_wipe', 'on', false)`;
 
 test.afterAll(async () => {
+  await allowWipe();
   await sql`DELETE FROM admin_user`;
   await sql`DELETE FROM admin_setup`;
   await sql`DELETE FROM admin_invites`;
-  await sql`DELETE FROM admin_audit`;
   await sql`UPDATE assessments SET pass_percent = 70, max_attempts = NULL, shuffle_options = false`;
   await sql`UPDATE learner_prices SET amount = 0, active = false`;
   await sql`DELETE FROM discount_codes WHERE code = 'FRIENDS50'`;
@@ -400,5 +402,20 @@ test("admins are separate, set up with an authenticator app, and can change chec
 
   // Set-up is gone now that admins exist.
   expect((await page.goto(base + "/admin/setup"))?.status()).toBe(404);
+
+  // Sign-ins, sign-outs and failed attempts are in the activity log, with the device.
+  await page.goto(base + "/admin/activity?q=" + encodeURIComponent(adminEmail));
+  await expect(page.getByText("Signed in").first()).toBeVisible();
+  await expect(page.getByText("Signed out").first()).toBeVisible();
+  await expect(page.getByText(/Chrome on |Safari on |Firefox on /).first()).toBeVisible();
+  await page.goto(base + "/admin/activity?kind=failed");
+  await expect(page.getByText("Failed sign-in: wrong email or password").first()).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+  const csv = await context.request.get(base + "/admin/activity/download?kind=failed");
+  expect(csv.headers()["content-type"]).toContain("text/csv");
+  expect(await csv.text()).toContain('"When (UTC)","Who","What"');
+  // The log can't be wiped, even by someone with direct database access.
+  await expect(sql`DELETE FROM admin_audit`).rejects.toThrow(/can't be changed or deleted/);
   await context.close();
 });

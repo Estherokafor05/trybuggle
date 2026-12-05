@@ -6,10 +6,11 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import QRCode from "qrcode";
-import { adminAuth } from "@/admin-auth";
+import { adminAuth, currentAdmin } from "@/admin-auth";
 import {
   acceptInvite,
   audit,
+  auditAttempt,
   createFirstAdmin,
   createInvite,
   grantTry,
@@ -86,10 +87,14 @@ async function signInNewAdmin(email: string, password: string) {
   await adminAuth.api.signInEmail({ body: { email, password }, headers: await headers() });
 }
 
+/** Remembers who is between the password and the code, only to name them in the activity log. */
+const PENDING = "buggle-admin-pending";
+
 export async function adminSignInAction(form: FormData) {
   const email = text(form, "email");
   const password = form.get("password");
   if (!email || typeof password !== "string" || !password) redirect("/admin/sign-in?error=MISSING_FIELDS");
+  (await cookies()).set(PENDING, email.slice(0, 254), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/admin", maxAge: 60 * 15 });
   try {
     const result = (await adminAuth.api.signInEmail({ body: { email, password }, headers: await headers() })) as {
       twoFactorRedirect?: boolean;
@@ -99,10 +104,12 @@ export async function adminSignInAction(form: FormData) {
       // Only accounts with an authenticator app can sign in. One that never
       // finished setting up needs a new invite.
       if (result?.token) await undoSignIn(result.token);
+      await auditAttempt(email, "signin.not_set_up");
       redirect("/admin/sign-in?error=SETUP_NOT_FINISHED");
     }
   } catch (error) {
     unstable_rethrow(error);
+    await auditAttempt(email, "signin.failed", { reason: codeOf(error) }).catch(() => undefined);
     redirect(`/admin/sign-in?error=${codeOf(error)}`);
   }
   redirect("/admin/sign-in/code");
@@ -112,18 +119,25 @@ export async function adminVerifyCodeAction(form: FormData) {
   const code = text(form, "code").replace(/\s+/g, "");
   const backup = form.get("method") === "backup";
   if (!code) redirect(`/admin/sign-in/code?error=MISSING_FIELDS${backup ? "&method=backup" : ""}`);
+  const jar = await cookies();
+  const who = jar.get(PENDING)?.value ?? "";
   try {
     const list = await headers();
     if (backup) await adminAuth.api.verifyBackupCode({ body: { code }, headers: list });
     else await adminAuth.api.verifyTOTP({ body: { code }, headers: list });
   } catch (error) {
+    await auditAttempt(who, "signin.code_failed", { method: backup ? "backup code" : "app code" }).catch(() => undefined);
     redirect(`/admin/sign-in/code?error=${codeOf(error)}${backup ? "&method=backup" : ""}`);
   }
+  await auditAttempt(who, "signin.succeeded", { method: backup ? "backup code" : "app code" }).catch(() => undefined);
+  jar.delete({ name: PENDING, path: "/admin" });
   await rememberDevice();
   redirect("/admin");
 }
 
 export async function adminSignOutAction() {
+  const admin = await currentAdmin().catch(() => null);
+  if (admin) await audit(admin, "signout", null).catch(() => undefined);
   await adminAuth.api.signOut({ headers: await headers() }).catch(() => undefined);
   redirect("/admin/sign-in?notice=signed-out");
 }
@@ -237,6 +251,7 @@ export async function weeklySummaryAction(form: FormData) {
   const admin = await requireAdmin();
   const on = form.get("summary") === "on";
   await setSummary(admin.user.id, on);
+  await audit(admin, on ? "admin.summary_on" : "admin.summary_off", null);
   redirect(`/admin/team?notice=${on ? "summary-on" : "summary-off"}`);
 }
 

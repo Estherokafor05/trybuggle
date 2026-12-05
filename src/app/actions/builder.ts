@@ -121,53 +121,65 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     case "section.add": {
       const out = await addSection(b, course, form.get("title"));
       if ("error" in out) return out;
+      await actor.log("builder.section_added", course, { section: out.id, title: text(form, "title") });
       go(coursePage, "module-added", `module-${out.id}`);
     }
     case "section.rename": {
       const out = await renameSection(b, section, form.get("title"));
       if ("error" in out) return out;
+      await actor.log("builder.section_renamed", course, { section, title: text(form, "title") });
       go(coursePage, "module-saved", `module-${section}`);
     }
     case "section.delete": {
       const out = await deleteSection(b, section);
       if ("error" in out) return out;
+      await actor.log("builder.section_deleted", course, { section });
       go(coursePage, "module-deleted");
     }
     case "section.move":
       await moveSection(b, section, direction(form));
+      await actor.log("builder.section_moved", course, { section, direction: text(form, "direction") });
       go(coursePage, undefined, `module-${section}`);
     case "item.add": {
       const out = await addItem(b, section, form.get("title"));
       if ("error" in out) return out;
+      await actor.log("builder.lesson_added", course, { lesson: out.id, title: text(form, "title") });
       go(`${coursePage}/lessons/${out.id}`, "lesson-added");
     }
     case "item.move":
       await moveItem(b, item, direction(form));
+      await actor.log("builder.lesson_moved", course, { lesson: item, direction: text(form, "direction") });
       go(coursePage, undefined, `lesson-${item}`);
     case "item.delete":
       if (text(form, "confirm") !== "on") return { error: "Tick the box to confirm you want to delete this lesson." };
       await deleteItem(b, item);
+      await actor.log("builder.lesson_deleted", course, { lesson: item });
       go(coursePage, "lesson-deleted");
     case "item.save": {
       const out = await updateItem(b, item, { title: form.get("title"), summary: form.get("summary"), minutes: form.get("minutes") });
       if ("error" in out) return out;
+      await actor.log("builder.lesson_saved", course, { lesson: item, title: text(form, "title") });
       go(lessonPage, "lesson-saved");
     }
     case "block.add": {
       const out = await addBlock(b, item, text(form, "kind"));
       if ("error" in out) return out;
+      await actor.log("builder.block_added", course, { lesson: item, block: out.id, kind: text(form, "kind") });
       go(lessonPage, "block-added", `block-${out.id}`);
     }
     case "block.save": {
       const out = await updateBlock(b, block, form);
       if ("error" in out) return out;
+      await actor.log("builder.block_saved", course, { lesson: item, block });
       go(lessonPage, "block-saved", `block-${block}`);
     }
     case "block.move":
       await moveBlock(b, block, direction(form));
+      await actor.log("builder.block_moved", course, { lesson: item, block, direction: text(form, "direction") });
       go(lessonPage, undefined, `block-${block}`);
     case "block.delete":
       await deleteBlock(b, block);
+      await actor.log("builder.block_deleted", course, { lesson: item, block });
       go(lessonPage, "block-deleted", "blocks");
     case "check.save": {
       const parsed = parseQuestionForm(form);
@@ -181,6 +193,7 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     case "check.remove":
       if (text(form, "confirm") !== "on") return { error: "Tick the box to confirm you want to remove the knowledge check." };
       await removeCheck(b, item);
+      await actor.log("builder.check_removed", course, { lesson: item });
       go(lessonPage, "check-removed", "check");
   }
   return { error: "Reload the page and try again." };
