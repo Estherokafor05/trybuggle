@@ -1832,7 +1832,12 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeVisible();
+    // The builder itself isn't shown on phones: just a message to move to a computer.
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeVisible();
+    await expect(page.getByLabel("Course title")).toBeHidden();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeHidden();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Publishing an empty course is refused, and nothing typed is lost.
     await page.getByLabel("What learners will get from it").fill("How we use AI safely here.");

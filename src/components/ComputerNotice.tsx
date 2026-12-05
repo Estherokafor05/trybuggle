@@ -14,3 +14,30 @@ export function ComputerNotice({ what }: { what: string }) {
     </p>
   );
 }
+
+/**
+ * For tools that only make sense on a computer (like the lesson builder): on
+ * phones, a short "open this on a computer" message instead of the tool.
+ */
+export function ComputerOnly({ what, back, children }: { what: string; back?: { href: string; label: string }; children: React.ReactNode }) {
+  return (
+    <>
+      <section aria-labelledby="computer-only-title" className="grid justify-items-start gap-3 rounded-3xl bg-sky p-6 text-ink md:hidden">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-10 text-sky-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="4" width="18" height="12" rx="2" />
+          <path d="M8 20h8M12 16v4" />
+        </svg>
+        <h2 id="computer-only-title" className="text-xl font-bold">
+          Move to a computer
+        </h2>
+        <p className="leading-relaxed">{what} is made for a bigger screen. Open this page on a laptop or desktop computer to use it.</p>
+        {back && (
+          <a href={back.href} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-semibold text-navy hover:bg-lavender">
+            {back.label}
+          </a>
+        )}
+      </section>
+      <div className="hidden md:block">{children}</div>
+    </>
+  );
+}
