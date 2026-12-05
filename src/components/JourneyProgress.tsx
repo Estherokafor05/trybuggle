@@ -1,22 +1,18 @@
 import Link from "next/link";
 import { journeyFor } from "@course";
 import { getModule } from "@course";
-import { LockIcon } from "@/components/LockIcon";
 
-// Shows the learner where they are on a module's path. Steps open in order:
-// passed steps get a tick, steps not open yet get a padlock and no link.
+// Shows the learner where they are on a module's path. Passed steps get a
+// tick; every available step links to its page.
 export function JourneyProgress({
   current,
   moduleSlug = "ai-foundations",
   done = [],
-  locked = [],
 }: {
   current?: string;
   moduleSlug?: string;
   /** Step ids the learner has passed. */
   done?: string[];
-  /** Step ids not open yet for this learner. */
-  locked?: string[];
 }) {
   const journey = journeyFor(moduleSlug);
   const order = getModule(moduleSlug)?.order ?? 1;
@@ -44,22 +40,17 @@ export function JourneyProgress({
         {journey.map((step, i) => {
           const isCurrent = i === index;
           const isDone = done.includes(step.id);
-          const isLocked = !isCurrent && locked.includes(step.id);
           const isBefore = isDone || (index >= 0 && i < index && !done.length);
           const dot = `relative z-10 grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums transition-colors ${
             isCurrent
               ? "bg-navy text-white ring-4 ring-hero-lavender"
               : isBefore
                 ? "bg-brand text-white"
-                : isLocked
-                  ? "border-2 border-line bg-canvas text-muted"
-                  : step.available
-                    ? "border-2 border-brand bg-white text-navy"
-                    : "border-2 border-dashed border-line bg-white text-muted"
+                : step.available
+                  ? "border-2 border-brand bg-white text-navy"
+                  : "border-2 border-dashed border-line bg-white text-muted"
           }`;
-          const symbol = isLocked ? (
-            <LockIcon />
-          ) : isDone && !isCurrent ? (
+          const symbol = isDone && !isCurrent ? (
             "✓"
           ) : step.id === "welcome" ? (
             "★"
@@ -78,13 +69,10 @@ export function JourneyProgress({
               {!step.available && (
                 <span className="block text-[10px] sm:text-[11px]">Coming soon</span>
               )}
-              {step.available && isLocked && (
-                <span className="block text-[10px] sm:text-[11px]">Locked</span>
-              )}
             </span>
           );
           const description = `${step.label}: ${step.title}${
-            !step.available ? " (coming soon)" : isLocked ? " (locked)" : isDone ? " (passed)" : ""
+            !step.available ? " (coming soon)" : isDone ? " (passed)" : ""
           }`;
 
           return (
@@ -100,7 +88,7 @@ export function JourneyProgress({
                   }`}
                 />
               )}
-              {step.available && !isCurrent && !isLocked ? (
+              {step.available && !isCurrent ? (
                 <Link
                   href={step.href}
                   title={description}

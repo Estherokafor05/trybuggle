@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { markDoneAction } from "@/app/actions/learn";
 import { currentSession } from "@/auth";
+import { trackView } from "@/server/activity";
 import { KnowledgeCheck } from "@/components/assessment/KnowledgeCheck";
 import { LessonBlocks } from "@/components/builder/LessonBlocks";
 import { GateNotice, UnlockPanel } from "@/components/deep-dive/Unlock";
@@ -33,6 +34,7 @@ export default async function LearnLessonPage({ params }: Props) {
   const index = course.lessons.findIndex((l) => l.slug === lessonSlug);
   const lesson = course.lessons[index];
   if (!lesson) notFound();
+  await trackView(session.user.id, "lesson.opened", `${slug}/${lessonSlug}`, { title: lesson.title, course: course.title ?? slug });
   const next = course.lessons[index + 1];
   const afterHref = next ? `/learn/${slug}/${next.slug}` : `/learn/${slug}`;
   const afterLabel = next ? `Next lesson: ${next.title}` : "Back to the course";

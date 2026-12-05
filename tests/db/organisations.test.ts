@@ -160,7 +160,7 @@ describe("organisations", () => {
     assert.deepEqual(rows.map((r) => r.role), ["owner", "member"]);
     const benRow = rows.find((r) => r.id === ben.id)!;
     assert.equal(benRow.done, 1);
-    assert.equal(benRow.total, 12);
+    assert.equal(benRow.total, 13);
     assert.equal(benRow.certificate, "BL-E-BENC-ERTS");
     assert.ok(benRow.lastActive);
     void owner;

@@ -23,6 +23,8 @@ before(async () => {
   db = await PGlite.create();
   for (const file of (await readdir(migrations)).filter((f) => f.endsWith(".sql")).sort())
     await db.exec(await readFile(new URL(file, migrations), "utf8"));
+  // These tests delete admin accounts freely; the "keep the last admin" guard has its own test below.
+  await db.query(`SELECT set_config('buggle.allow_admin_wipe', 'on', false)`);
   await db.transaction((tx) =>
     writeCourse({ query: async (text, params) => (await tx.query<Record<string, unknown>>(text, params)).rows }, planCourse()),
   );
@@ -297,10 +299,56 @@ describe("admin changes", () => {
   test("the activity log and overview read without errors", async () => {
     const [someone] = (await db.query<{ id: string; email: string; name: string }>(`SELECT id, email, name FROM admin_user LIMIT 1`)).rows;
     await admin.audit({ user: { ...someone, twoFactorEnabled: true } }, "check.settings_changed", "what-counts-as-ai", { after: { passPercent: 80 } });
-    const [latest] = await admin.activity(1);
+    const {
+      entries: [latest],
+    } = await admin.activity({ limit: 1 });
     assert.equal(latest.action, "check.settings_changed");
+    assert.equal((await admin.activity({ kind: "changes", q: "what-counts" })).entries[0].action, "check.settings_changed");
+    assert.equal((await admin.activity({ kind: "signins", q: "what-counts" })).entries.length, 0);
     const numbers = await admin.overview();
     assert.ok(numbers.learners >= 1);
     assert.equal(typeof numbers.checksTaken, "number");
+  });
+});
+
+describe("the activity log is permanent, and the last admin is kept", () => {
+  test("log entries can't be changed or deleted, even directly in the database", async () => {
+    const [someone] = (await db.query<{ id: string; email: string; name: string }>(`SELECT id, email, name FROM admin_user LIMIT 1`)).rows;
+    await admin.audit({ user: { ...someone, twoFactorEnabled: true } }, "learner.photo", "someone", {});
+    await assert.rejects(db.query(`UPDATE admin_audit SET action = 'nothing'`), /can't be changed or deleted/);
+    await assert.rejects(db.query(`DELETE FROM admin_audit`), /can't be changed or deleted/);
+    await assert.rejects(db.query(`TRUNCATE admin_audit`), /can't be changed or deleted/);
+    assert.ok((await admin.activity()).entries.length > 0);
+  });
+
+  test("failed attempts are logged under the email that was typed", async () => {
+    await admin.auditAttempt("  Nobody@Example.com ", "signin.failed", { reason: "INVALID_EMAIL_OR_PASSWORD" });
+    const { entries } = await admin.activity({ kind: "failed", q: "nobody@example.com" });
+    assert.equal(entries[0].admin, "nobody@example.com");
+    assert.equal(entries[0].details.reason, "INVALID_EMAIL_OR_PASSWORD");
+    assert.equal(entries[0].ip, null, "no request here, so no place");
+    assert.equal(admin.deviceName("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"), "Chrome on Windows");
+    assert.equal(admin.deviceName("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"), "Safari on iPhone or iPad");
+  });
+
+  test("the database won't delete the last finished admin, and logs every deletion itself", async () => {
+    await db.query(`DELETE FROM admin_user`);
+    await db.query(`SELECT set_config('buggle.allow_admin_wipe', 'off', false)`);
+    try {
+      const one = await newAdmin();
+      const two = await newAdmin();
+      await db.query(`UPDATE admin_user SET "twoFactorEnabled" = true`);
+      // A raw "delete everyone" (what the browser tests did) is refused as a whole.
+      await assert.rejects(db.query(`DELETE FROM admin_user`), /last admin account can't be deleted/);
+      assert.equal((await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM admin_user`)).rows[0].n, 2);
+      // One of two can go, and the database writes that to the log.
+      await db.query(`DELETE FROM admin_user WHERE email = $1`, [two]);
+      const { entries } = await admin.activity({ kind: "team", q: two });
+      assert.equal(entries[0].action, "admin.account_deleted");
+      assert.equal(entries[0].details.by, "database");
+      await assert.rejects(db.query(`DELETE FROM admin_user WHERE email = $1`, [one]), /last admin/);
+    } finally {
+      await db.query(`SELECT set_config('buggle.allow_admin_wipe', 'on', false)`);
+    }
   });
 });

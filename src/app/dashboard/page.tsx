@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentSession } from "@/auth";
-import { LockIcon } from "@/components/LockIcon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { formatMinutes, learnerDashboard, type Dashboard, type ModuleSummary } from "@/server/dashboard";
@@ -41,13 +40,12 @@ const stateText: Record<ModuleSummary["state"], string> = {
   done: "✓ Complete",
   inProgress: "In progress",
   notStarted: "Ready to start",
-  locked: "Locked",
   comingSoon: "Coming soon",
 };
 const tones = ["bg-lavender", "bg-peach", "bg-mint", "bg-blush"];
 
 function ModuleCard({ mod }: { mod: ModuleSummary }) {
-  const muted = mod.state === "locked" || mod.state === "comingSoon";
+  const muted = mod.state === "comingSoon";
   return (
     <li
       className={`relative flex min-w-0 flex-col rounded-3xl border p-5 ${
@@ -63,7 +61,6 @@ function ModuleCard({ mod }: { mod: ModuleSummary }) {
             mod.state === "done" ? "bg-white/80 text-teal" : muted ? "bg-canvas text-muted" : "bg-white/80 text-navy"
           }`}
         >
-          {mod.state === "locked" && <LockIcon />}
           {stateText[mod.state]}
         </span>
       </div>

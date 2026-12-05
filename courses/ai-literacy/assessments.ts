@@ -586,6 +586,63 @@ export const assessmentBank: Record<string, Question[]> = {
       "Use AI to get familiar with the topic and work out what to ask, then check before you act.",
     ),
   ],
+  "the-volunteer-list": [
+    q(
+      "where-it-goes",
+      "Grace pastes the members list into a free chat tool and presses Send. Where does it go?",
+      [
+        "Nowhere. It disappears when she closes the app.",
+        "To the company that runs the tool, where it may be kept, reviewed by staff or used to improve the AI.",
+        "Only to Grace\u2019s own phone.",
+      ],
+      1,
+      "What you send leaves your device. Depending on the tool and its settings, it may be kept and used.",
+    ),
+    q(
+      "fine-to-paste",
+      "Which of these is fine to paste into a chat tool?",
+      [
+        "A member\u2019s phone number and address.",
+        "Your online banking password.",
+        "The centre\u2019s opening times and a draft newsletter.",
+      ],
+      2,
+      "General information with nothing private in it is fine. Personal details and passwords are not.",
+    ),
+    q(
+      "safest-way",
+      "You want help tidying a list of members. What\u2019s the safest way?",
+      [
+        "Describe the problem using made-up details like \u201cMember 1\u201d, or use a tool your organisation has approved.",
+        "Paste the list, then delete the chat afterwards.",
+        "Paste only half of the list.",
+      ],
+      0,
+      "Take the private details out first. Deleting the chat afterwards may not remove what was already sent.",
+    ),
+    q(
+      "settings",
+      "Your chat tool lets you turn off chat history. What does that mean for you?",
+      [
+        "It\u2019s now safe to share anything.",
+        "It may mean less is kept, but you should still keep private details out.",
+        "Nothing. It\u2019s not worth doing.",
+      ],
+      1,
+      "It\u2019s worth using, but keeping a chat out of your history doesn\u2019t necessarily mean nothing is stored.",
+    ),
+    q(
+      "workplace",
+      "At work, who decides which AI tools you can use with customer or member details?",
+      [
+        "Whoever is using the tool at the time.",
+        "The company that makes the chat tool.",
+        "Your workplace, so check its rules or ask your manager.",
+      ],
+      2,
+      "For private information from work, check which tools your workplace allows.",
+    ),
+  ],
 };
 
 // Module final assessments: short refreshers across the module's lessons.

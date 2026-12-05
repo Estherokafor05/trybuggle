@@ -8,6 +8,7 @@ import email from "../../../public/lessons/the-email-that-said-nothing/narration
 import flyer from "../../../public/lessons/three-tries-at-the-flyer/narration.json";
 import pages from "../../../public/lessons/thirty-pages-by-friday/narration.json";
 import grant from "../../../public/lessons/the-grant-that-didnt-exist/narration.json";
+import volunteer from "../../../public/lessons/the-volunteer-list/narration.json";
 export type StoryNarration = {
   duration: number;
   scenes: { id: string; start: number; end: number }[];
@@ -102,5 +103,13 @@ export const stories: Record<
     title: "The grant that didn't exist",
     introduction:
       "The open day budget is almost gone. A chat tool finds Maya a grant that sounds made for them, with a name, an amount and a link. What would you check?",
+  },
+  "the-volunteer-list": {
+    root: "/lessons/the-volunteer-list/",
+    mediaVersion: "?v=20261204-1",
+    narration: volunteer,
+    title: "The volunteer list",
+    introduction:
+      "Grace, a new volunteer, has a messy members list to tidy. She pastes the whole thing into an AI chat tool, names, phone numbers and addresses included. What should she do before she sends it?",
   },
 };

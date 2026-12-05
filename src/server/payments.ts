@@ -4,6 +4,7 @@
 // Settings (Vercel): STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET. Use test-mode
 // keys (sk_test_…) until Buggle Learn is ready to take real payments.
 // Without them, test sites can simulate a plan so testers can try everything.
+import { track } from "./activity";
 import Stripe from "stripe";
 import { db } from "./database";
 import { handleGiftEvent } from "./gifts";
@@ -160,6 +161,23 @@ export async function handleWebhook(payload: string, signature: string | null) {
   const [fresh] = await db()`INSERT INTO stripe_events(id, type) VALUES(${event.id}, ${event.type}) ON CONFLICT DO NOTHING RETURNING id`;
   if (!fresh) return { status: 200, duplicate: true };
   try {
+    if (event.type === "checkout.session.completed") {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const org = (session.metadata?.org_id as string | undefined) ?? null;
+      const learner = (session.metadata?.learner_id as string | undefined) ?? (org ? null : session.client_reference_id);
+      await track(org ? "org.plan_paid" : "purchase.paid", {
+        user: learner,
+        email: session.customer_details?.email ?? null,
+        org,
+        server: true,
+        details: {
+          by: "Stripe",
+          kind: session.metadata?.kind ?? (session.subscription ? "plan" : "payment"),
+          amount: `${((session.amount_total ?? 0) / 100).toFixed(2)} ${(session.currency ?? "").toUpperCase()}`,
+          discount: session.metadata?.discount || null,
+        },
+      });
+    }
     if ((await handleGiftEvent(event)) || (await handleLearnerEvent(event))) {
       // A gift, places on a course for a team, or a learner's course or all-access payment.
     } else if (event.type === "checkout.session.completed") {

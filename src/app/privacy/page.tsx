@@ -45,7 +45,7 @@ export default function PrivacyPage() {
             Buggle Learn is in beta testing. This policy explains what information we collect
             while you use it and what we do with it. We collect as little as we can.
           </p>
-          <p className="mt-3 text-sm text-navy">Last updated: 4 December 2026</p>
+          <p className="mt-3 text-sm text-navy">Last updated: 5 December 2026</p>
         </header>
 
         <Section id="who" title="Who we are">
@@ -82,6 +82,14 @@ export default function PrivacyPage() {
               For each device you are logged in on: a session record with the date, your IP address
               and your browser type. We use these to keep you logged in, to let you log out, and
               to protect accounts from repeated guessing.
+            </li>
+            <li>
+              An activity record: what you do on your account (for example signing in, opening and
+              finishing lessons, check results, changes to your settings, and actions in an
+              organisation), with the time, your IP address, the town and country it points to, and
+              your browser type. We use it to keep accounts and organisations safe, to look into
+              problems and to answer support requests. Failed sign-in attempts are recorded with the
+              email that was typed.
             </li>
             <li>
               Your progress: where you are in each lesson, your knowledge check and assessment
@@ -226,7 +234,8 @@ export default function PrivacyPage() {
           <p>
             We keep your account information for as long as you have an account. You can delete
             your account yourself on your account page, and everything linked to it is deleted
-            straight away. If you ask us to delete it instead, we will do so within 30 days.
+            straight away. The activity record keeps only what happened and when: your email, IP
+            address, town and browser are removed from it. If you ask us to delete it instead, we will do so within 30 days.
             Anonymous results that are never linked to an account are deleted automatically
             after {GUEST_RETENTION_MONTHS} months without any activity. Usage data and recordings
             are kept by PostHog for no longer than 12 months. Early-access sign-ups are deleted

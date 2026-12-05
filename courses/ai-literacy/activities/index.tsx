@@ -12,6 +12,7 @@ import { EmailActivity } from "./EmailActivities";
 import { FlyerActivity } from "./FlyerActivities";
 import { PagesActivity } from "./PagesActivities";
 import { GrantActivity } from "./GrantActivities";
+import { VolunteerActivity } from "./VolunteerActivities";
 
 const activityFor: Record<string, (props: Props) => ReactNode> = {
   "before-chatgpt": HistoryActivity,
@@ -22,6 +23,7 @@ const activityFor: Record<string, (props: Props) => ReactNode> = {
   "three-tries-at-the-flyer": FlyerActivity,
   "thirty-pages-by-friday": PagesActivity,
   "the-grant-that-didnt-exist": GrantActivity,
+  "the-volunteer-list": VolunteerActivity,
 };
 
 /** Renders one guide step's activity for the given lesson. */

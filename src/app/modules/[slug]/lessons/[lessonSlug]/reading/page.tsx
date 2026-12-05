@@ -6,8 +6,6 @@ import { exploreGuides } from "@course";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { RouteMap } from "@course/ui";
-import { LockedStep } from "@/components/LockedStep";
-import { pathStatus } from "@/server/progression";
 export default async function Reading({
   params,
 }: {
@@ -25,19 +23,6 @@ export default async function Reading({
       `/sign-in?callbackUrl=${encodeURIComponent(`/modules/${slug}/lessons/${lessonSlug}/reading`)}`,
     );
   }
-  // The text version opens in the same order as the lesson.
-  const status = await pathStatus(session.user.id, slug);
-  if (status.locked[lessonSlug])
-    return (
-      <LockedStep
-        moduleSlug={slug}
-        moduleOrder={mod.order}
-        title={`${guide.title} (text version)`}
-        finishFirst={status.locked[lessonSlug]}
-        done={status.done}
-        locked={Object.keys(status.locked)}
-      />
-    );
   return (
     <>
       <SiteHeader />

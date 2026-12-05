@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { removeAdminAction, revokeInviteAction, weeklySummaryAction } from "@/app/admin/actions";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
 import { InviteForm } from "@/components/admin/InviteForm";
-import { card, outline, shortDate } from "@/components/admin/format";
+import Link from "next/link";
+import { ago, card, outline, shortDate } from "@/components/admin/format";
+import { actionLabel, place } from "@/components/admin/activity-labels";
+import { adminsLastActive } from "@/server/activity";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { listTeam, requireAdmin } from "@/server/admin";
 import { summaryOn } from "@/server/reminders";
@@ -12,7 +15,7 @@ export const metadata: Metadata = { title: "Team" };
 export default async function AdminTeamPage({ searchParams }: { searchParams: Promise<{ notice?: string; message?: string }> }) {
   const admin = await requireAdmin();
   const { notice, message } = await searchParams;
-  const [team, summary] = await Promise.all([listTeam(), summaryOn(admin.user.id).catch(() => true)]);
+  const [team, summary, last] = await Promise.all([listTeam(), summaryOn(admin.user.id).catch(() => true), adminsLastActive()]);
   return (
     <AdminShell current="/admin/team" email={admin.user.email}>
       <AdminNotice notice={adminMessage(adminNotices, notice)} error={message} />
@@ -36,6 +39,28 @@ export default async function AdminTeamPage({ searchParams }: { searchParams: Pr
                   <span className="ph-mask block break-all text-sm text-muted">
                     {a.email} · since {shortDate(a.since)} · {a.twoFactor ? "app set up" : "set-up not finished: can't sign in until invited again"}
                   </span>
+                  {(() => {
+                    const l = last.get(a.email.toLowerCase());
+                    return (
+                      <span className="block text-sm">
+                        {l ? (
+                          <>
+                            Last active <b>{ago(l.at)}</b>: {actionLabel(l.action).toLowerCase()}
+                            <span className="text-muted">
+                              {" "}
+                              · {place(l) ?? "unknown place"}
+                              {l.device ? ` · ${l.device}` : ""}
+                            </span>{" "}
+                            <Link href={`/admin/activity?scope=admin&q=${encodeURIComponent(a.email)}`} className="font-semibold text-navy underline underline-offset-4">
+                              Activity<span className="sr-only"> for {a.name}</span>
+                            </Link>
+                          </>
+                        ) : (
+                          <span className="text-muted">No activity yet</span>
+                        )}
+                      </span>
+                    );
+                  })()}
                 </span>
                 {a.id !== admin.user.id && (
                   <details>

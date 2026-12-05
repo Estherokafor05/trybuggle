@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentSession } from "@/auth";
+import { trackView } from "@/server/activity";
 import { JourneyProgress } from "@/components/JourneyProgress";
 import { LessonPreview } from "@/components/LessonPreview";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -10,7 +11,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { getModule } from "@course";
 import { journeyPosition } from "@course";
 import { getBuiltLesson } from "@course";
-import { LockedStep } from "@/components/LockedStep";
 import { ForumPeek } from "@/components/forum/ForumPeek";
 import { checkIntro, checkQuestions, checkSettings, defaultCheckSettings, lessonCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
@@ -53,6 +53,7 @@ export default async function LessonPage({
 
   // Anyone can browse modules, but learning needs an account (FRD Version 2).
   if (!session?.user) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
+  await trackView(session.user.id, "lesson.opened", `${slug}/${lessonSlug}`, { title: lessonMeta.title, course: `Module ${mod.order}` });
 
   if (!lesson) {
     return (
@@ -84,20 +85,7 @@ export default async function LessonPage({
 
   const position = journeyPosition(lessonSlug, slug);
   const lessonLabel = mod.order === 1 ? `Lesson ${lessonIndex + 1}` : `Episode ${mod.order}.${lessonIndex + 1}`;
-  // Lessons open in order (FRD Version 2). If the database can't be reached,
-  // the lesson still shows; the check itself enforces the order.
   const status = await pathStatus(session.user.id, slug);
-  if (status.locked[lessonSlug])
-    return (
-      <LockedStep
-        moduleSlug={slug}
-        moduleOrder={mod.order}
-        title={`${lessonLabel}: ${lesson.title}`}
-        finishFirst={status.locked[lessonSlug]}
-        done={status.done}
-        locked={Object.keys(status.locked)}
-      />
-    );
   const check = lessonCheck(lessonSlug);
   const [settings, questions] = check ? await Promise.all([checkSettings(check), checkQuestions(check)]) : [defaultCheckSettings, []];
   const intro = check
@@ -179,7 +167,6 @@ export default async function LessonPage({
             current={lessonSlug}
             moduleSlug={slug}
             done={status.done}
-            locked={Object.keys(status.locked)}
           />
         </div>
 

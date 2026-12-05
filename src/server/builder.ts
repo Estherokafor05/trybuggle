@@ -4,21 +4,92 @@
 // everyone; organisations on a Platform plan build courses for their members.
 import { randomBytes } from "node:crypto";
 import { db } from "./database";
+import { deleteCourseFiles, deleteUnused, mediaBelongs, mediaIdsIn } from "./builder-media";
 
 /** Who is building: a Buggle Learn admin, or an organisation's owner or manager. */
 export type Builder = { kind: "admin"; email: string } | { kind: "org"; orgId: string; userId: string };
 type Fail = { error: string };
 
 export const BLOCK_KINDS = {
+  part: "Lesson part",
+  explain: "Explain it",
   text: "Text",
   tip: "Tip or note",
-  image: "Image",
+  steps: "Steps",
+  compare: "Compare",
+  glossary: "Key words",
+  chat: "Conversation",
+  story: "Narrated story",
   video: "Video",
-  link: "Link or download",
+  audio: "Audio",
+  image: "Image",
+  question: "Quick question",
+  choice: "Your choice",
+  sort: "Sort it",
   reflection: "Reflection question",
+  link: "Link or download",
 } as const;
 export type BlockKind = keyof typeof BLOCK_KINDS;
-const TYPE_FOR: Record<BlockKind, string> = { text: "text", tip: "text", image: "image", video: "video", link: "download", reflection: "reflection" };
+
+/** What each block is for, shown in the "Add a block" menu. */
+export const BLOCK_HINTS: Record<BlockKind, string> = {
+  part: "Starts a new part, like Watch, Learn or Try it",
+  explain: "A key idea, explained in plain words with an example",
+  text: "Paragraphs, with an optional heading",
+  tip: "A green tip or a peach \"watch out\" note",
+  steps: "Numbered steps to follow",
+  compare: "Two sides next to each other",
+  glossary: "Words and what they mean",
+  chat: "A conversation, e.g. someone asking an AI tool",
+  story: "Scenes with a picture, a voice and captions, like the Essentials films",
+  video: "Upload a video, or use a YouTube or Vimeo link",
+  audio: "A recording, with a written version",
+  image: "A picture, with a description",
+  question: "One question with instant feedback (not scored)",
+  choice: "\"What would you do?\" with a response to each choice",
+  sort: "Learners put each card in one of two groups",
+  reflection: "A question to think about",
+  link: "A button to a page or file",
+};
+
+export const BLOCK_GROUPS: { label: string; kinds: BlockKind[] }[] = [
+  { label: "Structure", kinds: ["part"] },
+  { label: "Teach", kinds: ["explain", "text", "tip", "steps", "compare", "glossary", "chat"] },
+  { label: "Watch and listen", kinds: ["story", "video", "audio", "image"] },
+  { label: "Do and think", kinds: ["question", "choice", "sort", "reflection"] },
+  { label: "Resources", kinds: ["link"] },
+];
+
+const TYPE_FOR: Record<BlockKind, string> = {
+  text: "text",
+  tip: "text",
+  image: "image",
+  video: "video",
+  link: "download",
+  reflection: "reflection",
+  part: "part",
+  explain: "explain",
+  steps: "steps",
+  compare: "compare",
+  glossary: "glossary",
+  question: "question",
+  choice: "choice",
+  chat: "chat",
+  story: "story_film",
+  audio: "audio",
+  sort: "sort",
+};
+
+/** The usual shape of a lesson, offered when a lesson is empty. */
+export const LESSON_TEMPLATE = [
+  { title: "Watch", intro: "" },
+  { title: "Learn", intro: "" },
+  { title: "Try it", intro: "" },
+  { title: "Reflect", intro: "" },
+];
+
+/** Up to this many answers in a quick question or choices in "Your choice". */
+export const MAX_OPTIONS = 6;
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[\p{Cc}]/gu, (c) => (c === "\n" ? c : "")).trim().slice(0, max) : "";
@@ -35,6 +106,10 @@ async function ownCourse(b: Builder, courseId: string) {
   const [row] = await db()`SELECT id, slug, kind FROM courses WHERE id = ${courseId} AND source = 'builder'
     AND organization_id IS NOT DISTINCT FROM ${ownerOf(b)}`;
   return row ? { id: row.id as string, slug: row.slug as string, kind: row.kind as "short" | "deep_dive" } : null;
+}
+/** Whether this builder may change the course (for uploads). */
+export async function canEditCourse(b: Builder, courseId: string) {
+  return Boolean(await ownCourse(b, courseId));
 }
 async function courseOfItem(b: Builder, itemId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(itemId)) return null;
@@ -134,6 +209,7 @@ export async function updateCourseType(
 export async function deleteCourse(b: Builder, courseId: string) {
   const course = await ownCourse(b, courseId);
   if (!course) return false;
+  await deleteCourseFiles(courseId);
   await db()`DELETE FROM courses WHERE id = ${courseId}`;
   return true;
 }
@@ -178,6 +254,11 @@ export async function courseOutlineFor(b: Builder, courseId: string) {
   };
 }
 
+/** Every file the blocks in these rows use. */
+async function filesUnder(rows: Promise<readonly Record<string, unknown>[]>) {
+  return (await rows).flatMap((r) => mediaIdsIn(r.data as Record<string, unknown>));
+}
+
 // ---------------------------------------------------------------------------
 // Modules and lessons
 
@@ -204,7 +285,9 @@ export async function deleteSection(b: Builder, sectionId: string): Promise<Fail
   if (!course) return { error: "That module no longer exists." };
   const [{ n }] = await db()`SELECT count(*)::int AS n FROM course_sections WHERE course_id = ${course.id}`;
   if (n <= 1) return { error: "A course needs at least one module." };
+  const files = await filesUnder(db()`SELECT k.data FROM content_blocks k JOIN course_items i ON i.id = k.item_id WHERE i.section_id = ${sectionId}`);
   await db()`DELETE FROM course_sections WHERE id = ${sectionId}`;
+  await deleteUnused(files);
   return { ok: true };
 }
 
@@ -255,17 +338,22 @@ export async function updateItem(b: Builder, itemId: string, input: { title: unk
 
 export async function deleteItem(b: Builder, itemId: string) {
   if (!(await courseOfItem(b, itemId))) return false;
+  const files = await filesUnder(db()`SELECT data FROM content_blocks WHERE item_id = ${itemId}`);
   await db()`DELETE FROM course_items WHERE id = ${itemId}`;
+  await deleteUnused(files);
   return true;
 }
 
 // ---------------------------------------------------------------------------
 // Blocks
 
-export type Block = { id: string; kind: BlockKind; data: Record<string, string> };
+export type Block = { id: string; kind: BlockKind; type: string; data: Record<string, string> };
 
-const kindOf = (type: string, data: Record<string, unknown>): BlockKind =>
-  type === "text" ? (data.tone ? "tip" : "text") : type === "download" ? "link" : (type as BlockKind);
+export const kindOf = (type: string, data: Record<string, unknown>): BlockKind =>
+  type === "text" ? (data.tone ? "tip" : "text") : type === "download" ? "link" : type === "story_film" ? "story" : (type as BlockKind);
+
+/** Most scenes in one narrated story. */
+export const MAX_SCENES = 20;
 
 export async function lessonFor(b: Builder, itemId: string) {
   const course = await courseOfItem(b, itemId);
@@ -285,21 +373,95 @@ export async function lessonFor(b: Builder, itemId: string) {
     summary: item.summary as string,
     minutes: item.estimated_minutes as number,
     section: item.section_title as string,
-    blocks: blocks.map((k) => ({ id: k.id as string, kind: kindOf(k.type as string, k.data as Record<string, unknown>), data: k.data as Record<string, string> })),
+    blocks: blocks.map((k): Block => ({
+      id: k.id as string,
+      kind: kindOf(k.type as string, k.data as Record<string, unknown>),
+      type: k.type as string,
+      data: k.data as Record<string, string>,
+    })),
     assessmentId: (assessment?.id as string) ?? null,
   };
 }
 
-export async function addBlock(b: Builder, itemId: string, kind: unknown): Promise<Fail | { id: string }> {
+const MAX_BLOCKS = 80;
+
+/**
+ * Adds an empty block at the end of the lesson, or straight after another
+ * block (`after`).
+ */
+export async function addBlock(b: Builder, itemId: string, kind: unknown, after?: string): Promise<Fail | { id: string }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
-  if (typeof kind !== "string" || !(kind in BLOCK_KINDS)) return { error: "Choose what to add." };
-  const sql = db();
-  const [{ next, n }] = await sql`SELECT coalesce(max(position), 0) + 1 AS next, count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
-  if (n >= 60) return { error: "A lesson can have up to 60 blocks. Split it into two lessons." };
+  if (typeof kind !== "string" || !Object.hasOwn(BLOCK_KINDS, kind)) return { error: "Choose what to add." };
   const data = kind === "tip" ? { tone: "tip", body: "" } : {};
-  const [row] = await sql`INSERT INTO content_blocks(item_id, position, type, data) VALUES(${itemId}, ${next}, ${TYPE_FOR[kind as BlockKind]}, ${sql.json(data)}) RETURNING id`;
-  return { id: row.id as string };
+  return db().begin(async (tx) => {
+    await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const [{ last, n }] = await tx`SELECT coalesce(max(position), 0) AS last, count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
+    if (n >= MAX_BLOCKS) return { error: `A lesson can have up to ${MAX_BLOCKS} blocks. Split it into two lessons.` };
+    let position = Number(last) + 1;
+    if (after && /^[0-9a-f-]{36}$/i.test(after)) {
+      const [ref] = await tx`SELECT position FROM content_blocks WHERE id = ${after} AND item_id = ${itemId}`;
+      if (ref) {
+        position = Number(ref.position) + 1;
+        await tx`UPDATE content_blocks SET position = position + 1 WHERE item_id = ${itemId} AND position >= ${position}`;
+      }
+    }
+    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data)
+      VALUES(${itemId}, ${position}, ${TYPE_FOR[kind as BlockKind]}, ${tx.json(data)}) RETURNING id`;
+    return { id: row.id as string };
+  });
 }
+
+/** Gives an empty lesson the usual parts: Watch, Learn, Try it, Reflect. */
+export async function addTemplate(b: Builder, itemId: string): Promise<Fail | { ok: true }> {
+  if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
+  return db().begin(async (tx) => {
+    await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const [{ n }] = await tx`SELECT count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
+    if (n > 0) return { error: "The lesson already has blocks. Add parts one at a time instead." };
+    let position = 1;
+    for (const part of LESSON_TEMPLATE)
+      await tx`INSERT INTO content_blocks(item_id, position, type, data) VALUES(${itemId}, ${position++}, 'part', ${tx.json(part)})`;
+    return { ok: true as const };
+  });
+}
+
+/** Puts the lesson's blocks in this order (from drag and drop). Every block must be listed once. */
+export async function reorderBlocks(b: Builder, itemId: string, order: string[]): Promise<Fail | { ok: true }> {
+  if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
+  return db().begin(async (tx) => {
+    const rows = await tx`SELECT id FROM content_blocks WHERE item_id = ${itemId} FOR UPDATE`;
+    const ids = new Set(rows.map((r) => r.id as string));
+    if (order.length !== ids.size || new Set(order).size !== order.length || order.some((id) => !ids.has(id)))
+      return { error: "The lesson changed since you opened it. Reload the page and try again." };
+    for (let i = 0; i < order.length; i++) await tx`UPDATE content_blocks SET position = ${i + 1} WHERE id = ${order[i]}`;
+    return { ok: true as const };
+  });
+}
+
+/** Copies a block to just below it. */
+export async function duplicateBlock(b: Builder, blockId: string): Promise<Fail | { id: string }> {
+  const itemId = await itemOfBlock(b, blockId);
+  if (!itemId) return { error: "That block no longer exists." };
+  return db().begin(async (tx) => {
+    await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const [{ n }] = await tx`SELECT count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
+    if (n >= MAX_BLOCKS) return { error: `A lesson can have up to ${MAX_BLOCKS} blocks. Split it into two lessons.` };
+    const [block] = await tx`SELECT position, type, data FROM content_blocks WHERE id = ${blockId}`;
+    // The copy uses the same files; a file is deleted only when no block uses it.
+    const data = { ...(block.data as Record<string, string>) };
+    await tx`UPDATE content_blocks SET position = position + 1 WHERE item_id = ${itemId} AND position > ${block.position}`;
+    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data)
+      VALUES(${itemId}, ${Number(block.position) + 1}, ${block.type}, ${tx.json(data)}) RETURNING id`;
+    return { id: row.id as string };
+  });
+}
+
+/** Non-empty lines of a text box, each trimmed and shortened. */
+const lines = (v: unknown, maxLines: number, maxEach: number) =>
+  clean(v, maxLines * (maxEach + 1))
+    .split("\n")
+    .map((l) => l.trim().slice(0, maxEach))
+    .filter(Boolean);
 
 /** Turns a YouTube or Vimeo address into its privacy-friendly embed address. */
 export function videoEmbed(raw: string) {
@@ -333,6 +495,7 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
   const [block] = await sql`SELECT type, data FROM content_blocks WHERE id = ${blockId}`;
   const kind = kindOf(block.type as string, block.data as Record<string, unknown>);
   let data: Record<string, string> = {};
+  const media: { id: string; kind: "image" | "audio" | "video" }[] = [];
   if (kind === "text") {
     data = { heading: oneLine(form.get("heading"), 160), body: clean(form.get("body"), 8000) };
     if (!data.body && !data.heading) return { error: "Write some text, or remove this block." };
@@ -340,9 +503,67 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
     data = { tone: form.get("tone") === "warning" ? "warning" : "tip", body: clean(form.get("body"), 1000) };
     if (!data.body) return { error: "Write the tip, or remove this block." };
   } else if (kind === "video") {
-    const embed = videoEmbed(oneLine(form.get("url"), 400));
-    if (!embed) return { error: "Use a YouTube or Vimeo link." };
-    data = { url: oneLine(form.get("url"), 400), embed, title: oneLine(form.get("title"), 160) || "Video", caption: oneLine(form.get("caption"), 300) };
+    const title = oneLine(form.get("title"), 160) || "Video";
+    const extra = { title, caption: oneLine(form.get("caption"), 300), transcript: clean(form.get("transcript"), 20000) };
+    const mediaId = oneLine(form.get("mediaId"), 40);
+    if (form.get("source") === "upload") {
+      if (!mediaId) return { error: "Upload a video file, or choose \"YouTube or Vimeo link\"." };
+      data = { source: "upload", mediaId, ...extra };
+      media.push({ id: mediaId, kind: "video" });
+    } else {
+      const embed = videoEmbed(oneLine(form.get("url"), 400));
+      if (!embed) return { error: "Use a YouTube or Vimeo link." };
+      data = { source: "link", url: oneLine(form.get("url"), 400), embed, ...extra };
+    }
+  } else if (kind === "audio") {
+    const mediaId = oneLine(form.get("mediaId"), 40);
+    if (!mediaId) return { error: "Upload or record the audio." };
+    data = { mediaId, title: oneLine(form.get("title"), 160), transcript: clean(form.get("transcript"), 20000) };
+    media.push({ id: mediaId, kind: "audio" });
+  } else if (kind === "story") {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(String(form.get("scenes") ?? "[]"));
+    } catch {
+      return { error: "Reload the page and try again." };
+    }
+    if (!Array.isArray(raw)) return { error: "Reload the page and try again." };
+    const uuid = /^[0-9a-f-]{36}$/i;
+    const scenes = raw
+      .slice(0, MAX_SCENES + 1)
+      .map((x: Record<string, unknown>) => ({
+        image: typeof x?.image === "string" && uuid.test(x.image) ? x.image : "",
+        alt: oneLine(x?.alt, 300),
+        audio: typeof x?.audio === "string" && uuid.test(x.audio) ? x.audio : "",
+        script: clean(x?.script, 2000),
+      }))
+      .filter((x) => x.image || x.audio || x.script);
+    if (!scenes.length) return { error: "Add at least one scene with a picture, a voice recording or a script." };
+    if (scenes.length > MAX_SCENES) return { error: `A story can have up to ${MAX_SCENES} scenes. Split it into two.` };
+    const n = scenes.findIndex((x) => x.image && !x.alt);
+    if (n >= 0) return { error: `Describe the picture in scene ${n + 1} for people who can't see it.` };
+    const m = scenes.findIndex((x) => x.audio && !x.script);
+    if (m >= 0) return { error: `Write the script for scene ${m + 1}. It becomes the captions.` };
+    for (const x of scenes) {
+      if (x.image) media.push({ id: x.image, kind: "image" });
+      if (x.audio) media.push({ id: x.audio, kind: "audio" });
+    }
+    data = { title: oneLine(form.get("title"), 160), intro: clean(form.get("intro"), 600), scenes: JSON.stringify(scenes) };
+  } else if (kind === "sort") {
+    const a = lines(form.get("itemsA"), 12, 200);
+    const b2 = lines(form.get("itemsB"), 12, 200);
+    data = {
+      prompt: clean(form.get("prompt"), 500),
+      groupA: oneLine(form.get("groupA"), 60),
+      groupB: oneLine(form.get("groupB"), 60),
+      itemsA: a.join("\n"),
+      itemsB: b2.join("\n"),
+      explanation: clean(form.get("explanation"), 800),
+    };
+    if (!data.groupA || !data.groupB) return { error: "Name both groups, e.g. \"AI\" and \"Not AI\"." };
+    if (!a.length || !b2.length) return { error: "Write at least one card for each group, one on each line." };
+    if (a.length + b2.length > 12) return { error: "Use up to 12 cards in one block." };
+    if (data.prompt.length < 5) return { error: "Tell learners what to sort, e.g. \"Which of these use AI?\"" };
   } else if (kind === "link") {
     const url = oneLine(form.get("url"), 600);
     if (!/^https:\/\/[^\s]+$/.test(url)) return { error: "Links must start with https://" };
@@ -350,6 +571,69 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
   } else if (kind === "reflection") {
     data = { prompt: clean(form.get("prompt"), 500) };
     if (data.prompt.length < 5) return { error: "Write a question for learners to think about." };
+  } else if (kind === "part") {
+    data = { title: oneLine(form.get("title"), 80), intro: clean(form.get("intro"), 400) };
+    if (!data.title) return { error: "Give the part a name, like Watch, Learn or Try it." };
+  } else if (kind === "explain") {
+    data = {
+      idea: oneLine(form.get("idea"), 200),
+      body: clean(form.get("body"), 4000),
+      plain: oneLine(form.get("plain"), 300),
+      example: clean(form.get("example"), 1000),
+    };
+    if (!data.idea) return { error: "Write the key idea in one sentence." };
+    if (!data.body && !data.example) return { error: "Explain the idea, or give an example." };
+  } else if (kind === "steps") {
+    const list = lines(form.get("steps"), 15, 300);
+    if (list.length < 2) return { error: "Write at least 2 steps, one on each line." };
+    if (list.length > 12) return { error: "Use up to 12 steps. Split longer ones into two blocks." };
+    data = { title: oneLine(form.get("title"), 160), steps: list.join("\n") };
+  } else if (kind === "compare") {
+    const left = lines(form.get("left"), 12, 300);
+    const right = lines(form.get("right"), 12, 300);
+    data = {
+      title: oneLine(form.get("title"), 160),
+      leftLabel: oneLine(form.get("leftLabel"), 80),
+      left: left.join("\n"),
+      rightLabel: oneLine(form.get("rightLabel"), 80),
+      right: right.join("\n"),
+    };
+    if (!data.leftLabel || !data.rightLabel) return { error: "Name both sides, e.g. \"AI tool\" and \"Ordinary software\"." };
+    if (!left.length || !right.length) return { error: "Write at least one point on each side, one on each line." };
+  } else if (kind === "glossary") {
+    const list = lines(form.get("terms"), 25, 400);
+    const bad = list.find((l) => !/^[^:]{1,80}:\s*\S/.test(l));
+    if (!list.length) return { error: "Add at least one word, written as Word: what it means." };
+    if (bad) return { error: `Write each line as Word: what it means. Check "${bad.slice(0, 40)}".` };
+    if (list.length > 20) return { error: "Use up to 20 words in one block." };
+    data = { title: oneLine(form.get("title"), 160), terms: list.join("\n") };
+  } else if (kind === "chat") {
+    const list = lines(form.get("lines"), 25, 1200);
+    const bad = list.find((l) => !/^[^:]{1,40}:\s*\S/.test(l));
+    if (list.length < 2) return { error: "Write at least 2 messages, each as Name: message." };
+    if (bad) return { error: `Write each line as Name: message. Check "${bad.slice(0, 40)}".` };
+    if (list.length > 20) return { error: "Use up to 20 messages in one conversation." };
+    data = { title: oneLine(form.get("title"), 160), lines: list.join("\n") };
+  } else if (kind === "question" || kind === "choice") {
+    data = { prompt: clean(form.get("prompt"), 500) };
+    if (data.prompt.length < 5) return { error: kind === "question" ? "Write the question." : "Describe the situation and what to decide." };
+    let filled = 0;
+    for (let i = 1; i <= MAX_OPTIONS; i++) {
+      const option = oneLine(form.get(`option${i}`), 300);
+      const response = clean(form.get(`response${i}`), 800);
+      if (!option) continue;
+      filled++;
+      data[`option${filled}`] = option;
+      if (kind === "choice") {
+        if (!response) return { error: `Write what happens when a learner picks "${option.slice(0, 40)}".` };
+        data[`response${filled}`] = response;
+      } else if (String(form.get("correct")) === String(i)) data.correct = String(filled);
+    }
+    if (filled < 2) return { error: "Write at least 2 answers." };
+    if (kind === "question") {
+      if (!data.correct) return { error: "Choose which answer is right." };
+      data.explanation = clean(form.get("explanation"), 800);
+    }
   } else if (kind === "image") {
     const alt = oneLine(form.get("alt"), 300);
     if (!alt) return { error: "Describe the image for people who can't see it (alt text)." };
@@ -362,14 +646,21 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
       const type = IMAGE_MAGIC.find(([, m]) => m.every((x, i) => bytes[i] === x))?.[0];
       if (!type) return { error: "Use a PNG, JPEG, GIF or WebP image." };
       const [{ course_id }] = await sql`SELECT course_id FROM course_items WHERE id = ${itemId}`;
-      const [media] = await sql`INSERT INTO course_media(course_id, bytes, type) VALUES(${course_id}, ${bytes}, ${type}) RETURNING id`;
-      if (mediaId) await sql`DELETE FROM course_media WHERE id = ${mediaId}`;
-      mediaId = media.id as string;
+      const [saved] = await sql`INSERT INTO course_media(course_id, bytes, type, size) VALUES(${course_id}, ${bytes}, ${type}, ${bytes.byteLength}) RETURNING id`;
+      mediaId = saved.id as string;
     }
     if (!mediaId) return { error: "Choose an image to upload." };
     data = { mediaId, alt, caption: oneLine(form.get("caption"), 300) };
   }
+  if (media.length) {
+    const [{ course_id }] = await sql`SELECT course_id FROM course_items WHERE id = ${itemId}`;
+    if (!(await mediaBelongs(course_id as string, media))) return { error: "A file didn't finish uploading. Upload it again." };
+  }
   await sql`UPDATE content_blocks SET data = ${sql.json(data)} WHERE id = ${blockId}`;
+  // Files this block no longer uses (replaced or removed).
+  const before = mediaIdsIn(block.data as Record<string, unknown>);
+  const after = new Set(mediaIdsIn(data));
+  await deleteUnused(before.filter((m) => !after.has(m)));
   return { ok: true };
 }
 
@@ -392,8 +683,7 @@ export async function deleteBlock(b: Builder, blockId: string) {
   const itemId = await itemOfBlock(b, blockId);
   if (!itemId) return;
   const [block] = await db()`DELETE FROM content_blocks WHERE id = ${blockId} RETURNING data`;
-  const mediaId = (block?.data as Record<string, string> | undefined)?.mediaId;
-  if (mediaId) await db()`DELETE FROM course_media WHERE id = ${mediaId}`;
+  if (block) await deleteUnused(mediaIdsIn(block.data as Record<string, unknown>));
 }
 
 /** The lesson's knowledge check, made the first time questions are saved. */

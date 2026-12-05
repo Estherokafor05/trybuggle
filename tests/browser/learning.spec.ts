@@ -2,11 +2,12 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { localBase, localDatabaseUrl } from "./local-only";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
 
 process.loadEnvFile(".env.local");
-const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const base = localBase();
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
 const lesson = (slug = "what-counts-as-ai") =>
@@ -31,7 +32,7 @@ async function signIn(context: import("@playwright/test").BrowserContext, id?: s
     });
     expect(signUp.status()).toBe(200);
     id = (await signUp.json()).user.id as string;
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       await sql`UPDATE auth_user SET "emailVerified" = true WHERE id = ${id}`;
     } finally {
@@ -90,7 +91,7 @@ async function trackGuest(context: import("@playwright/test").BrowserContext) {
 }
 test.afterAll(async () => {
   if (!users.length) return;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql.begin(async (tx) => {
       await tx`DELETE FROM forum_reports WHERE reporter_id IN ${tx(users)}`;
@@ -651,7 +652,7 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
   await reader.close();
 });
 
-test("Lessons 4 and 5: locked until earlier checks pass, every activity and accessibility", async ({
+test("Lessons 4 and 5: open from the start, every activity and accessibility", async ({
   browser,
 }) => {
   for (const viewport of [
@@ -662,16 +663,9 @@ test("Lessons 4 and 5: locked until earlier checks pass, every activity and acce
     await signIn(context);
     const page = await context.newPage();
 
-    // Lessons open in order: Lesson 4 is locked until Lessons 1 to 3 are passed.
-    await page.goto(lesson("ai-or-software"));
-    await expect(page.getByRole("heading", { name: "Lesson 4: AI or Ordinary Software?", level: 1 })).toBeVisible();
-    await expect(page.getByText("Not open yet")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Go to Lesson 1/ })).toHaveAttribute("href", `${lesson()}#knowledge-check`);
-    await expect(page.locator("video")).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Knowledge checks don't lock later lessons: Lesson 4 and its check open straight away.
     const early = await context.request.get(`${base}/api/assessments/ai-or-software`);
-    expect(early.status()).toBe(403);
+    expect(early.status()).toBe(200);
     await passUpTo(context, "ai-foundations", "ai-or-software");
 
     // Lesson 4: Step into Daniel's reception
@@ -766,18 +760,15 @@ test("Lessons 4 and 5: locked until earlier checks pass, every activity and acce
   }
 });
 
-test("Module 1 final assessment: locked until the lessons, then the module is complete", async ({ browser }) => {
+test("Module 1 final assessment: open from the start, then the module is complete", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const id = await signIn(context);
   const page = await context.newPage();
   const final = moduleAssessmentBank["ai-foundations"];
   expect(final).toHaveLength(8);
 
-  // Locked until every lesson check is passed.
-  await page.goto("/modules/ai-foundations/final-assessment");
-  await expect(page.getByRole("heading", { name: "Module 1 final assessment", level: 1 })).toBeVisible();
-  await expect(page.getByText("Not open yet")).toBeVisible();
-  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(403);
+  // Open before any lesson check is passed.
+  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(200);
   await passUpTo(context, "ai-foundations", "what-ai-can-do");
 
   // Not complete yet: the last lesson check isn't passed.
@@ -836,7 +827,7 @@ test("Module 1 final assessment: locked until the lessons, then the module is co
   await page.goto("/certificate");
   await expect(page.getByRole("heading", { name: "AI Literacy Essentials", level: 1 })).toBeVisible();
   await expect(page.getByText("You're on your way.")).toBeVisible();
-  await expect(page.getByText("1 of 2 modules complete")).toBeVisible();
+  await expect(page.getByText("1 of 3 modules complete")).toBeVisible();
   const early = await context.request.post(base + "/api/me/certificates/essentials", {
     headers: { Origin: base },
     data: { name: "Test learner" },
@@ -903,7 +894,7 @@ test("learning needs an account; results earned as a guest earlier move in at si
   const guestUuid = randomUUID();
   const guest = `guest:${guestUuid}`;
   users.push(guest);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql`INSERT INTO learners(id) VALUES(${guest})`;
     for (const slug of ["what-counts-as-ai", "ai-in-your-day", "before-chatgpt", "ai-or-software", "what-ai-can-do"]) {
@@ -1224,13 +1215,15 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await expect(page.getByText("6 of 6 done")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 2 complete", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 3: Staying Safe with AI" })).toBeVisible();
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 has its first episode now (3.1), so it's open.
+  await expect(page.getByRole("link", { name: "Start Module 3" })).toBeVisible();
 
   // Every open module complete: the Essentials certificate. Modules still being
   // made are skipped on test sites only.
+  await passUpTo(context, "every-open-module", "");
   await page.goto("/certificate");
-  await expect(page.getByText("2 of 2 modules complete")).toBeVisible();
-  await expect(page.getByText(/Test site:.*2 modules are still being made/)).toBeVisible();
+  await expect(page.getByText("3 of 3 modules complete")).toBeVisible();
+  await expect(page.getByText(/Test site:.*1 module is still being made/)).toBeVisible();
   const nameField = page.getByLabel("Name on your certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
@@ -1378,7 +1371,7 @@ test("a signed-in learner can delete their account and everything stored for it"
     await page.getByLabel(/will be deleted for good/).check();
     await page.getByRole("button", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "Your account has been deleted" })).toBeVisible();
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       const [{ n }] = await sql`SELECT (SELECT count(*) FROM learners WHERE id=${id}) + (SELECT count(*) FROM assessment_attempts WHERE learner_id=${id}) AS n`;
       expect(Number(n)).toBe(0);
@@ -1446,9 +1439,8 @@ test("sign-in and unbuilt modules speak to where the learner is", async ({ page,
   await signIn(context);
   await passUpTo(context, "talking-to-ai", "final-assessment");
   await page.goto("/modules/talking-to-ai");
-  await expect(page.getByRole("link", { name: /Next module · Staying Safe with AI \(coming soon\)/ })).toBeVisible();
-  await page.goto("/modules/staying-safe-with-ai");
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 is open now that Episode 3.1 is built; Module 4 is still being made.
+  await expect(page.getByRole("link", { name: /^Next module · Staying Safe with AI$/ })).toBeVisible();
   await page.goto("/modules/talking-to-ai/lessons/the-grant-that-didnt-exist");
   await expect(page.getByText(/You've reached the end of the module/)).toBeVisible();
 });
@@ -1519,7 +1511,7 @@ test("Episode 2.1's film asks its approved question at 1:15", async ({ page, con
 
 test("AI for Testers page shows the programme and saves early-access sign-ups", async ({ browser }) => {
   const email = `qa-waitlist-${randomUUID()}@example.com`;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       const context = await browser.newContext({ viewport });
@@ -1565,15 +1557,15 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByRole("heading", { name: "Welcome, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Start learning" })).toHaveAttribute("href", lesson());
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
-    await expect(page.getByText("0 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 of 13", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Locked");
+    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
 
     await passUpTo(context, "ai-foundations", "before-chatgpt");
     await page.reload();
     await expect(page.getByRole("heading", { name: "Welcome back, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", lesson("before-chatgpt"));
-    await expect(page.getByText("2 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 of 13", { exact: true })).toBeVisible();
     await expect(page.getByText("Lesson 2 knowledge check")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Module 1 progress" })).toHaveAttribute("aria-valuetext", "2 of 6 done");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -1722,7 +1714,7 @@ test("learners can choose their language in settings; languages not ready yet ar
 
 test("organisations: create, test plan, invite, join, team progress, logo, join link and leaving", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Org ${randomUUID().slice(0, 6)}`;
   await sql`UPDATE org_plans SET price_per_seat_year = 2400, currency = 'usd', active = true WHERE code = 'content'`;
   try {
@@ -1775,7 +1767,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     // The owner sees Ben's progress after he passes Lesson 1.
     await passUpTo(ben, "ai-foundations", "ai-in-your-day");
     await page.goto(`/org/${slug}`);
-    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 12 steps");
+    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 13 steps");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // A join link, and a logo that members see on their dashboard.
@@ -1807,7 +1799,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
 
 test("lesson builder: an organisation builds a course with blocks and a check, and a member takes it in order", async ({ browser }) => {
   test.setTimeout(150_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Builders ${randomUUID().slice(0, 6)}`;
   const slug = `qa-builders-${randomUUID().slice(0, 8)}`;
   try {
@@ -1821,6 +1813,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
 
     // The owner starts a course from the organisation's Courses tab.
     const page = await owner.newPage();
+    const addBlock = (kind: RegExp) => page.getByRole("form", { name: "Add a block" }).getByRole("button", { name: kind }).click();
     await page.goto(`/org/${slug}`);
     await page.getByRole("navigation", { name: "Organisation" }).getByRole("link", { name: "Courses" }).click();
     await page.getByLabel("Course title").fill("Safe AI at work");
@@ -1830,7 +1823,12 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeVisible();
+    // The builder itself isn't shown on phones: just a message to move to a computer.
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeVisible();
+    await expect(page.getByLabel("Course title")).toBeHidden();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeHidden();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Publishing an empty course is refused, and nothing typed is lost.
     await page.getByLabel("What learners will get from it").fill("How we use AI safely here.");
@@ -1847,27 +1845,25 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("button", { name: "Save lesson details" }).click();
     await expect(page.getByText("Lesson saved.")).toBeVisible();
 
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Text/);
     const text = page.getByRole("listitem", { name: "Block 1: Text" });
     await text.getByLabel("Heading (optional)").fill("Keep it private");
     await text.getByLabel(/^Text/).fill("Never paste customer names into a chatbot.\n\n<b>Not bold</b>, just text.");
     await text.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("video");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Video/);
     const video = page.getByRole("listitem", { name: "Block 2: Video" });
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://example.com/clip");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(video.getByRole("alert")).toContainText("Use a YouTube or Vimeo link.");
-    await expect(video.getByLabel(/YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
+    await expect(video.getByLabel(/^YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
     await video.getByLabel(/Video title/).fill("Two-minute explainer");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("image");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Image/);
     const image = page.getByRole("listitem", { name: "Block 3: Image" });
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -1906,10 +1902,93 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("link", { name: "← Back to the course" }).click();
     await page.getByLabel("New lesson title").fill("Who to ask");
     await page.getByRole("button", { name: "+ Add lesson" }).click();
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Text/);
     await page.getByRole("listitem", { name: "Block 1: Text" }).getByLabel(/^Text/).fill("Ask your manager first.");
     await page.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
+    await page.getByRole("link", { name: "← Back to the course" }).click();
+
+    // A third lesson with the new blocks: parts, a narrated story, explain it,
+    // a quick question, sort it and audio. Uploads go to the database here.
+    await page.getByLabel("New lesson title").fill("Try it out");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await page.getByRole("button", { name: "Add Watch, Learn, Try it and Reflect" }).click();
+    await expect(page.getByText(/Parts added/)).toBeVisible();
+    await expect(page.getByRole("listitem", { name: /^Block \d+: Lesson part$/ })).toHaveCount(4);
+    const addAfter = async (n: number, kind: RegExp) => {
+      const block = page.getByRole("listitem", { name: new RegExp(`^Block ${n}: `) });
+      await block.getByText("+ Add a block here").click();
+      await block.getByRole("form", { name: `Add a block after block ${n}` }).getByRole("button", { name: kind }).click();
+      await expect(page.getByText("Block added.")).toBeVisible();
+    };
+    const mp3 = { name: "voice.mp3", mimeType: "audio/mpeg", buffer: Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]) };
+
+    await addAfter(1, /^Narrated story/);
+    const story = page.getByRole("listitem", { name: "Block 2: Narrated story" });
+    await story.getByLabel("Story title").fill("Maya's first question");
+    const scene1 = story.getByRole("listitem", { name: "Scene 1" });
+    await scene1.getByLabel("Choose a file for Scene 1 picture").setInputFiles({ name: "maya.png", mimeType: "image/png", buffer: png });
+    await expect(scene1.getByRole("img")).toBeVisible();
+    await scene1.getByLabel("Describe the picture").fill("Maya at her laptop");
+    await scene1.getByLabel("Choose a file for Scene 1 voice").setInputFiles(mp3);
+    await expect(scene1.locator("audio")).toHaveCount(1);
+    await scene1.getByLabel(/^Script/).fill("Maya types her first question.");
+    await story.getByRole("button", { name: "+ Add a scene" }).click();
+    await story.getByRole("listitem", { name: "Scene 2" }).getByLabel(/^Script/).fill("The answer surprises her.");
+    await story.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(3, /^Explain it/);
+    const explain = page.getByRole("listitem", { name: "Block 4: Explain it" });
+    await explain.getByLabel(/^Key idea/).fill("AI finds patterns in lots of examples.");
+    await explain.getByLabel(/^Explanation/).fill("It learns what usually comes next.");
+    // Changes save as you type.
+    await expect(explain.getByText("All changes saved")).toBeVisible();
+
+    await addAfter(5, /^Quick question/);
+    const q = page.getByRole("listitem", { name: "Block 6: Quick question" });
+    await q.getByLabel("Question", { exact: true }).fill("Which of these uses AI?");
+    await q.getByLabel("Answer 1", { exact: true }).fill("A light switch");
+    await q.getByLabel("Answer 2", { exact: true }).fill("A spam filter");
+    await q.getByLabel("Answer 2 is the right one").check();
+    await q.getByLabel(/^Why that/).fill("It learns from emails people mark as spam.");
+    await q.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(6, /^Sort it/);
+    const sort = page.getByRole("listitem", { name: "Block 7: Sort it" });
+    await sort.getByLabel("What to sort").fill("Which of these use AI?");
+    await sort.getByLabel("First group", { exact: true }).fill("AI");
+    await sort.getByLabel(/^Cards that belong in the first group/).fill("Spam filter\nFace unlock");
+    await sort.getByLabel("Second group", { exact: true }).fill("Not AI");
+    await sort.getByLabel(/^Cards that belong in the second group/).fill("Calculator");
+    await sort.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addBlock(/^Audio/);
+    const audio = page.getByRole("listitem", { name: "Block 9: Audio" });
+    await audio.getByLabel("Choose a file for Recording").setInputFiles(mp3);
+    await audio.getByLabel(/^Transcript/).fill("Welcome to the lesson.");
+    await expect(audio.getByText("All changes saved")).toBeVisible();
+    // Errors are shown on the block, and nothing typed is lost.
+    await expect(page.getByRole("listitem", { name: "Block 3: Lesson part" }).getByLabel(/^Part name/)).toHaveValue("Learn");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // A wide screen shows the live preview next to the blocks.
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.reload();
+    const preview = page.getByRole("complementary", { name: /Live preview/ });
+    await expect(preview.getByRole("heading", { name: "AI finds patterns in lots of examples." })).toBeVisible();
+    await expect(preview.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Drag the audio block above the block before it.
+    await page.getByRole("listitem", { name: "Block 8: Lesson part" }).scrollIntoViewIfNeeded();
+    await page.getByRole("listitem", { name: "Block 9: Audio" }).locator("span[title='Drag to move']").dragTo(page.getByRole("listitem", { name: "Block 8: Lesson part" }), {
+      targetPosition: { x: 40, y: 8 },
+    });
+    await expect(page.getByText("New order saved.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("listitem", { name: "Block 8: Audio" })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("link", { name: "← Back to the course" }).click();
     await page.getByLabel(/Published: learners can see it/).check();
     await page.getByRole("button", { name: "Save course" }).click();
@@ -1933,7 +2012,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     await m.getByRole("link", { name: /Open course/ }).click();
     await expect(m.getByRole("heading", { name: "Safe AI at work" })).toBeVisible();
-    await expect(m.getByText("Finish the lesson before first")).toBeVisible();
+    await expect(m.getByText("Finish the lesson before first").first()).toBeVisible();
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await m.getByRole("link", { name: /Start the course/ }).click();
@@ -1952,8 +2031,36 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await m.getByRole("link", { name: /Next lesson: Who to ask/ }).click();
     await expect(m.getByText("Ask your manager first.")).toBeVisible();
     await m.getByRole("button", { name: "Mark as done" }).click();
+
+    // The third lesson: its parts, the story, and practice with feedback.
+    await expect(m.getByRole("heading", { name: "Try it out", level: 1 })).toBeVisible();
+    await expect(m.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    await expect(m.getByRole("heading", { name: "Learn", level: 2 })).toBeVisible();
+    await expect(m.getByRole("img", { name: "Maya at her laptop" })).toBeVisible();
+    await expect(m.getByText("Maya types her first question.").first()).toBeVisible();
+    await expect(m.getByText("Scene 1 of 2")).toBeVisible();
+    await m.getByRole("button", { name: "Next scene" }).click();
+    await expect(m.getByText("Scene 2 of 2")).toBeVisible();
+    await expect(m.getByText("The answer surprises her.").first()).toBeVisible();
+    // Scene 2 has no recording; the audio block has one.
+    await expect(m.locator("audio")).toHaveCount(1);
+    const quick = m.getByRole("region", { name: "Which of these uses AI?" });
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText("Choose an answer first.")).toBeVisible();
+    await quick.getByLabel("A light switch").check();
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText('Not quite. The answer is "A spam filter".')).toBeVisible();
+    await expect(quick.getByText("It learns from emails people mark as spam.")).toBeVisible();
+    const sorting = m.getByRole("region", { name: "Which of these use AI?" });
+    for (const [card, group] of [["Spam filter", "AI"], ["Face unlock", "AI"], ["Calculator", "Not AI"]])
+      await sorting.getByRole("group", { name: card }).getByText(group, { exact: true }).click();
+    await sorting.getByRole("button", { name: "Check my answers" }).click();
+    await expect(sorting.getByText("3 of 3 right. Well done.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await m.getByRole("button", { name: "Mark as done" }).click();
     await expect(m.getByText(/finished every lesson in this course/)).toBeVisible();
-    await expect(m.getByText("2 of 2 lessons done")).toBeVisible();
+    await expect(m.getByText("3 of 3 lessons done")).toBeVisible();
 
     // Members can't open the builder.
     await m.goto(`/org/${slug}/courses`);
@@ -2091,7 +2198,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
 
 test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `what-is-ai-${randomUUID().slice(0, 6)}`;
   const previous = await sql`SELECT id FROM courses WHERE is_foundation`;
   await sql`UPDATE courses SET is_foundation = false WHERE is_foundation`;
@@ -2169,7 +2276,7 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
 });
 
 test("prices: the public page shows what's free and what's paid, and Settings lists purchases", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -2202,7 +2309,7 @@ test("prices: the public page shows what's free and what's paid, and Settings li
 
 test("gifts: a learner gives a course and a friend opens it with the code; an organisation gives a place to a member", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `ai-gift-${randomUUID().slice(0, 6)}`;
   const orgName = `QA Gift Org ${randomUUID().slice(0, 6)}`;
   const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status)
@@ -2282,7 +2389,7 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
 
 
 test("support: search the help centre, send a request as a guest and as a learner, reply and mark it solved", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const guestEmail = `qa-support-${randomUUID()}@example.com`;
   try {
     // Anyone can search the help centre and send a request.
@@ -2480,4 +2587,19 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   await page.goto("/organisations/new");
   await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
   await context.close();
+});
+
+test("password boxes have an eye button to show and hide the password", async ({ page }) => {
+  await page.goto("/sign-in");
+  const box = page.getByLabel("Password", { exact: true });
+  await box.fill("my-secret-words");
+  await expect(box).toHaveAttribute("type", "password");
+  const eye = page.getByRole("button", { name: "Show password" });
+  await eye.click();
+  await expect(box).toHaveAttribute("type", "text");
+  await expect(page.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(box).toHaveAttribute("type", "password");
+  await expect(box).toHaveValue("my-secret-words");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

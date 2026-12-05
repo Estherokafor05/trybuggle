@@ -6,6 +6,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, currentSession } from "@/auth";
 import { deleteLearnerData } from "@/server/accounts";
+import { track } from "@/server/activity";
 import { forgetGuest } from "@/server/guest";
 import { cancelSubscriptionsFor } from "@/server/learner-payments";
 import { db } from "@/server/database";
@@ -34,7 +35,7 @@ function errorCode(error: unknown) {
 }
 
 export async function updateNameAction(formData: FormData) {
-  await requireSession();
+  const session = await requireSession();
   const name = String(formData.get("name") ?? "").trim().slice(0, 80);
   if (!name) done("profile", { error: "MISSING_FIELDS" });
   try {
@@ -42,11 +43,12 @@ export async function updateNameAction(formData: FormData) {
   } catch (error) {
     done("profile", { error: errorCode(error) });
   }
+  await track("profile.name_changed", { user: session.user.id, details: { from: session.user.name, to: name } });
   done("profile", { notice: "NAME_SAVED" });
 }
 
 export async function changePasswordAction(formData: FormData) {
-  await requireSession();
+  const session = await requireSession();
   const currentPassword = formData.get("currentPassword");
   const newPassword = formData.get("newPassword");
   if (typeof newPassword !== "string" || !newPassword) done("sign-in", { error: "MISSING_FIELDS" });
@@ -60,8 +62,10 @@ export async function changePasswordAction(formData: FormData) {
     // Accounts made with Google have no password yet; this adds one.
     else await auth.api.setPassword({ body: { newPassword: newPassword as string }, headers: await headers() });
   } catch (error) {
+    await track("password.change_failed", { user: session.user.id, details: { reason: errorCode(error) } });
     done("sign-in", { error: errorCode(error) });
   }
+  await track(typeof currentPassword === "string" && currentPassword ? "password.changed" : "password.added", { user: session.user.id });
   done("sign-in", { notice: "PASSWORD_SAVED" });
 }
 
@@ -87,7 +91,7 @@ export async function linkGoogleAction() {
 }
 
 export async function unlinkAction(formData: FormData) {
-  await requireSession();
+  const session = await requireSession();
   const accountId = String(formData.get("accountId") ?? "");
   try {
     // Better Auth refuses to remove the last way to sign in.
@@ -95,6 +99,7 @@ export async function unlinkAction(formData: FormData) {
   } catch (error) {
     done("sign-in", { error: errorCode(error) });
   }
+  await track("google.unlinked", { user: session.user.id });
   done("sign-in", { notice: "UNLINKED" });
 }
 
@@ -108,6 +113,7 @@ export async function deleteAccountAction(formData: FormData) {
   // Stop any subscription first, so a deleted account is never charged again.
   if (!(await cancelSubscriptionsFor(learner))) redirect("/account?confirm=billing#delete");
   await deleteEmptyOrganisations(learner);
+  await track("account.deleted", { user: learner });
   await deleteLearnerData(learner);
   const { internalAdapter } = await auth.$context;
   await internalAdapter.deleteUserSessions(learner);
@@ -127,6 +133,7 @@ export async function setLanguageAction(formData: FormData) {
   await db()`INSERT INTO learners(id) VALUES(${session.user.id}) ON CONFLICT DO NOTHING`;
   await db()`INSERT INTO learner_preferences(learner_id, locale) VALUES(${session.user.id}, ${locale})
     ON CONFLICT (learner_id) DO UPDATE SET locale = EXCLUDED.locale, updated_at = now()`;
+  await track("settings.language", { user: session.user.id, details: { language: locale } });
   done("language", { notice: "LANGUAGE_SAVED" });
 }
 
@@ -140,6 +147,7 @@ export async function savePhotoAction(formData: FormData) {
   } catch (error) {
     done("profile", { error: errorCode(error) });
   }
+  await track("profile.photo_added", { user: session.user.id });
   done("profile", { notice: "PHOTO_SAVED" });
 }
 
@@ -151,6 +159,7 @@ export async function removePhotoAction() {
   } catch (error) {
     done("profile", { error: errorCode(error) });
   }
+  await track("profile.photo_removed", { user: session.user.id });
   done("profile", { notice: "PHOTO_REMOVED" });
 }
 
@@ -159,11 +168,13 @@ export async function setRemindersAction(formData: FormData) {
   const session = await requireSession();
   const on = formData.get("reminders") === "on";
   await setReminders(session.user.id, on);
+  await track(on ? "settings.reminders_on" : "settings.reminders_off", { user: session.user.id });
   done("emails", { notice: on ? "REMINDERS_ON" : "REMINDERS_OFF" });
 }
 
 export async function setLeaderboardAction(formData: FormData) {
   const session = await requireSession();
   await setLeaderboardHidden(session.user.id, formData.get("show") !== "on");
+  await track(formData.get("show") === "on" ? "settings.leaderboard_shown" : "settings.leaderboard_hidden", { user: session.user.id });
   done("profile", { notice: formData.get("show") === "on" ? "LEADERBOARD_SHOWN" : "LEADERBOARD_HIDDEN" });
 }
