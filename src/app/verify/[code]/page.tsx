@@ -34,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description,
     robots,
     openGraph: { title, description, siteName: "Buggle Learn", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

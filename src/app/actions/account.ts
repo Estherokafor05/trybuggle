@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { auth, currentSession } from "@/auth";
 import { deleteLearnerData } from "@/server/accounts";
 import { forgetGuest } from "@/server/guest";
+import { cancelSubscriptionsFor } from "@/server/learner-payments";
 import { db } from "@/server/database";
 import { deleteEmptyOrganisations, soleOwnerOf } from "@/server/organisations";
 import { isLocale, LOCALE_COOKIE } from "@/i18n/locales";
@@ -104,6 +105,8 @@ export async function deleteAccountAction(formData: FormData) {
   const learner = session.user.id;
   // An organisation with a plan or other members needs its owner.
   if ((await soleOwnerOf(learner)).length) redirect("/account?confirm=owner#delete");
+  // Stop any subscription first, so a deleted account is never charged again.
+  if (!(await cancelSubscriptionsFor(learner))) redirect("/account?confirm=billing#delete");
   await deleteEmptyOrganisations(learner);
   await deleteLearnerData(learner);
   const { internalAdapter } = await auth.$context;

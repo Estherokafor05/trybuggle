@@ -1,12 +1,24 @@
 "use client";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Certificate } from "@/server/certificates";
-import { linkedInAddUrl, linkedInShareUrl } from "@/lib/certificate-links";
+import { emailShareUrl, facebookShareUrl, linkedInAddUrl, linkedInShareUrl, shareMessage, whatsAppShareUrl, xShareUrl } from "@/lib/certificate-links";
 
 const primary =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep disabled:opacity-50";
 const secondary =
   "inline-flex min-h-11 items-center justify-center rounded-full border border-navy/25 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-lavender disabled:opacity-50";
+
+const shareButton =
+  "inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-navy ring-1 ring-navy/20 hover:bg-canvas";
+
+function NewTab({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={shareButton}>
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
 
 function longDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -45,6 +57,9 @@ export function CertificatePanel({
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
   const [copied, setCopied] = useState(false);
+  // The phone's own share menu, where the browser has one (found after loading).
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => setCanShare(typeof navigator !== "undefined" && "share" in navigator), []);
   const verifyUrl = certificate ? `${origin}/verify/${encodeURIComponent(certificate.code)}` : "";
   async function copyLink() {
     try {
@@ -52,6 +67,14 @@ export function CertificatePanel({
       setCopied(true);
     } catch {
       setCopied(false);
+    }
+  }
+
+  async function shareNative() {
+    try {
+      await navigator.share({ title: `My ${moduleTitle} certificate`, text: shareMessage(moduleTitle), url: verifyUrl });
+    } catch {
+      // Closed the share menu: nothing to do.
     }
   }
 
@@ -175,19 +198,42 @@ export function CertificatePanel({
                 Add to LinkedIn profile
                 <span className="sr-only"> (opens LinkedIn in a new tab)</span>
               </a>
-              <a
-                href={linkedInShareUrl(verifyUrl)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={secondary}
-              >
-                Share in a LinkedIn post
-                <span className="sr-only"> (opens LinkedIn in a new tab)</span>
-              </a>
               <a href={`/verify/${encodeURIComponent(certificate.code)}`} className={secondary}>
                 See the check page
               </a>
             </div>
+            <h4 id="share-on" className="mt-5 text-sm font-bold text-ink">
+              Tell people about it
+            </h4>
+            <ul aria-labelledby="share-on" className="mt-2 flex flex-wrap gap-2">
+              {canShare && (
+                <li>
+                  <button type="button" onClick={shareNative} className={shareButton}>
+                    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M10 12.5V3m0 0L6.5 6.5M10 3l3.5 3.5M5 10H4v7h12v-7h-1" />
+                    </svg>
+                    Share…
+                  </button>
+                </li>
+              )}
+              <li>
+                <NewTab href={whatsAppShareUrl(moduleTitle, verifyUrl)}>WhatsApp</NewTab>
+              </li>
+              <li>
+                <NewTab href={linkedInShareUrl(verifyUrl)}>LinkedIn post</NewTab>
+              </li>
+              <li>
+                <NewTab href={xShareUrl(moduleTitle, verifyUrl)}>X</NewTab>
+              </li>
+              <li>
+                <NewTab href={facebookShareUrl(verifyUrl)}>Facebook</NewTab>
+              </li>
+              <li>
+                <a href={emailShareUrl(moduleTitle, verifyUrl)} className={shareButton}>
+                  Email
+                </a>
+              </li>
+            </ul>
           </section>
         </>
       )}
