@@ -4,7 +4,8 @@
 import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
+import { auth, currentSession } from "@/auth";
+import { track } from "@/server/activity";
 import { safeReturnPath } from "@/lib/paths";
 import { forgetGuest } from "@/server/guest";
 
@@ -40,6 +41,7 @@ export async function signInWithEmailAction(formData: FormData) {
       headers: await headers(),
     });
   } catch (error) {
+    await track("signin.failed", { email, details: { method: "Email and password", reason: errorCode(error) } });
     redirect(page("/sign-in", returnTo, { error: errorCode(error) }));
   }
   redirect(returnTo);
@@ -61,6 +63,7 @@ export async function signUpWithEmailAction(formData: FormData) {
       headers: await headers(),
     });
   } catch (error) {
+    await track("signup.failed", { email, details: { method: "Email and password", reason: errorCode(error) } });
     redirect(page("/sign-up", returnTo, { error: errorCode(error) }));
   }
   redirect(page("/sign-up/check-email", returnTo));
@@ -103,6 +106,7 @@ export async function signUpWithGoogleAction(formData: FormData) {
 export async function resendVerificationAction(formData: FormData) {
   const returnTo = safeReturnPath(field(formData, "callbackUrl"));
   const email = field(formData, "email");
+  if (email) await track("email.confirmation_resent", { email });
   if (email)
     await auth.api
       .sendVerificationEmail({ body: { email, callbackURL: returnTo }, headers: await headers() })
@@ -114,6 +118,7 @@ export async function resendVerificationAction(formData: FormData) {
 export async function requestPasswordResetAction(formData: FormData) {
   const returnTo = safeReturnPath(field(formData, "callbackUrl"));
   const email = field(formData, "email");
+  if (email) await track("password.reset_requested", { email });
   if (email)
     await auth.api
       .requestPasswordReset({
@@ -136,13 +141,17 @@ export async function resetPasswordAction(formData: FormData) {
   try {
     await auth.api.resetPassword({ body: { newPassword, token }, headers: await headers() });
   } catch (error) {
+    await track("password.reset_failed", { details: { reason: errorCode(error) } });
     redirect(page("/reset-password", returnTo, { token, error: errorCode(error) }));
   }
+  await track("password.reset", { details: {} });
   redirect(page("/sign-in", returnTo, { notice: "PASSWORD_RESET" }));
 }
 
 /** Ends the learner's session on this device and returns them to the home page. */
 export async function signOutAction() {
+  const session = await currentSession();
+  if (session) await track("signout", { user: session.user.id });
   await auth.api.signOut({ headers: await headers() }).catch(() => undefined);
   await forgetGuest();
   redirect("/");

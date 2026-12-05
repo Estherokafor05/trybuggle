@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentSession } from "@/auth";
+import { trackView } from "@/server/activity";
 import { JourneyProgress } from "@/components/JourneyProgress";
 import { LessonPreview } from "@/components/LessonPreview";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -53,6 +54,7 @@ export default async function LessonPage({
 
   // Anyone can browse modules, but learning needs an account (FRD Version 2).
   if (!session?.user) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
+  await trackView(session.user.id, "lesson.opened", `${slug}/${lessonSlug}`, { title: lessonMeta.title, course: `Module ${mod.order}` });
 
   if (!lesson) {
     return (

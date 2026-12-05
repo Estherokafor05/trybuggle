@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { currentSession } from "@/auth";
+import { track } from "@/server/activity";
 import { redeemGift, refundGifts, startGiftCheckout } from "@/server/gifts";
 import { siteOrigin } from "@/server/site";
 
@@ -26,6 +27,7 @@ export async function buyGiftAction(form: FormData) {
       await siteOrigin(),
     );
     if ("error" in out) redirect(fail(out.error, "buy"));
+    await track("gift.checkout_started", { user: user.id, details: { what: String(form.get("what") ?? ""), course: String(form.get("course") ?? "") || null } });
     url = out.url;
   } catch (error) {
     unstable_rethrow(error);
@@ -38,7 +40,11 @@ export async function buyGiftAction(form: FormData) {
 export async function redeemGiftAction(form: FormData) {
   const user = await learner("/gift#redeem");
   const out = await redeemGift(user.id, form.get("code"));
-  if ("error" in out) redirect(fail(out.error, "redeem"));
+  if ("error" in out) {
+    await track("gift.redeem_failed", { user: user.id, details: { reason: out.error } });
+    redirect(fail(out.error, "redeem"));
+  }
+  await track("gift.redeemed", { user: user.id, details: { what: out.course ? out.course.slug : "All access" } });
   revalidatePath("/dashboard");
   revalidatePath("/deep-dive");
   if (out.course) {
@@ -59,6 +65,7 @@ export async function refundGiftAction(form: FormData) {
     result = { error: "The refund couldn't be made right now. Please try again shortly." };
   }
   if ("error" in result) redirect(fail(result.error, "your-gifts"));
+  await track("refund.gift", { user: user.id, target: String(form.get("purchase") ?? "") });
   revalidatePath("/gift");
   revalidatePath("/account");
   redirect("/gift?notice=gift-refunded#your-gifts");

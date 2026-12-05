@@ -259,7 +259,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
   // One learner, everything: settings, access, and changes an admin can make.
   await page.goto(base + `/admin/learners/${encodeURIComponent(user.id)}`);
   await expect(page.getByRole("heading", { name: "Account and settings" })).toBeVisible();
-  await expect(page.getByText("Email and password")).toBeVisible();
+  await expect(page.getByText("Email and password", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Give access" }).click();
   await expect(page.getByText("Access given.")).toBeVisible();
   await expect(page.getByText(/Given by an admin · for good/)).toBeVisible();
@@ -267,6 +267,11 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await expect(page.getByText("Access ended.")).toBeVisible();
   await page.getByRole("button", { name: "Hide from leaderboards" }).click();
   await expect(page.getByText("Hidden from leaderboards.")).toBeVisible();
+  // Their activity: the sign-in, and what admins did to the account.
+  const learnerActivity = page.locator("#activity");
+  await expect(learnerActivity.getByText("Signed in", { exact: true }).first()).toBeVisible();
+  await expect(learnerActivity.getByText("with Email and password").first()).toBeVisible();
+  await expect(learnerActivity.getByText("Hid a learner from leaderboards")).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
@@ -282,6 +287,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await page.getByLabel("Organisation name").fill("Admin Test Org Renamed");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByRole("heading", { name: "Admin Test Org Renamed", level: 1 })).toBeVisible();
+  await expect(page.locator("#activity").getByText("Renamed an organisation")).toBeVisible();
+  await expect(page.locator("#activity").getByRole("heading", { name: "Members, by last visit" })).toBeVisible();
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
 
@@ -379,7 +386,7 @@ test("admins are separate, set up with an authenticator app, and can change chec
   expect((await sql`SELECT count(*)::int AS n FROM admin_user WHERE lower(email) = ${second}`)[0].n).toBe(1);
 
   // The activity log records it all.
-  await page.goto(base + "/admin/activity");
+  await page.goto(base + "/admin/activity?scope=admin");
   for (const label of ["Changed check settings", "Invited an admin", "Joined the admin team", "Set up their authenticator app", "Changed learner prices", "Gave a learner Deep Dive access", "Gave or ended an organisation's plan", "Replied to and solved a support request"])
     await expect(page.getByText(label).first()).toBeVisible();
 
@@ -415,7 +422,22 @@ test("admins are separate, set up with an authenticator app, and can change chec
   const csv = await context.request.get(base + "/admin/activity/download?kind=failed");
   expect(csv.headers()["content-type"]).toContain("text/csv");
   expect(await csv.text()).toContain('"When (UTC)","Who","What"');
+  // The overview: who last used each part of the admin, and the latest from learners.
+  await page.goto(base + "/admin/activity");
+  const areas = page.getByRole("region", { name: "Who last used each part of the admin" });
+  await expect(areas.getByRole("row", { name: /Admin sign-in/ })).toContainText(adminEmail);
+  await expect(areas.getByRole("row", { name: /Pricing/ })).toContainText(adminEmail);
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+  // Learners: one person's sign-ins.
+  await page.goto(base + `/admin/activity?scope=people&kind=signins&user=${encodeURIComponent(user.id)}`);
+  await expect(page.getByRole("cell", { name: /Signed in/ }).first()).toBeVisible();
+  expect(await noOverflow(page)).toBe(true);
+  await axe(page);
+  const people = await context.request.get(base + "/admin/activity/download?scope=people");
+  expect(await people.text()).toContain('"When (UTC)","Who","Account ID","Organisation"');
   // The log can't be wiped, even by someone with direct database access.
   await expect(sql`DELETE FROM admin_audit`).rejects.toThrow(/can't be changed or deleted/);
+  await expect(sql`DELETE FROM activity`).rejects.toThrow(/can't be changed or deleted/);
   await context.close();
 });

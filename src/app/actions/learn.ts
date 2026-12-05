@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentSession } from "@/auth";
+import { track } from "@/server/activity";
 import { courseForLearner, markDone } from "@/server/builder-learn";
 
 export async function markDoneAction(form: FormData) {
@@ -12,6 +13,7 @@ export async function markDoneAction(form: FormData) {
   const session = await currentSession();
   if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(`/learn/${slug}`)}`);
   await markDone(slug, item, session.user.id);
+  await track("lesson.completed", { user: session.user.id, target: `${slug}/${item}`, details: { course: slug } });
   const course = await courseForLearner(slug, session.user.id);
   revalidatePath(`/learn/${slug}`);
   const next = course && !("signInNeeded" in course) ? course.lessons.find((l) => l.state === "open") : null;

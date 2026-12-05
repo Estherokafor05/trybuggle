@@ -14,6 +14,9 @@ import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { learnerDetail, requireAdmin } from "@/server/admin";
 import { learnerDashboard } from "@/server/dashboard";
 import { CertificateActions } from "@/components/admin/CertificateActions";
+import { Timeline, When, Where } from "@/components/admin/ActivityParts";
+import { actionLabel } from "@/components/admin/activity-labels";
+import { learnerActivity } from "@/server/activity";
 
 export const metadata: Metadata = { title: "Learner" };
 
@@ -29,7 +32,13 @@ export default async function AdminLearnerPage({
   const { notice, message } = await searchParams;
   const learner = await learnerDetail(id);
   if (!learner) notFound();
-  const [progress, more, courses, gifts] = await Promise.all([learnerDashboard(id).catch(() => null), learnerInsight(id), deepDiveCourses(), myGifts(id).catch(() => [])]);
+  const [progress, more, courses, gifts, act] = await Promise.all([
+    learnerDashboard(id).catch(() => null),
+    learnerInsight(id),
+    deepDiveCourses(),
+    myGifts(id).catch(() => []),
+    learnerActivity(id),
+  ]);
   const back = `/admin/learners/${encodeURIComponent(id)}`;
   return (
     <AdminShell current="/admin/learners" email={admin.user.email}>
@@ -345,6 +354,69 @@ export default async function AdminLearnerPage({
           )}
         </section>
       </div>
+
+      <section id="activity" aria-labelledby="activity-title" className={`${card} scroll-mt-24`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="activity-title" className="text-lg font-bold">
+            Activity
+          </h2>
+          <Link href={`/admin/activity?scope=people&user=${encodeURIComponent(id)}`} className="text-sm font-semibold text-navy underline underline-offset-4">
+            See all of {learner.name || "this learner"}&apos;s activity
+          </Link>
+        </div>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl bg-canvas p-4">
+            <dt className="text-sm font-semibold text-muted">Last seen</dt>
+            <dd className="mt-1 text-sm">{act.lastSeen ? <When at={act.lastSeen.at} /> : <span className="text-muted">Not since this was added</span>}</dd>
+          </div>
+          <div className="rounded-2xl bg-canvas p-4">
+            <dt className="text-sm font-semibold text-muted">Last seen from</dt>
+            <dd className="mt-1 text-sm">
+              {act.lastSeen ? (
+                <>
+                  <Where city={act.lastSeen.city} country={act.lastSeen.country} ip={act.lastSeen.ip} />
+                  {act.lastSeen.device && <span className="block text-xs text-muted">{act.lastSeen.device}</span>}
+                </>
+              ) : (
+                <span className="text-muted">Unknown</span>
+              )}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-canvas p-4">
+            <dt className="text-sm font-semibold text-muted">Sign-ins</dt>
+            <dd className="mt-1 text-sm">
+              <b className="tabular-nums">{act.counts.signins}</b>
+              {act.counts.failed > 0 && <span className="text-muted"> · {act.counts.failed} failed {act.counts.failed === 1 ? "attempt" : "attempts"}</span>}
+            </dd>
+          </div>
+          <div className="rounded-2xl bg-canvas p-4">
+            <dt className="text-sm font-semibold text-muted">Used from</dt>
+            <dd className="mt-1 text-sm">
+              <b className="tabular-nums">{act.counts.places}</b> {act.counts.places === 1 ? "IP address" : "IP addresses"} ·{" "}
+              <b className="tabular-nums">{act.counts.devices}</b> {act.counts.devices === 1 ? "device" : "devices"}
+            </dd>
+          </div>
+        </dl>
+        <h3 className="mt-5 font-bold">What they did</h3>
+        <Timeline items={act.recent} empty="Nothing recorded yet. Activity is recorded from now on." />
+        {act.byAdmins.length > 0 && (
+          <>
+            <h3 className="mt-5 font-bold">What admins did to this account</h3>
+            <ul className="mt-2 divide-y divide-line/70 text-sm">
+              {act.byAdmins.map((a, i) => (
+                <li key={i} className="flex flex-wrap justify-between gap-2 py-2">
+                  <span>
+                    <b>{actionLabel(a.action)}</b> <span className="ph-mask text-muted">by {a.admin}</span>
+                  </span>
+                  <span className="text-muted">
+                    <When at={a.at} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
     </AdminShell>
   );
 }

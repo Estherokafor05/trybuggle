@@ -101,3 +101,116 @@ export function summary(details: Record<string, unknown>) {
   if (details.by === "database") return "Recorded by the database (not through the website)";
   return "";
 }
+
+// ---------------------------------------------------------------------------
+// Learners and organisations (the activity table)
+
+const peopleLabels: Record<string, string> = {
+  signin: "Signed in",
+  "signin.failed": "Failed sign-in",
+  signout: "Signed out",
+  "signup.failed": "Sign-up didn't go through",
+  "account.created": "Created an account",
+  "account.deleted": "Deleted their account",
+  "email.confirmation_resent": "Asked for the confirmation email again",
+  "password.reset_requested": "Asked to reset their password",
+  "password.reset": "Reset their password",
+  "password.reset_failed": "Password reset didn't go through",
+  "password.changed": "Changed their password",
+  "password.added": "Added a password",
+  "password.change_failed": "Password change didn't go through",
+  "google.linked": "Linked a Google account",
+  "google.unlinked": "Unlinked a Google account",
+  "profile.name_changed": "Changed their name",
+  "profile.photo_added": "Added a profile photo",
+  "profile.photo_removed": "Removed their profile photo",
+  "settings.language": "Changed their language",
+  "settings.reminders_on": "Turned reminder emails on",
+  "settings.reminders_off": "Turned reminder emails off",
+  "settings.leaderboard_shown": "Chose to show on leaderboards",
+  "settings.leaderboard_hidden": "Chose to hide from leaderboards",
+  "lesson.opened": "Opened a lesson",
+  "lesson.completed": "Finished a lesson",
+  "check.passed": "Passed a check",
+  "check.failed": "Didn't pass a check",
+  "certificate.earned": "Earned a certificate",
+  "certificate.renamed": "Changed the name on a certificate",
+  "feedback.rating": "Rated a lesson",
+  "feedback.comment": "Left a comment on a lesson",
+  "forum.thread_started": "Started a forum conversation",
+  "forum.replied": "Replied in the forum",
+  "forum.edited": "Edited a forum post",
+  "forum.deleted": "Deleted a forum post",
+  "forum.helpful": "Marked a forum post helpful",
+  "forum.answer_accepted": "Accepted an answer in the forum",
+  "forum.reported": "Reported a forum post",
+  "support.request_sent": "Sent a support request",
+  "support.replied": "Replied to a support request",
+  "support.closed": "Closed a support request",
+  "purchase.checkout_started": "Went to checkout",
+  "purchase.paid": "Paid",
+  "purchase.test": "Unlocked with a test purchase",
+  "purchase.test_ended": "Ended test purchases",
+  "refund.requested": "Asked for a refund",
+  "refund.gift": "Refunded an unused gift",
+  "gift.checkout_started": "Went to checkout for a gift",
+  "gift.redeemed": "Used a gift code",
+  "gift.redeem_failed": "Gift code didn't work",
+  "org.created": "Created an organisation",
+  "org.invite_sent": "Invited someone",
+  "org.invite_cancelled": "Cancelled an invite",
+  "org.join_link_made": "Made a join link",
+  "org.join_link_stopped": "Stopped the join link",
+  "org.joined": "Joined an organisation",
+  "org.join_failed": "Couldn't join an organisation",
+  "org.left": "Left an organisation",
+  "org.member_role": "Changed a member's role",
+  "org.member_removed": "Removed a member",
+  "org.settings_saved": "Changed organisation settings",
+  "org.plan_test": "Switched on a test plan",
+  "org.plan_checkout_started": "Went to checkout for a plan",
+  "org.plan_paid": "Paid for a plan",
+  "org.plan_places": "Changed the number of places",
+  "org.billing_opened": "Opened billing",
+  "org.places_checkout_started": "Went to checkout for course places",
+  "org.places_given": "Gave a course place to a member",
+  "org.places_refunded": "Refunded course places",
+};
+
+export const peopleLabel = (action: string) => peopleLabels[action] ?? action;
+export const PEOPLE_FAILED = new Set(["signin.failed", "signup.failed", "password.reset_failed", "password.change_failed", "gift.redeem_failed", "org.join_failed", "check.failed"]);
+
+const REASONS: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: "wrong email or password",
+  EMAIL_NOT_VERIFIED: "email not confirmed yet",
+  USER_ALREADY_EXISTS: "email already has an account",
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "email already has an account",
+  INVALID_TOKEN: "link expired or already used",
+  INVALID_PASSWORD: "wrong current password",
+  PASSWORD_TOO_SHORT: "password too short",
+};
+
+/** One line of extra detail for a learner or organisation entry. */
+export function peopleSummary(details: Record<string, unknown>) {
+  const parts: string[] = [];
+  const str = (k: string) => (typeof details[k] === "string" && details[k] ? (details[k] as string) : null);
+  if (str("title")) parts.push(`"${str("title")}"`);
+  if (str("score")) parts.push(`score ${str("score")}`);
+  if (str("course") && !str("title")) parts.push(`course: ${str("course")}`);
+  if (str("method")) parts.push(`with ${str("method")}`);
+  if (str("reason")) parts.push(REASONS[str("reason")!] ?? (/^[A-Z_]+$/.test(str("reason")!) ? str("reason")!.toLowerCase().replaceAll("_", " ") : str("reason")!));
+  if (str("from") && str("to")) parts.push(`"${str("from")}" → "${str("to")}"`);
+  if (str("name") && str("from") && !str("to")) parts.push(`name: "${str("from")}" → "${str("name")}"`);
+  else if (str("name") && !str("from")) parts.push(`name: "${str("name")}"`);
+  if (str("role")) parts.push(`role: ${str("role")}`);
+  if (str("plan")) parts.push(`plan: ${str("plan")}`);
+  if (str("seats")) parts.push(`${str("seats")} places`);
+  if (str("places")) parts.push(`${str("places")} places`);
+  if (str("amount")) parts.push(str("amount")!);
+  if (str("what")) parts.push(str("what")!);
+  if (str("language")) parts.push(str("language")!);
+  if (typeof details.helpful === "boolean") parts.push(details.helpful ? "helpful" : "not helpful");
+  if (str("logo") && str("logo") !== "unchanged") parts.push(`logo ${str("logo")}`);
+  if (str("by")) parts.push(`recorded by ${str("by")}`);
+  return parts.join(" · ");
+}
