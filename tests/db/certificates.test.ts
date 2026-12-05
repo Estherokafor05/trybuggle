@@ -11,6 +11,7 @@ import type * as Checks from "../../src/server/checks";
 import type * as Progression from "../../src/server/progression";
 import type * as Certificates from "../../src/server/certificates";
 import type * as Identity from "../../src/server/identity";
+import type * as Welcome from "../../src/server/welcome";
 
 const migrations = new URL("../../migrations/", import.meta.url);
 const port = 58000 + Math.floor(Math.random() * 1000);
@@ -20,6 +21,7 @@ let checks: typeof Checks;
 let progression: typeof Progression;
 let certificates: typeof Certificates;
 let identity: typeof Identity;
+let welcome: typeof Welcome;
 
 before(async () => {
   db = await PGlite.create();
@@ -36,6 +38,7 @@ before(async () => {
   progression = await import("../../src/server/progression");
   certificates = await import("../../src/server/certificates");
   identity = await import("../../src/server/identity");
+  welcome = await import("../../src/server/welcome");
 });
 
 after(async () => {
@@ -107,7 +110,8 @@ describe("Essentials certificate", () => {
     assert.equal(renamed?.code, issued.code);
 
     const check = await certificates.verifyCertificate(issued.code.toLowerCase().replaceAll("-", " "));
-    assert.deepEqual(check && Object.keys(check).sort(), ["code", "completedOn", "issuedAt", "learnerName", "status", "title"]);
+    assert.deepEqual(check && Object.keys(check).sort(), ["code", "completedOn", "issuedAt", "kind", "learnerName", "status", "title"]);
+    assert.equal(check?.kind, "essentials");
     assert.equal(check?.learnerName, "Ada N. Obi");
     assert.equal(check?.title, "AI Literacy Essentials");
     assert.equal(check?.status, "valid");
@@ -137,6 +141,20 @@ describe("Essentials certificate", () => {
     } finally {
       delete process.env.ESSENTIALS_REQUIRE_ALL;
     }
+  });
+
+  test("the welcome page offers the certificate only when it can really be had", async () => {
+    const learner = await newLearner();
+    await passAll(learner);
+    process.env.ESSENTIALS_REQUIRE_ALL = "on";
+    try {
+      // Live site: modules still being made, so the learner is told they're caught up.
+      assert.equal((await welcome.welcomeFor({ id: learner })).next.kind, "waiting");
+    } finally {
+      delete process.env.ESSENTIALS_REQUIRE_ALL;
+    }
+    // Test site: modules still being made are skipped, so the certificate is ready.
+    assert.equal((await welcome.welcomeFor({ id: learner })).next.kind, "certificate");
   });
 
   test("module certificates issued before step 6 still verify", async () => {

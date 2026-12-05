@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { removeAdminAction, revokeInviteAction } from "@/app/admin/actions";
+import { removeAdminAction, revokeInviteAction, weeklySummaryAction } from "@/app/admin/actions";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
 import { InviteForm } from "@/components/admin/InviteForm";
 import { card, outline, shortDate } from "@/components/admin/format";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { listTeam, requireAdmin } from "@/server/admin";
+import { summaryOn } from "@/server/reminders";
 
 export const metadata: Metadata = { title: "Team" };
 
 export default async function AdminTeamPage({ searchParams }: { searchParams: Promise<{ notice?: string; message?: string }> }) {
   const admin = await requireAdmin();
   const { notice, message } = await searchParams;
-  const team = await listTeam();
+  const [team, summary] = await Promise.all([listTeam(), summaryOn(admin.user.id).catch(() => true)]);
   return (
     <AdminShell current="/admin/team" email={admin.user.email}>
       <AdminNotice notice={adminMessage(adminNotices, notice)} error={message} />
@@ -33,7 +34,7 @@ export default async function AdminTeamPage({ searchParams }: { searchParams: Pr
                     {a.id === admin.user.id && " (you)"}
                   </span>
                   <span className="ph-mask block break-all text-sm text-muted">
-                    {a.email} · since {shortDate(a.since)} · {a.twoFactor ? "app set up" : "app not set up yet"}
+                    {a.email} · since {shortDate(a.since)} · {a.twoFactor ? "app set up" : "set-up not finished: can't sign in until invited again"}
                   </span>
                 </span>
                 {a.id !== admin.user.id && (
@@ -54,6 +55,23 @@ export default async function AdminTeamPage({ searchParams }: { searchParams: Pr
           </ul>
         </section>
         <div className="grid content-start gap-6">
+          <section aria-labelledby="your-emails-title" className={card}>
+            <h2 id="your-emails-title" className="text-lg font-bold">
+              Your emails
+            </h2>
+            <form action={weeklySummaryAction} className="mt-3 grid gap-3">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input type="checkbox" name="summary" defaultChecked={summary} className="mt-1 size-5 shrink-0 accent-brand" />
+                <span>
+                  <span className="block font-semibold text-ink">Weekly summary</span>
+                  <span className="block text-sm text-muted">Every Monday: new learners, where people stop, lessons to look at and support waiting.</span>
+                </span>
+              </label>
+              <button type="submit" className={`${outline} justify-self-start`}>
+                Save
+              </button>
+            </form>
+          </section>
           <section aria-labelledby="invite-title" className={card}>
             <h2 id="invite-title" className="text-lg font-bold">
               Invite an admin

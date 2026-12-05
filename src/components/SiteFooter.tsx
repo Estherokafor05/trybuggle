@@ -40,6 +40,9 @@ export function SiteFooter() {
           <Link href="/privacy" className="hover:text-brand">
             {t("footer.privacy")}
           </Link>
+          <Link href="/terms" className="hover:text-brand">
+            {t("footer.terms")}
+          </Link>
         </nav>
       </div>
     </footer>

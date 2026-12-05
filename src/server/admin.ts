@@ -1,7 +1,8 @@
 // Admin rules: who is an admin, invites, the activity log, and the changes
 // admins can make. Every page and action under /admin calls requireAdmin().
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { adminAuth, currentAdmin, type AdminSession } from "@/admin-auth";
 import { course } from "@course";
 import { db } from "./database";
@@ -9,12 +10,24 @@ import { db } from "./database";
 export const INVITE_DAYS = 7;
 
 /**
- * The signed-in admin. Sends anyone else to the admin sign-in page, and an
- * admin without an authenticator app to set one up first.
+ * The signed-in admin. A signed-out visitor sees "Page not found" (or, on a
+ * device an admin has used, the sign-in page), and an admin without an
+ * authenticator app is sent to set one up first.
  */
+/**
+ * A long-lived flag set on a device once an admin has signed in fully there.
+ * It holds no secret: it only decides whether a signed-out visitor to an
+ * admin page is sent to sign-in (a known device) or shown "Page not found".
+ */
+export const KNOWN_DEVICE = "buggle-admin-device";
+
 export async function requireAdmin({ setup = false } = {}): Promise<AdminSession> {
   const admin = await currentAdmin();
-  if (!admin) redirect("/admin/sign-in");
+  if (!admin) {
+    // Strangers don't learn there's an admin area here.
+    if ((await cookies()).get(KNOWN_DEVICE)) redirect("/admin/sign-in");
+    notFound();
+  }
   if (!admin.user.twoFactorEnabled && !setup) redirect("/admin/security");
   return admin;
 }
@@ -33,7 +46,9 @@ export async function createInvite(rawEmail: string, invitedBy: string | null) {
   const email = cleanEmail(rawEmail);
   if (!emailShape.test(email) || email.length > 254) return { error: "Enter a valid email address." } as const;
   const sql = db();
-  const [existing] = await sql`SELECT 1 FROM "admin_user" WHERE lower("email") = ${email}`;
+  // Someone who never finished setting up can be invited again; the new
+  // invite replaces their unfinished account when it's accepted.
+  const [existing] = await sql`SELECT 1 FROM "admin_user" WHERE lower("email") = ${email} AND "twoFactorEnabled"`;
   if (existing) return { error: "That person is already an admin." } as const;
   const token = randomBytes(32).toString("base64url");
   await sql.begin(async (tx) => {
@@ -60,6 +75,8 @@ export async function acceptInvite(token: string, name: string, password: string
   const [claimed] = await sql`UPDATE admin_invites SET accepted_at = now() WHERE token_hash = ${hash(token)} AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > now() RETURNING id, email, invited_by`;
   if (!claimed) return { error: "This invite link has expired or has already been used. Ask an admin for a new one." } as const;
   try {
+    // An earlier, unfinished account for this email (never set up the app) is replaced.
+    await sql`DELETE FROM "admin_user" WHERE lower("email") = ${(claimed.email as string).toLowerCase()} AND NOT coalesce("twoFactorEnabled", false)`;
     const user = await createAdminAccount(claimed.email as string, name, password);
     await sql`INSERT INTO admin_audit(admin_id, admin_email, action, target, details) VALUES(${user.id}, ${user.email}, 'admin.joined', ${user.email}, ${sql.json({ invitedBy: claimed.invited_by ?? "set-up script" })})`;
     return { email: user.email } as const;
@@ -91,8 +108,9 @@ async function createAdminAccount(email: string, name: string, password: string)
 
 export const setupKeyConfigured = () => (process.env.ADMIN_SETUP_KEY ?? "").length >= 20;
 
+/** Admins who have finished setting up (password and authenticator app). */
 export async function adminCount() {
-  const [row] = await db()`SELECT count(*)::int AS n FROM "admin_user"`;
+  const [row] = await db()`SELECT count(*)::int AS n FROM "admin_user" WHERE "twoFactorEnabled"`;
   return row.n as number;
 }
 
@@ -107,6 +125,10 @@ export async function createFirstAdmin(key: string, rawEmail: string, name: stri
   if (password.length < 12 || password.length > 128) return { error: "Use a password of 12 to 128 characters." } as const;
   const sql = db();
   if ((await adminCount()) > 0) return closed;
+  // A first admin who never finished setting up the app couldn't sign in, so
+  // with no finished admins at all, start set-up again from scratch.
+  await sql`DELETE FROM "admin_user" WHERE NOT coalesce("twoFactorEnabled", false)`;
+  await sql`DELETE FROM admin_setup WHERE id = 'first'`;
   // Claim set-up first, so two people can never both become the first admin.
   const [claim] = await sql`INSERT INTO admin_setup(id) VALUES('first') ON CONFLICT DO NOTHING RETURNING id`;
   if (!claim) return closed;
@@ -290,12 +312,24 @@ export async function setCertificateWithdrawn(code: string, reason: string | nul
   return Boolean(rows[0]);
 }
 
-export async function listCertificates(search: string) {
+export const CERTIFICATE_FILTERS = { all: "All", valid: "Valid", withdrawn: "Withdrawn", essentials: "Essentials", module: "Modules", deep_dive: "Deep Dive" } as const;
+export type CertificateFilter = keyof typeof CERTIFICATE_FILTERS;
+
+export async function listCertificates(search: string, filter: CertificateFilter = "all") {
   const term = `%${search.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
-  const rows = await db()`
+  const sql = db();
+  const only = {
+    all: sql`true`,
+    valid: sql`c.revoked_at IS NULL`,
+    withdrawn: sql`c.revoked_at IS NOT NULL`,
+    essentials: sql`c.kind = 'essentials'`,
+    module: sql`c.kind = 'module'`,
+    deep_dive: sql`c.kind = 'deep_dive'`,
+  }[filter] ?? sql`true`;
+  const rows = await sql`
     SELECT c.code, c.kind, c.module_slug, c.learner_name, c.learner_id, c.issued_at, c.revoked_at, c.revoked_reason
     FROM certificates c
-    WHERE ${search.trim() ? db()`lower(c.code) LIKE ${term} OR lower(c.learner_name) LIKE ${term}` : db()`true`}
+    WHERE ${only} AND (${search.trim() ? sql`lower(c.code) LIKE ${term} OR lower(c.learner_name) LIKE ${term}` : sql`true`})
     ORDER BY c.issued_at DESC LIMIT 100`;
   return rows.map((c) => ({
     code: c.code as string,

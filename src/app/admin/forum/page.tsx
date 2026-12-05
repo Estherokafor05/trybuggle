@@ -102,7 +102,7 @@ export default async function AdminForumPage({
         <h2 id="threads-title" className="text-lg font-bold">
           Conversations
         </h2>
-        <form role="search" className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <form role="search" aria-label="Search the forum" className="mt-3 flex flex-col gap-2 sm:flex-row">
           <label htmlFor="q" className="sr-only">
             Search conversations
           </label>

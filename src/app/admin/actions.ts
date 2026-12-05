@@ -3,8 +3,8 @@
 // and every change is written to the activity log.
 import { APIError } from "better-auth/api";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { cookies, headers } from "next/headers";
+import { redirect, unstable_rethrow } from "next/navigation";
 import QRCode from "qrcode";
 import { adminAuth } from "@/admin-auth";
 import {
@@ -13,6 +13,7 @@ import {
   createFirstAdmin,
   createInvite,
   grantTry,
+  KNOWN_DEVICE,
   parseCheckSettings,
   removeAdmin,
   requireAdmin,
@@ -20,6 +21,7 @@ import {
   setCertificateWithdrawn,
   updateCheckSettings,
 } from "@/server/admin";
+import { db } from "@/server/database";
 import { sendAccountEmail } from "@/server/email";
 import { resolveReports, saveSection, setForumHidden, setThreadFlags } from "@/server/forum";
 import { savePlan } from "@/server/organisations";
@@ -38,6 +40,7 @@ import {
 import { saveCode, saveLearnerPrices, saveOffers, setCodeActive, type PriceCode } from "@/server/pricing";
 import { parseQuestionForm, saveQuestions } from "@/server/question-editor";
 import { siteOrigin } from "@/server/site";
+import { setSummary } from "@/server/reminders";
 import { setTicket, teamReply } from "@/server/support";
 
 const text = (form: FormData, name: string) => {
@@ -60,20 +63,49 @@ const withNotice = (path: string, key: string, value: string) =>
 
 // --- Signing in ------------------------------------------------------------
 
+/** Remembers this device, so a signed-out admin here is sent to sign-in, not "Page not found". */
+async function rememberDevice() {
+  (await cookies()).set(KNOWN_DEVICE, "1", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/admin",
+    maxAge: 60 * 60 * 24 * 400,
+  });
+}
+
+/** Ends the session this sign-in just made (not any other), and clears its cookies. */
+async function undoSignIn(token: string) {
+  await db()`DELETE FROM "admin_session" WHERE "token" = ${token}`;
+  const jar = await cookies();
+  for (const c of jar.getAll()) if (/^(__Secure-)?buggle-admin\./.test(c.name)) jar.delete(c.name);
+}
+
+/** Signs in an account that was just made with this password, to go on to setting up the app. */
+async function signInNewAdmin(email: string, password: string) {
+  await adminAuth.api.signInEmail({ body: { email, password }, headers: await headers() });
+}
+
 export async function adminSignInAction(form: FormData) {
   const email = text(form, "email");
   const password = form.get("password");
   if (!email || typeof password !== "string" || !password) redirect("/admin/sign-in?error=MISSING_FIELDS");
-  let needsCode = false;
   try {
     const result = (await adminAuth.api.signInEmail({ body: { email, password }, headers: await headers() })) as {
       twoFactorRedirect?: boolean;
+      token?: string;
     };
-    needsCode = Boolean(result?.twoFactorRedirect);
+    if (!result?.twoFactorRedirect) {
+      // Only accounts with an authenticator app can sign in. One that never
+      // finished setting up needs a new invite.
+      if (result?.token) await undoSignIn(result.token);
+      redirect("/admin/sign-in?error=SETUP_NOT_FINISHED");
+    }
   } catch (error) {
+    unstable_rethrow(error);
     redirect(`/admin/sign-in?error=${codeOf(error)}`);
   }
-  redirect(needsCode ? "/admin/sign-in/code" : "/admin");
+  redirect("/admin/sign-in/code");
 }
 
 export async function adminVerifyCodeAction(form: FormData) {
@@ -87,6 +119,7 @@ export async function adminVerifyCodeAction(form: FormData) {
   } catch (error) {
     redirect(`/admin/sign-in/code?error=${codeOf(error)}${backup ? "&method=backup" : ""}`);
   }
+  await rememberDevice();
   redirect("/admin");
 }
 
@@ -102,7 +135,9 @@ export async function acceptInviteAction(form: FormData) {
     redirect(`/admin/invite/${token}?error=PASSWORDS_DIFFER`);
   const result = await acceptInvite(token, text(form, "name"), password);
   if ("error" in result) redirect(`/admin/invite/${token}?message=${encodeURIComponent(result.error!)}`);
-  redirect("/admin/sign-in?notice=joined");
+  // Straight on to the authenticator app: the account can't sign in until it's set up.
+  await signInNewAdmin(result.email, password);
+  redirect("/admin/security?step=app");
 }
 
 export async function firstAdminAction(form: FormData) {
@@ -111,7 +146,8 @@ export async function firstAdminAction(form: FormData) {
     redirect("/admin/setup?error=PASSWORDS_DIFFER");
   const result = await createFirstAdmin(text(form, "key"), text(form, "email"), text(form, "name"), password);
   if ("error" in result) redirect(`/admin/setup?message=${encodeURIComponent(result.error!)}`);
-  redirect("/admin/sign-in?notice=joined");
+  await signInNewAdmin(result.email, password);
+  redirect("/admin/security?step=app");
 }
 
 // --- Authenticator app -----------------------------------------------------
@@ -153,6 +189,7 @@ export async function confirmTwoFactorAction(state: TwoFactorSetup, form: FormDa
     return { ...state, error: "That code didn't match. Check the time on your phone is right and try the newest code." };
   }
   await audit(admin, "admin.two_factor_on", admin.user.email);
+  await rememberDevice();
   redirect("/admin?notice=two-factor-on");
 }
 
@@ -194,6 +231,13 @@ export async function removeAdminAction(form: FormData) {
   if ("error" in result) redirect(`/admin/team?message=${encodeURIComponent(result.error!)}`);
   await audit(admin, "admin.removed", result.email!);
   redirect("/admin/team?notice=admin-removed");
+}
+
+export async function weeklySummaryAction(form: FormData) {
+  const admin = await requireAdmin();
+  const on = form.get("summary") === "on";
+  await setSummary(admin.user.id, on);
+  redirect(`/admin/team?notice=${on ? "summary-on" : "summary-off"}`);
 }
 
 // --- Course, learners, certificates -----------------------------------------

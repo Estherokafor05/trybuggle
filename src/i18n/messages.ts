@@ -9,6 +9,8 @@ const en = {
   "nav.modules": "All modules",
   "nav.forum": "Forum",
   "nav.dashboard": "Dashboard",
+  "nav.myLearning": "My learning",
+  "nav.deepDive": "Deep Dive",
   "nav.account": "Your account",
   "nav.logIn": "Log in",
   "nav.signUp": "Sign up",
@@ -24,6 +26,7 @@ const en = {
   "footer.gifts": "Gifts",
   "footer.help": "Help",
   "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
   "footer.nav": "Footer navigation",
 };
 

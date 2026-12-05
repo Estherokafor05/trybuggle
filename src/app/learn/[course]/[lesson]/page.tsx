@@ -13,6 +13,8 @@ import { blocksFor, courseForLearner } from "@/server/builder-learn";
 import { db } from "@/server/database";
 import { canTestPurchase } from "@/server/deep-dive";
 import { buyOptions } from "@/server/learner-payments";
+import { myFeedback } from "@/server/feedback";
+import { LessonFeedback } from "@/components/LessonFeedback";
 import { stripeConfigured } from "@/server/payments";
 
 type Props = { params: Promise<{ course: string; lesson: string }> };
@@ -79,7 +81,7 @@ export default async function LearnLessonPage({ params }: Props) {
     );
   }
 
-  const blocks = await blocksFor(lesson.id);
+  const [blocks, feedback] = await Promise.all([blocksFor(lesson.id), myFeedback(session.user.id, { course: slug, lesson: lesson.slug })]);
   const [{ n: questionCount }] = lesson.assessmentId
     ? await db()`SELECT count(*)::int AS n FROM assessment_questions WHERE assessment_id = ${lesson.assessmentId}`
     : [{ n: 0 }];
@@ -149,6 +151,7 @@ export default async function LearnLessonPage({ params }: Props) {
             </form>
           )}
         </div>
+        <LessonFeedback course={slug} lesson={lesson.slug} noun={course.deepDive ? "unit" : "lesson"} initial={feedback} />
       </main>
       <SiteFooter />
     </>

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
@@ -1252,8 +1252,16 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
     certUrl: verifyUrl,
   });
   await expect(page.getByRole("link", { name: /Add to LinkedIn profile/ })).toHaveAttribute("target", "_blank");
-  const share = new URL((await page.getByRole("link", { name: /Share in a LinkedIn post/ }).getAttribute("href"))!);
+  const share = new URL((await page.getByRole("link", { name: /LinkedIn post/ }).getAttribute("href"))!);
   expect(share.searchParams.get("url")).toBe(verifyUrl);
+  const whatsApp = new URL((await page.getByRole("link", { name: /WhatsApp/ }).getAttribute("href"))!);
+  expect(whatsApp.origin).toBe("https://wa.me");
+  expect(whatsApp.searchParams.get("text")).toContain(verifyUrl);
+  await expect(page.getByRole("list", { name: "Tell people about it" }).getByRole("link")).toHaveCount(5);
+  // Shared links show a picture of the certificate.
+  const preview = await context.request.get(`${base}/verify/${code}/opengraph-image`);
+  expect(preview.status()).toBe(200);
+  expect(preview.headers()["content-type"]).toBe("image/png");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.waitForTimeout(800);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1263,7 +1271,12 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await page.getByLabel("Name on your certificate").fill("Ada T. Learner");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText(/Name updated/)).toBeVisible();
-  await expect(page.locator("dd.font-mono")).toHaveText(code);
+  await expect(page.getByText("Ada T. Learner", { exact: true })).toBeVisible();
+  const picture = page.getByRole("img", { name: "Your AI Literacy Essentials certificate" });
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBe(1685);
+  const png = await context.request.get(`${base}/verify/${code}/certificate.png`);
+  expect([png.status(), png.headers()["content-type"]]).toEqual([200, "image/png"]);
+  expect((await context.request.get(`${base}/verify/BL-E-AAAA-AAAA/certificate.png`)).status()).toBe(404);
   expect(
     (await (await context.request.post(base + "/api/me/certificates/essentials", { headers: { Origin: base }, data: { name: "Someone Else" } })).json())
       .certificate.code,
@@ -1314,6 +1327,7 @@ test("sign-up asks learners to confirm they are 15 or over", async ({ page }) =>
   await expect(age).toBeVisible();
   await expect(age).toHaveAttribute("required", "");
   await expect(page.getByRole("link", { name: "privacy policy" })).toHaveAttribute("href", "/privacy");
+  await expect(page.getByRole("link", { name: "terms of use" })).toHaveAttribute("href", "/terms");
   await page.goto("/sign-up?error=AGE_REQUIRED");
   await expect(page.getByText(/Buggle Learn is for people aged 15 and over/)).toBeVisible();
   await page.waitForTimeout(600);
@@ -1571,7 +1585,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await page.getByRole("link", { name: /Your dashboard/ }).first().click();
     await expect(page).toHaveURL(`${base}/dashboard`);
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
-    await expect(page.getByRole("link", { name: "Dashboard" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "My learning" }).first()).toHaveAttribute("aria-current", "page");
     await context.close();
   }
 
@@ -1812,6 +1826,11 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByLabel("Course title").fill("Safe AI at work");
     await page.getByRole("button", { name: "Create course" }).click();
     await expect(page.getByText(/Course created/)).toBeVisible();
+    // The "works best on a computer" note is for phones only.
+    await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Publishing an empty course is refused, and nothing typed is lost.
     await page.getByLabel("What learners will get from it").fill("How we use AI safely here.");
@@ -1964,7 +1983,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await accountLink.click();
 
     // Settings: sections menu, then add a photo. It's made into a small square in the browser.
-    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(8);
+    await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link")).toHaveCount(9);
     await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
@@ -2323,4 +2342,142 @@ test("support: search the help centre, send a request as a guest and as a learne
     await sql`DELETE FROM support_tickets WHERE email = ${guestEmail}`;
     await sql.end();
   }
+});
+
+test("welcome: the next step changes with the person, and the whole journey shows", async ({ browser }) => {
+  // A visitor is invited to start free.
+  const guest = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await guest.newPage();
+  await page.goto("/welcome");
+  await expect(page.getByRole("heading", { name: "Ready when you are" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Start free/ })).toHaveAttribute("href", /\/sign-up\?callbackUrl=/);
+  await expect(page.getByRole("heading", { name: "The journey" })).toBeVisible();
+  for (const stage of ["The Essentials", "More AI courses"]) await expect(page.getByRole("heading", { name: new RegExp(stage), level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How you'll learn" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See prices" })).toHaveAttribute("href", "/pricing");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await guest.close();
+
+  // A new learner is greeted by name and sent to Lesson 1; the menu shows their own pages.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await signIn(context);
+  const lpage = await context.newPage();
+  await lpage.goto("/welcome");
+  await expect(lpage.getByRole("heading", { name: /Your first lesson is ready|Welcome back/ })).toBeVisible();
+  await expect(lpage.getByRole("heading", { name: "Your journey" })).toBeVisible();
+  const nav = lpage.getByRole("navigation", { name: "Main navigation" }).first();
+  await expect(nav.getByRole("link", { name: "My learning" })).toHaveAttribute("href", "/dashboard");
+  await expect(nav.getByRole("link", { name: "Deep Dive" })).toHaveAttribute("href", "/deep-dive");
+  await expect(nav.getByRole("link", { name: "Welcome" })).toHaveCount(0);
+  expect((await new AxeBuilder({ page: lpage }).analyze()).violations).toEqual([]);
+  await lpage.getByRole("link", { name: /Start Lesson 1|Continue/ }).click();
+  await expect(lpage).toHaveURL(/\/modules\//);
+  await context.close();
+});
+
+test("learners can say whether a lesson was helpful, add a comment and change their answer", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/modules/ai-foundations/lessons/what-counts-as-ai");
+  const box = page.getByRole("region", { name: "Was this lesson helpful?" });
+  await box.getByRole("button", { name: /Not really/ }).click();
+  await expect(box.getByText("Thanks for telling us.")).toBeVisible();
+  await expect(box.getByRole("button", { name: /Not really/ })).toHaveAttribute("aria-pressed", "true");
+  await box.getByLabel("What was confusing or missing? (optional)").fill("The second example went too fast.");
+  await box.getByRole("button", { name: "Send" }).click();
+  await expect(box.getByText("Thank you. We've got your comment.")).toBeVisible();
+  // Change of mind: the answer changes, the comment stays.
+  await box.getByRole("button", { name: /Yes/ }).click();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(box.getByRole("button", { name: /Yes/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(box.getByLabel("What did you like? (optional)")).toHaveValue("The second example went too fast.");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).include("main").analyze()).violations).toEqual([]);
+  await context.close();
+});
+
+test("reminder emails: switch them off in Settings, or from the link in a reminder", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const id = await signIn(context);
+  const page = await context.newPage();
+  await page.goto(base + "/account#emails");
+  const emails = page.getByRole("region", { name: "Emails" });
+  const box = emails.getByRole("checkbox", { name: /Reminder emails/ });
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await emails.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/Reminder emails are off/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).check();
+  await page.getByRole("region", { name: "Emails" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Reminder emails are on.")).toBeVisible();
+
+  // The link in a reminder works without logging in, but only after pressing the button.
+  const secret = process.env.BETTER_AUTH_SECRET || process.env.AUTH_SECRET || "buggle-local-only";
+  const token = `${Buffer.from(id).toString("base64url")}.${createHmac("sha256", secret).update(`reminders:${id}`).digest("base64url").slice(0, 32)}`;
+  const visitor = await browser.newContext();
+  const link = await visitor.newPage();
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token)}`);
+  await expect(link.getByRole("heading", { name: "Stop reminder emails?" })).toBeVisible();
+  expect((await new AxeBuilder({ page: link }).analyze()).violations).toEqual([]);
+  await link.getByRole("button", { name: "Stop reminder emails" }).click();
+  await expect(link.getByRole("heading", { name: "Reminder emails are off" })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
+  // A changed link does nothing.
+  await link.goto(`${base}/email/unsubscribe?t=${encodeURIComponent(token.slice(0, -2) + "xx")}`);
+  await expect(link.getByRole("heading", { name: "This link isn't working" })).toBeVisible();
+  await visitor.close();
+  await context.close();
+});
+
+test("the terms of use are one click from every page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Terms" }).click();
+  await expect(page.getByRole("heading", { name: "Terms of use", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "On this page" }).getByRole("link", { name: /Payments and refunds/ }).click();
+  await expect(page.getByRole("heading", { name: "4. Payments and refunds" })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("organisations are easy to find: the switch at the top, and a choice on sign-up", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  const top = page.getByRole("navigation", { name: "Who Buggle Learn is for" });
+  await top.getByRole("button", { name: /For individuals/ }).click();
+  await expect(top.getByRole("link", { name: /For individuals/ })).toHaveAttribute("aria-current", "true");
+  await page.keyboard.press("Escape");
+  await expect(top.getByRole("link", { name: /For organisations/ })).toBeHidden();
+  await top.getByRole("button", { name: /For individuals/ }).click();
+  await top.getByRole("link", { name: /For organisations/ }).click();
+  await expect(page).toHaveURL(/\/organisations$/);
+  await expect(top.getByRole("button", { name: /For organisations/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // Sign-up asks who the account is for; "For my organisation" goes on to set one up.
+  await page.goto("/sign-up");
+  const who = page.getByRole("navigation", { name: "Who is this account for?" });
+  await expect(who.getByRole("link", { name: "For myself" })).toHaveAttribute("aria-current", "page");
+  await who.getByRole("link", { name: "For my organisation" }).click();
+  await expect(page.getByRole("heading", { name: "Create your account, then your organisation" })).toBeVisible();
+  await expect(who.getByRole("link", { name: "For my organisation" })).toHaveAttribute("aria-current", "page");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const email = `qa-org-owner-${randomUUID()}@example.com`;
+  await page.getByLabel("I am 15 or over").check();
+  await page.getByLabel("Your name").fill("Ola Owner");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Type your password again").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page).toHaveURL(/\/sign-up\/check-email\?callbackUrl=%2Forganisations%2Fnew/);
+  // Signed out, the "create an organisation" page sends people to sign up first.
+  await page.goto("/organisations/new");
+  await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
+  await context.close();
 });

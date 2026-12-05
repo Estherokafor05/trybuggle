@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Create an organisation | Buggle Lear
 
 export default async function NewOrganisationPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const session = await currentSession();
-  if (!session?.user?.id) redirect("/sign-in?callbackUrl=%2Forganisations%2Fnew");
+  if (!session?.user?.id) redirect("/sign-up?callbackUrl=%2Forganisations%2Fnew");
   const { error } = await searchParams;
   return (
     <>

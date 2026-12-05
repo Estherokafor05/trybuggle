@@ -2,6 +2,8 @@
 export const adminErrors: Record<string, string> = {
   MISSING_FIELDS: "Fill in every field.",
   INVALID_EMAIL_OR_PASSWORD: "That email and password don't match an admin account.",
+  SETUP_NOT_FINISHED:
+    "This admin account never finished setting up its authenticator app, so it can't sign in. Ask an admin to send you a new invite from the Team page.",
   INVALID_CODE: "That code didn't match. Try the newest code from your app.",
   INVALID_TWO_FACTOR_COOKIE: "Your sign-in took too long. Start again with your email and password.",
   INVALID_BACKUP_CODE: "That backup code didn't work. Each one works only once.",
@@ -12,6 +14,8 @@ export const adminErrors: Record<string, string> = {
 
 export const adminNotices: Record<string, string> = {
   "access-given": "Access given.",
+  "summary-on": "You'll get the weekly summary every Monday.",
+  "summary-off": "You won't get the weekly summary.",
   "access-ended": "Access ended.",
   "learner-photo": "Photo removed. Their initials show instead.",
   "learner-hide": "Hidden from leaderboards.",

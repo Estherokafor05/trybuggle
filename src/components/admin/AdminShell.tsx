@@ -1,23 +1,11 @@
-// The frame for every admin page: the Buggle Learn look, an "Admin" label so
-// it's never mistaken for the learner site, and the admin menu.
-import Link from "next/link";
+// The frame for every admin page: the sidebar, top bar and the shared pieces
+// (page heading, notices, the sign-in card). "Admin" shows beside the logo so
+// it's never mistaken for the learner site.
 import type { ReactNode } from "react";
 import { adminSignOutAction } from "@/app/admin/actions";
-
-const NAV = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/support", label: "Support" },
-  { href: "/admin/learners", label: "Learners" },
-  { href: "/admin/course", label: "Course" },
-  { href: "/admin/builder", label: "Builder" },
-  { href: "/admin/certificates", label: "Certificates" },
-  { href: "/admin/forum", label: "Forum" },
-  { href: "/admin/organisations", label: "Organisations" },
-  { href: "/admin/pricing", label: "Pricing" },
-  { href: "/admin/payments", label: "Payments" },
-  { href: "/admin/team", label: "Team" },
-  { href: "/admin/activity", label: "Activity" },
-];
+import { currentAdmin } from "@/admin-auth";
+import { db } from "@/server/database";
+import { AdminFrame, type NavGroup } from "./AdminFrame";
 
 export function Logo() {
   return (
@@ -34,56 +22,60 @@ export function Logo() {
   );
 }
 
-export function AdminShell({
-  current,
-  email,
-  children,
-}: {
-  current?: string;
-  email?: string;
-  children: ReactNode;
-}) {
+/** Counts shown beside menu items. Never stops a page from loading. */
+async function navCounts() {
+  try {
+    const [row] = await db()`SELECT
+        (SELECT count(*) FROM support_tickets WHERE status = 'open')::int AS support,
+        (SELECT count(*) FROM forum_reports WHERE resolved_at IS NULL)::int AS reports`;
+    return { support: row.support as number, reports: row.reports as number };
+  } catch {
+    return { support: 0, reports: 0 };
+  }
+}
+
+export async function AdminShell({ current, email, children }: { current?: string; email?: string; children: ReactNode }) {
+  const [admin, counts] = await Promise.all([currentAdmin().catch(() => null), navCounts()]);
+  const groups: NavGroup[] = [
+    {
+      items: [
+        { href: "/admin", label: "Overview", icon: "overview" },
+        { href: "/admin/report", label: "How we're doing", icon: "report" },
+        { href: "/admin/support", label: "Support", icon: "support", count: counts.support, countLabel: "need a reply" },
+        { href: "/admin/activity", label: "Activity", icon: "activity" },
+      ],
+    },
+    {
+      title: "People",
+      items: [
+        { href: "/admin/learners", label: "Learners", icon: "learners" },
+        { href: "/admin/organisations", label: "Organisations", icon: "organisations" },
+        { href: "/admin/team", label: "Team", icon: "team" },
+      ],
+    },
+    {
+      title: "Learning",
+      items: [
+        { href: "/admin/course", label: "Course", icon: "course" },
+        { href: "/admin/builder", label: "Builder", icon: "builder" },
+        { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
+        { href: "/admin/feedback", label: "Lesson feedback", icon: "feedback" },
+        { href: "/admin/forum", label: "Forum", icon: "forum", count: counts.reports, countLabel: "open reports" },
+      ],
+    },
+    {
+      title: "Money",
+      items: [
+        { href: "/admin/pricing", label: "Pricing", icon: "pricing" },
+        { href: "/admin/payments", label: "Payments", icon: "payments" },
+      ],
+    },
+  ];
+  const user = { name: admin?.user.name || email || "Admin", email: admin?.user.email ?? email ?? "" };
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1232px] items-center justify-between gap-3 px-4 py-3 sm:px-7">
-          <Link href="/admin" className="inline-flex min-h-11 items-center rounded-lg">
-            <Logo />
-          </Link>
-          {email && (
-            <form action={adminSignOutAction} className="flex items-center gap-3">
-              <span className="ph-mask hidden text-sm text-muted md:inline">{email}</span>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-lavender"
-              >
-                Sign out
-              </button>
-            </form>
-          )}
-        </div>
-        {email && (
-          <nav aria-label="Admin menu" className="mx-auto max-w-[1232px] overflow-x-auto px-4 pb-3 sm:px-7">
-            <ul className="flex w-max gap-1 rounded-full border border-line/70 bg-white/80 p-1 text-sm font-medium">
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={current === item.href ? "page" : undefined}
-                    className={`inline-flex min-h-10 items-center rounded-full px-4 ${
-                      current === item.href ? "bg-navy text-white" : "text-muted hover:bg-lavender hover:text-navy"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </header>
-      <main className="mx-auto max-w-[1232px] px-4 pb-14 pt-6 sm:px-7 sm:pt-8">{children}</main>
-    </>
+    <AdminFrame groups={groups} current={current} user={user} supportOpen={counts.support} signOut={adminSignOutAction}>
+      {children}
+    </AdminFrame>
   );
 }
 
@@ -91,8 +83,8 @@ export function AdminShell({
 export function AdminHeading({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-[clamp(1.8rem,3.5vw,2.5rem)] font-bold leading-tight">{title}</h1>
+      <div className="min-w-0 max-w-full">
+        <h1 className="break-words text-[clamp(1.8rem,3.5vw,2.5rem)] font-bold leading-tight">{title}</h1>
         {intro && <p className="mt-2 max-w-[70ch] leading-relaxed text-muted">{intro}</p>}
       </div>
       {children}

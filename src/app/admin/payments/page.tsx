@@ -1,19 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminHeading, AdminShell } from "@/components/admin/AdminShell";
+import { Stat } from "@/components/admin/charts";
 import { card, shortDate } from "@/components/admin/format";
+import { Cell, DataTable, Empty, FilterBar, Initials, listHref, MainCell, Pager, Person, Pill, Row } from "@/components/admin/table";
 import { requireAdmin } from "@/server/admin";
 import { allPayments } from "@/server/admin-insight";
+import { listPayments, PAYMENT_FILTERS, type PaymentFilter } from "@/server/admin-lists";
 import { lookUpGift } from "@/server/gifts";
 import { stripeConfigured, testMode } from "@/server/payments";
 import { money } from "@/server/pricing";
 
 export const metadata: Metadata = { title: "Payments" };
 
-export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ gift?: string }> }) {
+export default async function AdminPaymentsPage({ searchParams }: { searchParams: Promise<{ gift?: string; q?: string; filter?: string; page?: string }> }) {
   const admin = await requireAdmin();
-  const { gift: giftCode } = await searchParams;
-  const [{ totals, payments }, gift] = await Promise.all([allPayments(), giftCode ? lookUpGift(giftCode) : Promise.resolve(null)]);
+  const params = await searchParams;
+  const giftCode = params.gift;
+  const [{ totals }, list, gift] = await Promise.all([allPayments(), listPayments(params), giftCode ? lookUpGift(giftCode) : Promise.resolve(null)]);
   return (
     <AdminShell current="/admin/payments" email={admin.user.email}>
       <AdminHeading
@@ -22,20 +26,56 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
           stripeConfigured() ? (testMode() ? "Stripe test mode: no real money." : "Stripe live mode.") : "Stripe isn't set up yet."
         }`}
       />
-      <section aria-label="Totals" className="mb-6 grid gap-3 sm:grid-cols-4">
-        {[
-          { label: "Paid, all time", value: money(totals.paid), tone: "bg-hero-lavender" },
-          { label: "Paid, last 30 days", value: money(totals.month), tone: "bg-mint" },
-          { label: "All-access subscribers now", value: String(totals.subscribers), tone: "bg-peach" },
-          { label: "Refunds", value: String(totals.refunds), tone: "bg-blush" },
-        ].map((s) => (
-          <div key={s.label} className={`rounded-3xl p-5 ${s.tone}`}>
-            <p className="text-sm font-semibold text-navy">{s.label}</p>
-            <p className="mt-2 font-display text-2xl font-bold">{s.value}</p>
-          </div>
-        ))}
+      <section aria-label="Totals" className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Stat label="Paid, all time" value={money(totals.paid)} />
+        <Stat label="Paid, last 30 days" value={money(totals.month)} />
+        <Stat label="All-access subscribers now" value={totals.subscribers} />
+        <Stat label="Refunds" value={totals.refunds} />
       </section>
-      <section aria-labelledby="gift-title" className={`${card} mb-6`}>
+      <FilterBar
+        action="/admin/payments"
+        q={list.q}
+        placeholder="Search by email, organisation, course or code"
+        keep={{ filter: list.filter === "all" ? undefined : list.filter }}
+        chips={(Object.keys(PAYMENT_FILTERS) as PaymentFilter[]).map((f) => ({
+          label: PAYMENT_FILTERS[f],
+          href: listHref("/admin/payments", { q: list.q, filter: f === "all" ? undefined : f }),
+          active: list.filter === f,
+          count: list.counts[f],
+        }))}
+      />
+      <DataTable
+        title={list.filter === "all" ? "All payments" : PAYMENT_FILTERS[list.filter]}
+        count={list.q ? `matching "${list.q}"` : `${list.counts[list.filter]} in total`}
+        columns={["Paid by", "What", "Date", "Amount", "Discount", "Status"]}
+        empty={list.payments.length ? undefined : <Empty>{list.q || list.filter !== "all" ? "No payments match." : "No payments yet. They show here once Stripe is set up."}</Empty>}
+        footer={<Pager page={list.page} hasMore={list.hasMore} href={(page) => listHref("/admin/payments", { q: list.q, filter: list.filter === "all" ? undefined : list.filter, page })} />}
+      >
+        {list.payments.map((p) => (
+          <Row key={p.id}>
+            <MainCell label="Paid by">
+              {p.learner ? (
+                <Person name={p.learner.name} email={p.learner.email} href={`/admin/learners/${encodeURIComponent(p.learner.id)}`} />
+              ) : p.org ? (
+                <Link href={`/admin/organisations/${p.org.id}`} className="flex items-center gap-3 font-semibold text-ink hover:underline hover:underline-offset-4">
+                  <Initials name={p.org.name} />
+                  <span className="truncate">{p.org.name}</span>
+                </Link>
+              ) : (
+                <span className="text-muted">Deleted account</span>
+              )}
+            </MainCell>
+            <Cell label="What">{p.what}</Cell>
+            <Cell label="Date">{shortDate(p.at)}</Cell>
+            <Cell label="Amount">
+              <span className="font-semibold tabular-nums">{money(p.amount, p.currency)}</span>
+            </Cell>
+            <Cell label="Discount">{p.discount ? <span className="font-mono text-xs">{p.discount === "launch" ? "Launch offer" : p.discount === "test" ? "Test" : p.discount}</span> : <span className="text-muted">None</span>}</Cell>
+            <Cell label="Status">{p.status === "refunded" ? <Pill tone="pink">Refunded</Pill> : p.discount === "test" ? <Pill tone="grey">Test</Pill> : <Pill tone="green">Paid</Pill>}</Cell>
+          </Row>
+        ))}
+      </DataTable>
+      <section aria-labelledby="gift-title" className={`${card} mt-6`}>
         <h2 id="gift-title" className="text-lg font-bold">
           Look up a gift code
         </h2>
@@ -93,43 +133,6 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
               </div>
             )}
           </dl>
-        )}
-      </section>
-      <section aria-labelledby="list-title" className={card}>
-        <h2 id="list-title" className="text-lg font-bold">
-          Latest 200
-        </h2>
-        {payments.length ? (
-          <ul className="mt-3 divide-y divide-line/70">
-            {payments.map((p) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <span className="min-w-0">
-                  <span className="block font-semibold">{p.what}</span>
-                  <span className="ph-mask block break-all text-muted">
-                    {p.learner ? (
-                      <Link href={`/admin/learners/${encodeURIComponent(p.learner.id)}`} className="underline underline-offset-4">
-                        {p.learner.email || "A learner"}
-                      </Link>
-                    ) : p.org ? (
-                      <Link href={`/admin/organisations/${p.org.id}`} className="underline underline-offset-4">
-                        {p.org.name}
-                      </Link>
-                    ) : (
-                      "Deleted account"
-                    )}{" "}
-                    · {shortDate(p.at)}
-                    {p.discount ? ` · discount: ${p.discount}` : ""}
-                  </span>
-                </span>
-                <span className="font-semibold">
-                  {money(p.amount, p.currency)}
-                  {p.status === "refunded" ? " · refunded" : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-muted">No payments yet.</p>
         )}
       </section>
     </AdminShell>

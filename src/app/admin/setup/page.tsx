@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { notFound } from "next/navigation";
 import { firstAdminAction } from "@/app/admin/actions";
 import { AdminCard } from "@/components/admin/AdminShell";
-import { FormMessage, primaryButton, textLink, TextField } from "@/components/auth/fields";
+import { FormMessage, primaryButton, TextField } from "@/components/auth/fields";
 import { adminErrors, adminMessage } from "@/lib/admin-messages";
 import { adminCount, setupKeyConfigured } from "@/server/admin";
 
@@ -18,26 +18,9 @@ export default async function AdminSetupPage({ searchParams }: { searchParams: P
         <p className="mt-4 leading-relaxed">The database can&apos;t be reached right now. Please try again shortly.</p>
       </AdminCard>
     );
-  if (count > 0)
-    return (
-      <AdminCard title="Set-up is closed">
-        <p className="mt-4 leading-relaxed">An admin account already exists. New admins join by invite from the Team page.</p>
-        <p className="mt-6">
-          <Link className={textLink} href="/admin/sign-in">
-            Go to admin sign-in
-          </Link>
-        </p>
-      </AdminCard>
-    );
-  if (!setupKeyConfigured())
-    return (
-      <AdminCard title="Set-up isn't switched on">
-        <p className="mt-4 leading-relaxed">
-          To create the first admin, add a setting called <span className="font-mono font-semibold">ADMIN_SETUP_KEY</span> in
-          Vercel (at least 20 characters), redeploy, then come back here.
-        </p>
-      </AdminCard>
-    );
+  // Once an admin exists, or without the set-up key, this page doesn't exist
+  // for anyone: new admins join by invite.
+  if (count > 0 || !setupKeyConfigured()) notFound();
   return (
     <AdminCard
       title="Set up the first admin"
