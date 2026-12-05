@@ -96,7 +96,6 @@ const MODULE_MARK: Record<ModuleSummary["state"], { mark: string; text: string; 
   done: { mark: "✓", text: "Done", tone: "bg-navy text-white" },
   inProgress: { mark: "●", text: "In progress", tone: "bg-brand text-white" },
   notStarted: { mark: "○", text: "To do", tone: "bg-white text-navy ring-1 ring-line" },
-  locked: { mark: "🔒", text: "Opens after the one before", tone: "bg-white text-navy ring-1 ring-line" },
   comingSoon: { mark: "…", text: "Coming soon", tone: "bg-white/70 text-navy ring-1 ring-line" },
 };
 

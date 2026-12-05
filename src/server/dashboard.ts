@@ -33,7 +33,7 @@ export type ModuleSummary = {
   title: string;
   href: string;
   /** done: every step passed. comingSoon: nothing to take yet. */
-  state: "done" | "inProgress" | "notStarted" | "locked" | "comingSoon";
+  state: "done" | "inProgress" | "notStarted" | "comingSoon";
   done: number;
   total: number;
   minutesLeft: number;
@@ -76,21 +76,17 @@ export async function learnerDashboard(learner: string) {
   );
   const essentialsCode = (certificates.find((r) => r.kind === "essentials")?.code as string) ?? null;
   const next = path.find((step) => !passed.has(step.key)) ?? null;
-  const nextIndex = next ? path.indexOf(next) : path.length;
 
   const summaries: ModuleSummary[] = [...modules]
     .sort((a, b) => a.order - b.order)
     .map((mod) => {
       const steps = path.filter((s) => s.moduleSlug === mod.slug);
       const done = steps.filter((s) => passed.has(s.key)).length;
-      const firstIndex = steps.length ? path.indexOf(steps[0]) : -1;
       const state: ModuleSummary["state"] = !steps.length
         ? "comingSoon"
         : done === steps.length
           ? "done"
-          : firstIndex > nextIndex
-            ? "locked"
-            : done > 0
+          : done > 0
               ? "inProgress"
               : "notStarted";
       return {
