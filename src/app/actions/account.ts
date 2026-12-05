@@ -13,6 +13,7 @@ import { deleteEmptyOrganisations, soleOwnerOf } from "@/server/organisations";
 import { isLocale, LOCALE_COOKIE } from "@/i18n/locales";
 import { removePhoto, savePhoto } from "@/server/profile-photos";
 import { setLeaderboardHidden } from "@/server/rewards";
+import { setReminders } from "@/server/reminders";
 
 async function requireSession() {
   const session = await currentSession();
@@ -154,6 +155,13 @@ export async function removePhotoAction() {
 }
 
 /** Whether the learner appears on leaderboards. They earn points either way. */
+export async function setRemindersAction(formData: FormData) {
+  const session = await requireSession();
+  const on = formData.get("reminders") === "on";
+  await setReminders(session.user.id, on);
+  done("emails", { notice: on ? "REMINDERS_ON" : "REMINDERS_OFF" });
+}
+
 export async function setLeaderboardAction(formData: FormData) {
   const session = await requireSession();
   await setLeaderboardHidden(session.user.id, formData.get("show") !== "on");

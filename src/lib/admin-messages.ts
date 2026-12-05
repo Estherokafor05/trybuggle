@@ -12,6 +12,8 @@ export const adminErrors: Record<string, string> = {
 
 export const adminNotices: Record<string, string> = {
   "access-given": "Access given.",
+  "summary-on": "You'll get the weekly summary every Monday.",
+  "summary-off": "You won't get the weekly summary.",
   "access-ended": "Access ended.",
   "learner-photo": "Photo removed. Their initials show instead.",
   "learner-hide": "Hidden from leaderboards.",

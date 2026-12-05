@@ -28,6 +28,7 @@ test.afterAll(async () => {
   await sql`DELETE FROM organisations WHERE name LIKE 'Admin Test Org%'`;
   await sql`DELETE FROM support_tickets WHERE subject LIKE 'Admin test:%'`;
   await sql`DELETE FROM lesson_feedback WHERE comment LIKE 'Admin test:%'`;
+  await sql`DELETE FROM admin_email_prefs`;
   await sql.end();
 });
 
@@ -286,6 +287,13 @@ test("admins are separate, set up with an authenticator app, and can change chec
   await expect(page).toHaveTitle(/Support request/);
   expect(await noOverflow(page)).toBe(true);
   await axe(page);
+
+  // The weekly summary email can be switched off.
+  await page.goto(base + "/admin/team");
+  await page.getByRole("checkbox", { name: /Weekly summary/ }).uncheck();
+  await page.getByRole("region", { name: "Your emails" }).getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("You won't get the weekly summary.")).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Weekly summary/ })).not.toBeChecked();
 
   // Invite a second admin; the link works once.
   await page.goto(base + "/admin/team");
