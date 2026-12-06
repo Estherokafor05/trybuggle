@@ -4,6 +4,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { builderAction } from "@/app/actions/builder";
+import { essentialsPublishAction } from "@/app/admin/actions";
 import { QuestionEditor } from "@/components/admin/QuestionEditor";
 import { button, card, input, outline } from "@/components/admin/styles";
 import {
@@ -41,10 +42,18 @@ export const builderNotices: Record<string, string> = {
   "template-added":
     "Parts added: Watch, Learn, Try it and Reflect. Add blocks to each one.",
   "check-saved": "Knowledge check saved.",
+  "lesson-shown": "Lesson switched on. Learners can see it and take its knowledge check now.",
+  "lesson-hidden": "Lesson hidden from learners. Their results so far are kept.",
   "check-removed": "Knowledge check removed.",
 };
 
-export function BuilderNotice({ notice }: { notice?: string }) {
+export function BuilderNotice({ notice, message }: { notice?: string; message?: string }) {
+  if (message)
+    return (
+      <p role="alert" className="mb-6 rounded-2xl bg-peach p-4 text-sm leading-relaxed text-ink">
+        {message.slice(0, 300)}
+      </p>
+    );
   const text = notice ? builderNotices[notice] : null;
   if (!text) return null;
   return (
@@ -571,7 +580,8 @@ type Lesson = {
     kind: BlockKind;
     type: string;
     data: Record<string, string>;
-  }[];
+  }[];  /** Set when this is an Essentials lesson being made in the builder. */
+  essentials?: { slug: string; label: string; published: boolean; module: { order: number; title: string; slug: string } } | null;
 };
 type Question = {
   key: string;
@@ -751,6 +761,7 @@ export function LessonEditorView({
     };
   });
 
+  const ess = lesson.essentials ?? null;
   return (
     <ComputerOnly
       what="The lesson builder"
@@ -762,10 +773,10 @@ export function LessonEditorView({
       <div className="grid gap-6">
         <p className="flex flex-wrap gap-3">
           <Link
-            href={`${base}/${courseId}`}
+            href={ess ? `/admin/course#lesson-${ess.slug}` : `${base}/${courseId}`}
             className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline"
           >
-            ← Back to the course
+            {ess ? "← Back to the Essentials course" : "← Back to the course"}
           </Link>
           <Link href={`${lessonBase}/preview`} className={outline}>
             Preview this lesson
@@ -773,6 +784,29 @@ export function LessonEditorView({
         </p>
         <div className="grid gap-6 min-[1380px]:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
           <div className="grid min-w-0 content-start gap-6">
+            {ess && (
+              <section aria-labelledby="essentials-status" className={`rounded-3xl p-5 ${ess.published ? "bg-mint" : "bg-hero-lavender"}`}>
+                <h2 id="essentials-status" className="text-lg font-bold">
+                  {ess.label} of the Essentials course · {ess.published ? "learners can see it" : "hidden from learners"}
+                </h2>
+                <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-ink">
+                  Module {ess.module.order}: {ess.module.title}. Its title and place in the course come from the course plan. Learners take it
+                  like any other Essentials lesson, and its knowledge check counts towards their progress and certificate.
+                  {ess.published ? " Changes you make here show to learners straight away." : " Add content and a knowledge check, then show it to learners."}
+                </p>
+                <form action={essentialsPublishAction} className="mt-3 flex flex-wrap gap-2">
+                  <input type="hidden" name="lesson" value={ess.slug} />
+                  <input type="hidden" name="on" value={ess.published ? "no" : "yes"} />
+                  <input type="hidden" name="back" value={lessonBase} />
+                  <button type="submit" className={ess.published ? outline : button}>
+                    {ess.published ? "Hide from learners" : "Show to learners"}
+                  </button>
+                  <Link href={`/modules/${ess.module.slug}/lessons/${ess.slug}`} className={outline}>
+                    Open as a learner
+                  </Link>
+                </form>
+              </section>
+            )}
             <section aria-labelledby="lesson-details" className={card}>
               <h2 id="lesson-details" className="text-lg font-bold">
                 Lesson details
@@ -791,7 +825,8 @@ export function LessonEditorView({
                       minLength={3}
                       maxLength={200}
                       defaultValue={lesson.title}
-                      className={input}
+                      readOnly={Boolean(ess)}
+                      className={`${input} ${ess ? "bg-canvas" : ""}`}
                     />
                   </label>
                   <label className={label}>
@@ -813,7 +848,8 @@ export function LessonEditorView({
                     rows={2}
                     maxLength={600}
                     defaultValue={lesson.summary}
-                    className={input}
+                    readOnly={Boolean(ess)}
+                    className={`${input} ${ess ? "bg-canvas" : ""}`}
                   />
                 </label>
                 <button
@@ -878,11 +914,9 @@ export function LessonEditorView({
                 Knowledge check
               </h2>
               <p className="-mt-2 max-w-[70ch] text-sm leading-relaxed text-muted">
-                Optional. With a check, learners must get 70% or more right to
-                finish the lesson, and they can ask Buggle why an answer is
-                right or wrong. Without one, they press &quot;Mark as
-                done&quot;. Leave the boxes empty if this lesson doesn&apos;t
-                need a check.
+                {ess
+                  ? "Every Essentials lesson ends with one. Learners need 70% or more to pass, and it counts towards their certificate. The pass mark and tries can be changed in the Essentials course tab."
+                  : "Optional. With a check, learners must get 70% or more right to finish the lesson, and they can ask Buggle why an answer is right or wrong. Without one, they press \"Mark as done\". Leave the boxes empty if this lesson doesn't need a check."}
               </p>
               <QuestionEditor
                 id={lesson.id}
@@ -903,14 +937,11 @@ export function LessonEditorView({
               )}
             </section>
 
-            <Confirmed
-              summary="Delete this lesson"
-              fields={{ ...f, op: "item.delete" }}
-              action="Delete lesson"
-            >
-              This deletes the lesson, its blocks and knowledge check, and
-              learners&apos; progress on it.
-            </Confirmed>
+            {!ess && (
+              <Confirmed summary="Delete this lesson" fields={{ ...f, op: "item.delete" }} action="Delete lesson">
+                This deletes the lesson, its blocks and knowledge check, and learners&apos; progress on it.
+              </Confirmed>
+            )}
           </div>
 
           <aside
