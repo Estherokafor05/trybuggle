@@ -153,8 +153,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   // Course editor: change Lesson 1's pass mark and tries. On a phone the menu slides out.
   await page.getByRole("button", { name: "Open the menu" }).click();
   await expect(page.getByRole("dialog", { name: "Admin menu" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Admin menu" }).getByRole("link", { name: "Course" }).click();
-  await expect(page.getByRole("heading", { name: "AI Literacy", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Admin menu" }).getByRole("link", { name: "Essentials course" }).click();
+  await expect(page.getByRole("heading", { name: "Essentials course", level: 1 })).toBeVisible();
   await page.locator("#check-what-counts-as-ai summary").click();
   const editor = page.locator("#check-what-counts-as-ai");
   await editor.getByLabel("Pass mark (%)").fill("0");
@@ -196,6 +196,75 @@ test("admins are separate, set up with an authenticator app, and can change chec
       await sql`INSERT INTO assessment_questions(assessment_id, key, position, prompt, options, correct_option, explanation)
         VALUES(${lesson1.id}, ${q.key}, ${q.position}, ${q.prompt}, ${sql.json(q.options)}, ${q.correct_option}, ${q.explanation})`;
     await sql`UPDATE assessments SET questions_edited_at = NULL, questions_edited_by = NULL, question_count = ${before.length} WHERE id = ${lesson1.id}`;
+  }
+
+  // An Essentials lesson that isn't in the course files yet, built in the lesson builder.
+  const ep32 = "mum-its-me";
+  try {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto(base + "/admin/course");
+    const row = page.locator(`#lesson-${ep32}`);
+    await expect(row.getByText("Not made yet")).toBeVisible();
+    await expect(page.locator("#lesson-the-volunteer-list").getByText("Made in the course files")).toBeVisible();
+    await axe(page);
+    await row.getByRole("button", { name: /Build in the lesson builder/ }).click();
+    await expect(page.getByRole("heading", { name: /Episode 3.2 of the Essentials course · hidden from learners/ })).toBeVisible();
+    // It can't be shown to learners while it's empty.
+    await page.getByRole("button", { name: "Show to learners" }).click();
+    await expect(page.getByText("Add some content to the lesson before showing it to learners.")).toBeVisible();
+    await page.getByRole("form", { name: "Add a block" }).getByRole("button", { name: /^Explain it/ }).click();
+    const explain = page.getByRole("listitem", { name: "Block 1: Explain it" });
+    await explain.getByLabel(/^Key idea/).fill("A cloned voice can sound exactly like someone you love.");
+    await explain.getByLabel(/^Explanation/).fill("A few seconds of someone's voice is enough to copy it.");
+    await expect(explain.getByText("All changes saved")).toBeVisible();
+    // Nor without its knowledge check: every Essentials lesson ends with one.
+    await page.getByRole("button", { name: "Show to learners" }).click();
+    await expect(page.getByText(/Add a knowledge check before showing the lesson/)).toBeVisible();
+    const check = page.locator("#check");
+    await check.getByLabel("Question", { exact: true }).fill("A call sounds like your mum asking for money. What do you do first?");
+    await check.getByLabel("Answer 1", { exact: true }).fill("Hang up and call her back on her usual number");
+    await check.getByLabel("Answer 2", { exact: true }).fill("Send the money quickly");
+    await check.getByLabel("Answer 1 is the right one").check();
+    await check.getByLabel(/^Explanation/).fill("Check through a number you already know before you act.");
+    await check.getByRole("button", { name: "Save all questions" }).click();
+    await expect(page.getByText("Knowledge check saved.")).toBeVisible();
+    await page.getByRole("button", { name: "Show to learners" }).click();
+    await expect(page.getByText(/Lesson switched on/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Episode 3.2 of the Essentials course · learners can see it/ })).toBeVisible();
+    await axe(page);
+    // Its check is the Essentials check for that lesson, so the Essentials tab shows its settings too.
+    await page.goto(base + "/admin/course");
+    await expect(row.getByText("Made in the builder · learners can see it")).toBeVisible();
+    await expect(page.locator(`#check-${ep32} summary`)).toContainText("1 questions · pass 70%");
+
+    // A learner takes it like any other episode, and it counts towards their progress.
+    const taker = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await taker.request.post(base + "/api/auth/sign-in/email", { headers: { Origin: base }, data: { email, password: PASSWORD } });
+    const t = await taker.newPage();
+    await t.goto(base + "/modules/staying-safe-with-ai");
+    await t.getByRole("main").getByRole("link", { name: "Mum, It's Me", exact: true }).first().click();
+    await expect(t.getByRole("heading", { name: "Mum, It's Me", level: 1 })).toBeVisible();
+    await expect(t.getByText("A cloned voice can sound exactly like someone you love.")).toBeVisible();
+    await t.getByRole("button", { name: "Open the knowledge check" }).click();
+    await t.getByLabel("Hang up and call her back on her usual number").check();
+    await t.getByRole("button", { name: "Submit knowledge check" }).click();
+    await expect(t.getByText("Knowledge check passed", { exact: true })).toBeVisible();
+    await axe(t);
+    expect(await noOverflow(t)).toBe(true);
+    const [attempt] = await sql`SELECT passed FROM assessment_attempts WHERE learner_id = ${user.id} AND lesson_slug = ${ep32}`;
+    expect(attempt.passed).toBe(true);
+    await taker.close();
+
+    // Hidden again: learners no longer see it.
+    await page.goto(base + "/admin/course");
+    await row.getByRole("button", { name: /Hide from learners/ }).click();
+    await expect(page.getByText(/Lesson hidden from learners/)).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+  } finally {
+    await sql`DELETE FROM assessment_attempts WHERE lesson_slug = ${ep32}`;
+    await sql`DELETE FROM content_blocks WHERE item_id IN (SELECT item_id FROM essentials_lessons WHERE slug = ${ep32})`;
+    await sql`DELETE FROM assessments WHERE legacy_key = ${ep32}`;
+    await sql`DELETE FROM essentials_lessons WHERE slug = ${ep32}`;
   }
 
   // The forum moderation page opens.

@@ -45,6 +45,8 @@ export const adminNotices: Record<string, string> = {
   "report-kept": "Report closed. The post stays up.",
   "forum-saved": "Saved.",
   "questions-saved": "Questions saved. Learners get them from their next attempt; earlier results don't change.",
+  "lesson-shown": "Lesson switched on. Learners can see it and take its knowledge check now.",
+  "lesson-hidden": "Lesson hidden from learners. Their results so far are kept.",
   "plan-saved": "Plan saved. New checkouts use this price; current plans keep theirs until they renew.",
 };
 
