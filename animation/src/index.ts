@@ -22,6 +22,14 @@ import { TheGrantThatDidntExist } from "./TheGrantThatDidntExist";
 import grant from "../../public/lessons/the-grant-that-didnt-exist/narration.json";
 import { TheVolunteerList } from "./TheVolunteerList";
 import volunteer from "../../public/lessons/the-volunteer-list/narration.json";
+import { MumItsMe } from "./MumItsMe";
+import mumItsMe from "../../public/lessons/mum-its-me/narration.json";
+import { TheVideoInTheGroupChat } from "./TheVideoInTheGroupChat";
+import groupChat from "../../public/lessons/the-video-in-the-group-chat/narration.json";
+import { ThePerfectJobOffer } from "./ThePerfectJobOffer";
+import jobOffer from "../../public/lessons/the-perfect-job-offer/narration.json";
+import { TheSummerFlyer } from "./TheSummerFlyer";
+import summerFlyer from "../../public/lessons/the-summer-flyer/narration.json";
 function Root() {
   return React.createElement(
     React.Fragment,
@@ -60,6 +68,10 @@ function Root() {
         ["ThirtyPagesByFriday", ThirtyPagesByFriday, pages.duration],
         ["TheGrantThatDidntExist", TheGrantThatDidntExist, grant.duration],
         ["TheVolunteerList", TheVolunteerList, volunteer.duration],
+        ["MumItsMe", MumItsMe, mumItsMe.duration],
+        ["TheVideoInTheGroupChat", TheVideoInTheGroupChat, groupChat.duration],
+        ["ThePerfectJobOffer", ThePerfectJobOffer, jobOffer.duration],
+        ["TheSummerFlyer", TheSummerFlyer, summerFlyer.duration],
       ] as const
     ).flatMap(([id, component, duration]) =>
       [false, true].map((mobile) =>

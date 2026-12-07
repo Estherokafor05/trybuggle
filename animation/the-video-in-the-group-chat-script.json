@@ -1,0 +1,108 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "buzz",
+      "title": "The group chat",
+      "description": "On Wednesday morning, someone shares a video in the centre's group chat of a well-known TV presenter promoting an app that she says doubled her savings.",
+      "lines": [
+        "On Wednesday morning, the centre’s group chat won’t stop buzzing.",
+        "Someone has shared a video of a well-known TV presenter.",
+        "“I don’t usually talk about money,” she says. “But this app doubled my savings in a month.”",
+        "She looks straight into the camera.",
+        "“Spaces are limited. Sign up today.”"
+      ]
+    },
+    {
+      "id": "replies",
+      "title": "Should I try it?",
+      "description": "Replies pile up in the group chat, and Mr Bello, who runs the chess club, asks Maya whether he should try the app.",
+      "lines": [
+        "The replies start appearing.",
+        "“Is this real?”",
+        "“I’ve seen her on television.”",
+        "“Sending this to my brother.”",
+        "Then Mr Bello, who runs the chess club, messages Maya.",
+        "“What do you think? Should I try it?”"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "What would you tell him?",
+      "description": "The learner is asked what they would tell Mr Bello.",
+      "lines": [
+        "Pause here. What would you tell him?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it first",
+      "description": "Maya checks the account that posted the video, then finds the presenter's official page herself, which warns about a fake video.",
+      "lines": [
+        "Maya replies, “Let’s check it first.”",
+        "She looks at the account that posted the video.",
+        "It has no clear connection to the presenter.",
+        "Then she finds the presenter’s official page herself.",
+        "Near the top is a warning.",
+        "“There’s a fake video of me promoting an investment app. Please don’t send money.”"
+      ]
+    },
+    {
+      "id": "deepfake",
+      "title": "A deepfake",
+      "description": "Someone has made the presenter appear to say words she never said: a deepfake. Some fakes have odd mouths or flat voices, but some are convincing.",
+      "lines": [
+        "Maya watches the group-chat video again.",
+        "The face looks familiar. The voice sounds familiar.",
+        "But someone has made the presenter appear to say words she never said.",
+        "This is often called a deepfake.",
+        "You might spot something odd in a fake video.",
+        "The mouth might move strangely. The voice might sound flat.",
+        "But some fakes look and sound convincing.",
+        "You need more than a careful look at the face."
+      ]
+    },
+    {
+      "id": "share",
+      "title": "Please hold off",
+      "description": "Maya shares the presenter's warning with the group and thanks Mr Bello for asking.",
+      "lines": [
+        "Maya shares the presenter’s warning with the group.",
+        "“Please hold off. She’s confirmed this video is fake.”",
+        "Then she adds, “Thanks for asking, Mr Bello. Someone else might have been about to sign up too.”"
+      ]
+    },
+    {
+      "id": "reverse",
+      "title": "Search with a screenshot",
+      "description": "A reverse image search can show where a picture appeared before. It won't always find an answer, and if you can't confirm something you can leave it unshared.",
+      "lines": [
+        "You can also try searching with a screenshot.",
+        "This is called a reverse image search.",
+        "It can help you find where a picture appeared before, perhaps in an older video with a completely different story.",
+        "It won’t always find an answer.",
+        "If you still can’t confirm something, you can leave it unshared."
+      ]
+    },
+    {
+      "id": "before",
+      "title": "Before you pass it on",
+      "description": "Ask where a surprising post came from, check the person's official page and reliable reporting, and take your time with easy-money promises.",
+      "lines": [
+        "Before you pass on a surprising post, ask where it came from.",
+        "Check the person’s official page and look for reliable reporting.",
+        "And take your time when a video promises easy money and tells you to act quickly."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something surprising from a group chat and where they could check it.",
+      "lines": [
+        "Your turn. Think of something surprising you’ve seen in a group chat.",
+        "Where could you check it before forwarding it?"
+      ]
+    }
+  ]
+}

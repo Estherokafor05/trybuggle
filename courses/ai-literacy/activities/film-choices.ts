@@ -7,6 +7,10 @@ import { nextMessages } from "./FlyerActivities";
 import { checks } from "./GrantActivities";
 import { sendOptions } from "./PagesActivities";
 import { sendChoice } from "./VolunteerActivities";
+import { mumChoice } from "./MumActivities";
+import { videoChoice } from "./GroupChatActivities";
+import { jobChoice } from "./JobActivities";
+import { summerChoice } from "./SummerActivities";
 
 export type { FilmChoice };
 
@@ -23,4 +27,8 @@ export const filmChoices: Record<string, FilmChoice> = {
   "thirty-pages-by-friday": { question: "Would you send it? What should Maya do?", options: sendOptions },
   "the-grant-that-didnt-exist": { question: "Before Maya sends her report, what would you check?", options: checks },
   "the-volunteer-list": { question: "What should Grace do before she sends it?", options: sendChoice },
+  "mum-its-me": { question: "What should Mum do before sending the money?", options: mumChoice },
+  "the-video-in-the-group-chat": { question: "What would you tell him?", options: videoChoice },
+  "the-perfect-job-offer": { question: "What should Sam do next?", options: jobChoice },
+  "the-summer-flyer": { question: "What should Maya do with the pictures?", options: summerChoice },
 };

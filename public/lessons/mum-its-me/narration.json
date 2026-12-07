@@ -1,0 +1,352 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 135,
+  "audioDuration": 132.36,
+  "scenes": [
+    {
+      "id": "note",
+      "title": "A voice note",
+      "description": "On Tuesday evening, Maya's mum is making dinner when a voice note arrives from an unfamiliar number. It sounds like Maya.",
+      "start": 0,
+      "end": 12.24
+    },
+    {
+      "id": "urgent",
+      "title": "Send it now",
+      "description": "The voice says her phone is broken and she needs money to get home. An account number appears. Mum opens her banking app.",
+      "start": 12.24,
+      "end": 30.53
+    },
+    {
+      "id": "choice",
+      "title": "What should Mum do?",
+      "description": "The learner is asked what Mum should do before sending the money.",
+      "start": 30.53,
+      "end": 36.74
+    },
+    {
+      "id": "call",
+      "title": "Call the number you know",
+      "description": "Mum calls the number she normally uses for Maya. Maya answers from the centre, looking for her keys.",
+      "start": 36.74,
+      "end": 53.21
+    },
+    {
+      "id": "fake",
+      "title": "The voice was fake",
+      "description": "The voice note was fake. AI can copy someone's voice from recordings of them speaking, such as a clip from a video online.",
+      "start": 53.21,
+      "end": 74.47
+    },
+    {
+      "id": "codeword",
+      "title": "A family code word",
+      "description": "The family agree on a private code word they haven't shared online, and still call back on a number they already know.",
+      "start": 74.47,
+      "end": 89.37
+    },
+    {
+      "id": "signs",
+      "title": "Reasons to stop and check",
+      "description": "Messages like this rush you. Send money now, keep it quiet and don't call back are reasons to stop and check. If you've already sent money, contact your bank straight away.",
+      "start": 89.37,
+      "end": 117.31
+    },
+    {
+      "id": "keys",
+      "title": "Found my keys",
+      "description": "Mum goes back to dinner. Maya messages from her usual number: she found her keys.",
+      "start": 117.31,
+      "end": 124.67
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks about who they could talk to about checking urgent messages, and which saved number they would use.",
+      "start": 124.67,
+      "end": 135
+    }
+  ],
+  "cues": [
+    {
+      "scene": "note",
+      "text": "On Tuesday evening, Maya’s mum is making dinner when a voice note arrives from an unfamiliar number.",
+      "start": 0.16,
+      "end": 6.5,
+      "index": 0
+    },
+    {
+      "scene": "note",
+      "text": "“Hi Mum. It’s me.”",
+      "start": 7.1,
+      "end": 8.42,
+      "index": 1
+    },
+    {
+      "scene": "note",
+      "text": "She turns down the cooker.",
+      "start": 9.06,
+      "end": 10.32,
+      "index": 2
+    },
+    {
+      "scene": "note",
+      "text": "It sounds like Maya.",
+      "start": 10.82,
+      "end": 12,
+      "index": 3
+    },
+    {
+      "scene": "urgent",
+      "text": "“My phone’s broken. I’ve borrowed someone’s phone. I’m stuck and need money to get home.”",
+      "start": 12.48,
+      "end": 18.14,
+      "index": 4
+    },
+    {
+      "scene": "urgent",
+      "text": "An account number appears underneath.",
+      "start": 18.64,
+      "end": 20.66,
+      "index": 5
+    },
+    {
+      "scene": "urgent",
+      "text": "“Please send it now. I can’t talk. I’ll explain later.”",
+      "start": 21.06,
+      "end": 24.4,
+      "index": 6
+    },
+    {
+      "scene": "urgent",
+      "text": "Mum opens her banking app.",
+      "start": 24.94,
+      "end": 26.58,
+      "index": 7
+    },
+    {
+      "scene": "urgent",
+      "text": "Maya needs help.",
+      "start": 27.1,
+      "end": 28.12,
+      "index": 8
+    },
+    {
+      "scene": "urgent",
+      "text": "She doesn’t want to leave her stranded.",
+      "start": 28.5,
+      "end": 30.34,
+      "index": 9
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. What should Mum do before sending the money?",
+      "start": 30.72,
+      "end": 34.24,
+      "index": 10
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 34.76,
+      "end": 36.48,
+      "index": 11
+    },
+    {
+      "scene": "call",
+      "text": "Mum stops and opens her contacts.",
+      "start": 37,
+      "end": 39.2,
+      "index": 12
+    },
+    {
+      "scene": "call",
+      "text": "She calls the number she normally uses for Maya.",
+      "start": 39.6,
+      "end": 42.12,
+      "index": 13
+    },
+    {
+      "scene": "call",
+      "text": "“Hi Mum!”",
+      "start": 42.56,
+      "end": 43.12,
+      "index": 14
+    },
+    {
+      "scene": "call",
+      "text": "“Where are you?”",
+      "start": 43.54,
+      "end": 44.22,
+      "index": 15
+    },
+    {
+      "scene": "call",
+      "text": "“At the centre. Looking for my keys. Why?”",
+      "start": 44.62,
+      "end": 47.28,
+      "index": 16
+    },
+    {
+      "scene": "call",
+      "text": "Mum sits down. “I’ve just had a message. It sounded exactly like you.”",
+      "start": 47.8,
+      "end": 53,
+      "index": 17
+    },
+    {
+      "scene": "fake",
+      "text": "The voice note was fake.",
+      "start": 53.42,
+      "end": 54.98,
+      "index": 18
+    },
+    {
+      "scene": "fake",
+      "text": "AI can copy the sound of someone’s voice using recordings of them speaking.",
+      "start": 55.54,
+      "end": 60.44,
+      "index": 19
+    },
+    {
+      "scene": "fake",
+      "text": "A clip from a video online may give a scammer material to work with.",
+      "start": 60.82,
+      "end": 64.94,
+      "index": 20
+    },
+    {
+      "scene": "fake",
+      "text": "Mum plays the message again.",
+      "start": 65.38,
+      "end": 66.92,
+      "index": 21
+    },
+    {
+      "scene": "fake",
+      "text": "“But it even sounds like the way you say ‘Mum’.”",
+      "start": 67.3,
+      "end": 69.3,
+      "index": 22
+    },
+    {
+      "scene": "fake",
+      "text": "“I know,” Maya says. “Calling me was the right thing to do.”",
+      "start": 70.26,
+      "end": 74.24,
+      "index": 23
+    },
+    {
+      "scene": "codeword",
+      "text": "The next time they speak as a family, they agree on a private code word.",
+      "start": 74.7,
+      "end": 78.84,
+      "index": 24
+    },
+    {
+      "scene": "codeword",
+      "text": "Something they haven’t shared online.",
+      "start": 79.24,
+      "end": 81,
+      "index": 25
+    },
+    {
+      "scene": "codeword",
+      "text": "If someone asks for urgent help, they can ask for that word as another check.",
+      "start": 81.4,
+      "end": 85.8,
+      "index": 26
+    },
+    {
+      "scene": "codeword",
+      "text": "They still call back using a number they already know.",
+      "start": 86.18,
+      "end": 89.14,
+      "index": 27
+    },
+    {
+      "scene": "signs",
+      "text": "A message like this tries to make you act before you’ve had time to think.",
+      "start": 89.6,
+      "end": 93.8,
+      "index": 28
+    },
+    {
+      "scene": "signs",
+      "text": "It might sound like your child, your partner, a friend or even your manager.",
+      "start": 94.18,
+      "end": 98.88,
+      "index": 29
+    },
+    {
+      "scene": "signs",
+      "text": "Listen to what they’re asking you to do.",
+      "start": 99.32,
+      "end": 101.24,
+      "index": 30
+    },
+    {
+      "scene": "signs",
+      "text": "Send money now. Keep it quiet. Don’t call back.",
+      "start": 101.78,
+      "end": 105.46,
+      "index": 31
+    },
+    {
+      "scene": "signs",
+      "text": "Those are reasons to stop and check.",
+      "start": 105.94,
+      "end": 108.3,
+      "index": 32
+    },
+    {
+      "scene": "signs",
+      "text": "If you’ve already sent money, contact your bank or payment service straight away using its official contact details.",
+      "start": 108.72,
+      "end": 115.48,
+      "index": 33
+    },
+    {
+      "scene": "signs",
+      "text": "Tell them what happened.",
+      "start": 115.88,
+      "end": 117.08,
+      "index": 34
+    },
+    {
+      "scene": "keys",
+      "text": "Mum goes back to dinner.",
+      "start": 117.54,
+      "end": 118.78,
+      "index": 35
+    },
+    {
+      "scene": "keys",
+      "text": "A few minutes later, Maya sends her a message from her usual number.",
+      "start": 119.18,
+      "end": 123.06,
+      "index": 36
+    },
+    {
+      "scene": "keys",
+      "text": "“Found my keys.”",
+      "start": 123.44,
+      "end": 124.4,
+      "index": 37
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Who could you talk to about checking urgent messages?",
+      "start": 124.94,
+      "end": 128.76,
+      "index": 38
+    },
+    {
+      "scene": "turn",
+      "text": "And which saved number would you use to reach them?",
+      "start": 129.24,
+      "end": 132.14,
+      "index": 39
+    }
+  ]
+}

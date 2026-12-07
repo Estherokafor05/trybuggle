@@ -1,0 +1,345 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 161,
+  "audioDuration": 158.2,
+  "scenes": [
+    {
+      "id": "advert",
+      "title": "The ideal job",
+      "description": "Maya's nephew Sam has been applying for jobs for weeks. He spots an ideal admin job, working from home, and applies.",
+      "start": 0,
+      "end": 18.9
+    },
+    {
+      "id": "assistant",
+      "title": "An offer letter",
+      "description": "An AI recruiting assistant messages Sam straight away, asks a few questions and sends a professional-looking offer letter.",
+      "start": 18.9,
+      "end": 42.7
+    },
+    {
+      "id": "fee",
+      "title": "A fee to pay",
+      "description": "The next message asks Sam to pay a fee by gift card within twenty-four hours and to keep the offer confidential.",
+      "start": 42.7,
+      "end": 62.87
+    },
+    {
+      "id": "choice",
+      "title": "What should Sam do?",
+      "description": "The learner is asked what Sam should do next.",
+      "start": 62.87,
+      "end": 68.79
+    },
+    {
+      "id": "call",
+      "title": "Does this look right?",
+      "description": "Sam sends Maya a screenshot. She calls him: he hasn't paid anything yet.",
+      "start": 68.79,
+      "end": 80.65
+    },
+    {
+      "id": "search",
+      "title": "Check the company",
+      "description": "They search for the company themselves, away from the message's links, and search its name with the words job scam. Others have had the same offer.",
+      "start": 80.65,
+      "end": 99.63
+    },
+    {
+      "id": "polish",
+      "title": "It looked so professional",
+      "description": "AI can help scammers write smooth messages and convincing documents. Look at the request: money by gift card, a deadline and secrecy.",
+      "start": 99.63,
+      "end": 126.39
+    },
+    {
+      "id": "report",
+      "title": "Save, report, block",
+      "description": "Sam saves the messages, reports the advert and blocks the account. Real automated assistants exist, so check who is behind one before sharing documents, bank details or money.",
+      "start": 126.39,
+      "end": 149.7
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks about who they would ask to look at an exciting offer with them.",
+      "start": 149.7,
+      "end": 161
+    }
+  ],
+  "cues": [
+    {
+      "scene": "advert",
+      "text": "On Thursday evening, Maya’s nephew Sam is scrolling through job adverts.",
+      "start": 0.12,
+      "end": 5.2,
+      "index": 0
+    },
+    {
+      "scene": "advert",
+      "text": "He’s been applying for weeks.",
+      "start": 5.78,
+      "end": 7.66,
+      "index": 1
+    },
+    {
+      "scene": "advert",
+      "text": "Then he spots one that sounds ideal.",
+      "start": 8.42,
+      "end": 11.16,
+      "index": 2
+    },
+    {
+      "scene": "advert",
+      "text": "An admin job. Working from home. Flexible hours. Good pay.",
+      "start": 11.82,
+      "end": 17.08,
+      "index": 3
+    },
+    {
+      "scene": "advert",
+      "text": "He applies.",
+      "start": 17.74,
+      "end": 18.52,
+      "index": 4
+    },
+    {
+      "scene": "assistant",
+      "text": "Almost immediately, a message arrives.",
+      "start": 19.28,
+      "end": 21.9,
+      "index": 5
+    },
+    {
+      "scene": "assistant",
+      "text": "“Hi Sam! I’m the company’s AI recruiting assistant. Your experience looks like a great match.”",
+      "start": 22.58,
+      "end": 29.04,
+      "index": 6
+    },
+    {
+      "scene": "assistant",
+      "text": "It asks a few questions. Sam answers.",
+      "start": 29.82,
+      "end": 32.76,
+      "index": 7
+    },
+    {
+      "scene": "assistant",
+      "text": "A few minutes later, there’s an offer letter.",
+      "start": 33.36,
+      "end": 35.84,
+      "index": 8
+    },
+    {
+      "scene": "assistant",
+      "text": "His name is at the top. There’s a company logo and a signature.",
+      "start": 36.46,
+      "end": 40.86,
+      "index": 9
+    },
+    {
+      "scene": "assistant",
+      "text": "“Finally.”",
+      "start": 41.58,
+      "end": 42.3,
+      "index": 10
+    },
+    {
+      "scene": "fee",
+      "text": "Then another message arrives.",
+      "start": 43.1,
+      "end": 44.92,
+      "index": 11
+    },
+    {
+      "scene": "fee",
+      "text": "“To reserve your place, please pay a refundable training and equipment fee. Buy a gift card and send us the code within twenty-four hours.”",
+      "start": 45.54,
+      "end": 54.1,
+      "index": 12
+    },
+    {
+      "scene": "fee",
+      "text": "“Please keep the offer confidential while we finish your paperwork.”",
+      "start": 54.76,
+      "end": 58.02,
+      "index": 13
+    },
+    {
+      "scene": "fee",
+      "text": "Sam reads it twice. He really wants this job.",
+      "start": 58.84,
+      "end": 62.52,
+      "index": 14
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. What should Sam do next?",
+      "start": 63.22,
+      "end": 65.86,
+      "index": 15
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 66.44,
+      "end": 68.36,
+      "index": 16
+    },
+    {
+      "scene": "call",
+      "text": "Sam sends Maya a screenshot.",
+      "start": 69.22,
+      "end": 71.18,
+      "index": 17
+    },
+    {
+      "scene": "call",
+      "text": "“Does this look right to you?”",
+      "start": 71.74,
+      "end": 72.96,
+      "index": 18
+    },
+    {
+      "scene": "call",
+      "text": "Maya calls him.",
+      "start": 73.68,
+      "end": 74.58,
+      "index": 19
+    },
+    {
+      "scene": "call",
+      "text": "“Have you paid anything?”",
+      "start": 75.02,
+      "end": 76.14,
+      "index": 20
+    },
+    {
+      "scene": "call",
+      "text": "“Not yet.”",
+      "start": 76.78,
+      "end": 77.42,
+      "index": 21
+    },
+    {
+      "scene": "call",
+      "text": "“Good. Let’s check who you’re speaking to.”",
+      "start": 78,
+      "end": 80.28,
+      "index": 22
+    },
+    {
+      "scene": "search",
+      "text": "They search for the company themselves, away from the links in the message.",
+      "start": 81.02,
+      "end": 85.2,
+      "index": 23
+    },
+    {
+      "scene": "search",
+      "text": "They look for a genuine company website and contact details they can check independently.",
+      "start": 85.76,
+      "end": 90.96,
+      "index": 24
+    },
+    {
+      "scene": "search",
+      "text": "Then they search the company’s name alongside the words “job scam”.",
+      "start": 91.68,
+      "end": 96.1,
+      "index": 25
+    },
+    {
+      "scene": "search",
+      "text": "Other people have received the same offer.",
+      "start": 96.88,
+      "end": 99.22,
+      "index": 26
+    },
+    {
+      "scene": "polish",
+      "text": "Sam looks back at the letter.",
+      "start": 100.04,
+      "end": 101.5,
+      "index": 27
+    },
+    {
+      "scene": "polish",
+      "text": "“It looked so professional.”",
+      "start": 102.1,
+      "end": 103.88,
+      "index": 28
+    },
+    {
+      "scene": "polish",
+      "text": "AI can help scammers write smooth messages, answer questions quickly and produce convincing-looking documents.",
+      "start": 104.74,
+      "end": 112.3,
+      "index": 29
+    },
+    {
+      "scene": "polish",
+      "text": "Good spelling and a smart logo give you very little to go on.",
+      "start": 112.94,
+      "end": 116.86,
+      "index": 30
+    },
+    {
+      "scene": "polish",
+      "text": "Look at the request.",
+      "start": 117.56,
+      "end": 118.58,
+      "index": 31
+    },
+    {
+      "scene": "polish",
+      "text": "In Sam’s case, they want money by gift card, they’ve given him a deadline, and they’ve told him to keep quiet.",
+      "start": 119.1,
+      "end": 126.02,
+      "index": 32
+    },
+    {
+      "scene": "report",
+      "text": "Sam saves the messages, reports the advert to the job site and blocks the account.",
+      "start": 126.76,
+      "end": 131.98,
+      "index": 33
+    },
+    {
+      "scene": "report",
+      "text": "If he had already paid, he would need to contact the payment provider straight away.",
+      "start": 132.64,
+      "end": 137.2,
+      "index": 34
+    },
+    {
+      "scene": "report",
+      "text": "You might meet a real automated assistant when applying for a job.",
+      "start": 137.94,
+      "end": 141.72,
+      "index": 35
+    },
+    {
+      "scene": "report",
+      "text": "Still check who’s behind it, especially before sharing identity documents, bank details or money.",
+      "start": 142.44,
+      "end": 149.34,
+      "index": 36
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Imagine an exciting offer lands in your messages today.",
+      "start": 150.06,
+      "end": 154.64,
+      "index": 37
+    },
+    {
+      "scene": "turn",
+      "text": "Who would you ask to look at it with you before you acted?",
+      "start": 155.28,
+      "end": 158.02,
+      "index": 38
+    }
+  ]
+}

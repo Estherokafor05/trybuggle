@@ -1,0 +1,123 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "flyer",
+      "title": "The summer flyer",
+      "description": "Rosa asks Maya to make a flyer for the summer programme. Maya asks an AI image tool for families enjoying activities at a community centre.",
+      "lines": [
+        "It’s Friday, and Rosa has one more job for Maya.",
+        "A flyer for the centre’s summer programme.",
+        "Maya asks an AI image tool for “families enjoying activities at a community centre”.",
+        "Four pictures appear. They’re colourful and cheerful."
+      ]
+    },
+    {
+      "id": "same",
+      "title": "Where is everyone?",
+      "description": "Every picture shows almost the same young family. Through the window, the real hall has a grandmother, an older member and a wheelchair user.",
+      "lines": [
+        "Then she looks more closely.",
+        "Every picture shows almost the same family.",
+        "Two young parents. Two children. Similar skin tones.",
+        "Maya looks through the office window.",
+        "In the hall, a grandmother is collecting her grandson.",
+        "An older member is setting up a table.",
+        "A wheelchair user is chatting with a volunteer.",
+        "“Where is everyone?”"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "What should Maya do?",
+      "description": "The learner is asked what Maya should do with the pictures.",
+      "lines": [
+        "Pause here. What should Maya do with the pictures?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "patterns",
+      "title": "Patterns from examples",
+      "description": "Amina explains that AI learns patterns from examples and can repeat some and leave people out. This is one way bias shows up, in pictures and writing.",
+      "lines": [
+        "Maya mentions it to her friend Amina, who works in HR.",
+        "“I asked for families,” Maya says. “Why does it keep showing me the same kind?”",
+        "“AI learns patterns from examples,” Amina explains. “It can keep repeating some patterns and leave other people out.”",
+        "This is one way bias can show up.",
+        "You can notice it in pictures and in writing.",
+        "Ask for a story about a nurse, and the tool might keep making the nurse a woman.",
+        "Ask for a manager, and it might keep choosing a man.",
+        "Those patterns can slip into what you make unless you look for them."
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Trying again",
+      "description": "Maya describes different ages, backgrounds and family groups, checks each picture, and uses real open-day photos, with permission, plus one AI illustration.",
+      "lines": [
+        "Maya tries again.",
+        "She describes different ages, backgrounds and family groups, including people with disabilities.",
+        "The results are closer to what she needs.",
+        "She checks each picture.",
+        "Then she remembers the open-day photos.",
+        "With permission from the people pictured, she chooses some real photographs and adds one AI illustration."
+      ]
+    },
+    {
+      "id": "label",
+      "title": "Made with AI",
+      "description": "Rosa asks to make clear which picture is the illustration, and Maya adds a note saying it was made with AI.",
+      "lines": [
+        "Rosa looks over the flyer.",
+        "“Let’s make clear which one is the illustration.”",
+        "Following the centre’s rules, Maya adds a small note saying it was made with AI."
+      ]
+    },
+    {
+      "id": "mayor",
+      "title": "The mayor",
+      "description": "A volunteer suggests a picture of the mayor joining in, though she hasn't agreed to come. Maya says people would think she'd been there.",
+      "lines": [
+        "A volunteer has another idea.",
+        "“Could we make a picture of the mayor joining in?”",
+        "“Has she agreed to come?” Rosa asks.",
+        "“No, but it would look good.”",
+        "Maya shakes her head.",
+        "“People would think she’d been here.”"
+      ]
+    },
+    {
+      "id": "before",
+      "title": "Before you share it",
+      "description": "Look at who AI-made content includes and leaves out and what people might believe. Get permission for likenesses and voices, be honest about AI help and follow the rules.",
+      "lines": [
+        "Before you use AI to make something for other people, look at who it includes, who it leaves out, and what someone might believe when they see it.",
+        "Get permission before using someone’s likeness or copying their voice.",
+        "Be honest about AI help, and follow the rules for your workplace or course."
+      ]
+    },
+    {
+      "id": "checklist",
+      "title": "Maya's checklist",
+      "description": "Maya writes a safety checklist for the centre that sums up the module.",
+      "lines": [
+        "Before she goes home, Maya writes a checklist for the centre.",
+        "Keep private details out.",
+        "Check urgent requests.",
+        "Look into surprising posts.",
+        "Check offers before paying.",
+        "And look carefully at what AI helps you create."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something to make with AI, who needs to feel included, and what to check before sharing.",
+      "lines": [
+        "Your turn. Think of something you might make with AI.",
+        "Who needs to feel included, and what would you check before sharing it?"
+      ]
+    }
+  ]
+}

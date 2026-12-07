@@ -1,0 +1,108 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "note",
+      "title": "A voice note",
+      "description": "On Tuesday evening, Maya's mum is making dinner when a voice note arrives from an unfamiliar number. It sounds like Maya.",
+      "lines": [
+        "On Tuesday evening, Maya’s mum is making dinner when a voice note arrives from an unfamiliar number.",
+        "“Hi Mum. It’s me.”",
+        "She turns down the cooker.",
+        "It sounds like Maya."
+      ]
+    },
+    {
+      "id": "urgent",
+      "title": "Send it now",
+      "description": "The voice says her phone is broken and she needs money to get home. An account number appears. Mum opens her banking app.",
+      "lines": [
+        "“My phone’s broken. I’ve borrowed someone’s phone. I’m stuck and need money to get home.”",
+        "An account number appears underneath.",
+        "“Please send it now. I can’t talk. I’ll explain later.”",
+        "Mum opens her banking app.",
+        "Maya needs help.",
+        "She doesn’t want to leave her stranded."
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "What should Mum do?",
+      "description": "The learner is asked what Mum should do before sending the money.",
+      "lines": [
+        "Pause here. What should Mum do before sending the money?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "call",
+      "title": "Call the number you know",
+      "description": "Mum calls the number she normally uses for Maya. Maya answers from the centre, looking for her keys.",
+      "lines": [
+        "Mum stops and opens her contacts.",
+        "She calls the number she normally uses for Maya.",
+        "“Hi Mum!”",
+        "“Where are you?”",
+        "“At the centre. Looking for my keys. Why?”",
+        "Mum sits down. “I’ve just had a message. It sounded exactly like you.”"
+      ]
+    },
+    {
+      "id": "fake",
+      "title": "The voice was fake",
+      "description": "The voice note was fake. AI can copy someone's voice from recordings of them speaking, such as a clip from a video online.",
+      "lines": [
+        "The voice note was fake.",
+        "AI can copy the sound of someone’s voice using recordings of them speaking.",
+        "A clip from a video online may give a scammer material to work with.",
+        "Mum plays the message again.",
+        "“But it even sounds like the way you say ‘Mum’.”",
+        "“I know,” Maya says. “Calling me was the right thing to do.”"
+      ]
+    },
+    {
+      "id": "codeword",
+      "title": "A family code word",
+      "description": "The family agree on a private code word they haven't shared online, and still call back on a number they already know.",
+      "lines": [
+        "The next time they speak as a family, they agree on a private code word.",
+        "Something they haven’t shared online.",
+        "If someone asks for urgent help, they can ask for that word as another check.",
+        "They still call back using a number they already know."
+      ]
+    },
+    {
+      "id": "signs",
+      "title": "Reasons to stop and check",
+      "description": "Messages like this rush you. Send money now, keep it quiet and don't call back are reasons to stop and check. If you've already sent money, contact your bank straight away.",
+      "lines": [
+        "A message like this tries to make you act before you’ve had time to think.",
+        "It might sound like your child, your partner, a friend or even your manager.",
+        "Listen to what they’re asking you to do.",
+        "Send money now. Keep it quiet. Don’t call back.",
+        "Those are reasons to stop and check.",
+        "If you’ve already sent money, contact your bank or payment service straight away using its official contact details.",
+        "Tell them what happened."
+      ]
+    },
+    {
+      "id": "keys",
+      "title": "Found my keys",
+      "description": "Mum goes back to dinner. Maya messages from her usual number: she found her keys.",
+      "lines": [
+        "Mum goes back to dinner.",
+        "A few minutes later, Maya sends her a message from her usual number.",
+        "“Found my keys.”"
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks about who they could talk to about checking urgent messages, and which saved number they would use.",
+      "lines": [
+        "Your turn. Who could you talk to about checking urgent messages?",
+        "And which saved number would you use to reach them?"
+      ]
+    }
+  ]
+}

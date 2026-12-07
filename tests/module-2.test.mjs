@@ -14,6 +14,10 @@ const episodes = [
   { slug: "thirty-pages-by-friday", label: "2.4", steps: 5, place: { step: 2, visited: ["pages-first", "pages-send"], activities: { "pages-check": { matches: { fire: "on" } } } } },
   { slug: "the-grant-that-didnt-exist", label: "2.5", steps: 5, place: { step: 2, visited: ["grant-first", "grant-check"], activities: { "grant-steer": { matches: { q: "rules" }, stage: 1 } } } },
   { slug: "the-volunteer-list", label: "3.1", steps: 5, place: { step: 2, visited: ["list-where", "list-sort"], activities: { "list-takeout": { items: ["name"], stage: 0 } } } },
+  { slug: "mum-its-me", label: "3.2", steps: 5, place: { step: 2, visited: ["mum-listen", "mum-check"], activities: { "mum-copy": { stage: 1 } } } },
+  { slug: "the-video-in-the-group-chat", label: "3.3", steps: 5, place: { step: 2, visited: ["video-spot", "video-source"], activities: { "video-look": { matches: { q: "real" } } } } },
+  { slug: "the-perfect-job-offer", label: "3.4", steps: 5, place: { step: 2, visited: ["job-flags", "job-polish"], activities: { "job-check": { matches: { q: "search" } } } } },
+  { slug: "the-summer-flyer", label: "3.5", steps: 5, place: { step: 2, visited: ["summer-look", "summer-pattern"], activities: { "summer-prompt": { items: ["ages"], stage: 0 } } } },
 ];
 for (const episode of episodes) {
   const { slug, label } = episode;

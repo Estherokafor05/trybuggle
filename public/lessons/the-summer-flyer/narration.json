@@ -1,0 +1,415 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 172,
+  "audioDuration": 169.17,
+  "scenes": [
+    {
+      "id": "flyer",
+      "title": "The summer flyer",
+      "description": "Rosa asks Maya to make a flyer for the summer programme. Maya asks an AI image tool for families enjoying activities at a community centre.",
+      "start": 0,
+      "end": 17.46
+    },
+    {
+      "id": "same",
+      "title": "Where is everyone?",
+      "description": "Every picture shows almost the same young family. Through the window, the real hall has a grandmother, an older member and a wheelchair user.",
+      "start": 17.46,
+      "end": 40.44
+    },
+    {
+      "id": "choice",
+      "title": "What should Maya do?",
+      "description": "The learner is asked what Maya should do with the pictures.",
+      "start": 40.44,
+      "end": 46.38
+    },
+    {
+      "id": "patterns",
+      "title": "Patterns from examples",
+      "description": "Amina explains that AI learns patterns from examples and can repeat some and leave people out. This is one way bias shows up, in pictures and writing.",
+      "start": 46.38,
+      "end": 81.56
+    },
+    {
+      "id": "again",
+      "title": "Trying again",
+      "description": "Maya describes different ages, backgrounds and family groups, checks each picture, and uses real open-day photos, with permission, plus one AI illustration.",
+      "start": 81.56,
+      "end": 103.3
+    },
+    {
+      "id": "label",
+      "title": "Made with AI",
+      "description": "Rosa asks to make clear which picture is the illustration, and Maya adds a note saying it was made with AI.",
+      "start": 103.3,
+      "end": 113.12
+    },
+    {
+      "id": "mayor",
+      "title": "The mayor",
+      "description": "A volunteer suggests a picture of the mayor joining in, though she hasn't agreed to come. Maya says people would think she'd been there.",
+      "start": 113.12,
+      "end": 126.35
+    },
+    {
+      "id": "before",
+      "title": "Before you share it",
+      "description": "Look at who AI-made content includes and leaves out and what people might believe. Get permission for likenesses and voices, be honest about AI help and follow the rules.",
+      "start": 126.35,
+      "end": 144.95
+    },
+    {
+      "id": "checklist",
+      "title": "Maya's checklist",
+      "description": "Maya writes a safety checklist for the centre that sums up the module.",
+      "start": 144.95,
+      "end": 160.77
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something to make with AI, who needs to feel included, and what to check before sharing.",
+      "start": 160.77,
+      "end": 172
+    }
+  ],
+  "cues": [
+    {
+      "scene": "flyer",
+      "text": "It’s Friday, and Rosa has one more job for Maya.",
+      "start": 0.1,
+      "end": 3.7,
+      "index": 0
+    },
+    {
+      "scene": "flyer",
+      "text": "A flyer for the centre’s summer programme.",
+      "start": 4.26,
+      "end": 5.88,
+      "index": 1
+    },
+    {
+      "scene": "flyer",
+      "text": "Maya asks an AI image tool for “families enjoying activities at a community centre”.",
+      "start": 7.26,
+      "end": 13.08,
+      "index": 2
+    },
+    {
+      "scene": "flyer",
+      "text": "Four pictures appear. They’re colourful and cheerful.",
+      "start": 13.8,
+      "end": 17.1,
+      "index": 3
+    },
+    {
+      "scene": "same",
+      "text": "Then she looks more closely.",
+      "start": 17.82,
+      "end": 19.34,
+      "index": 4
+    },
+    {
+      "scene": "same",
+      "text": "Every picture shows almost the same family.",
+      "start": 20.04,
+      "end": 22.64,
+      "index": 5
+    },
+    {
+      "scene": "same",
+      "text": "Two young parents. Two children. Similar skin tones.",
+      "start": 23.26,
+      "end": 26.88,
+      "index": 6
+    },
+    {
+      "scene": "same",
+      "text": "Maya looks through the office window.",
+      "start": 27.58,
+      "end": 29.3,
+      "index": 7
+    },
+    {
+      "scene": "same",
+      "text": "In the hall, a grandmother is collecting her grandson.",
+      "start": 29.88,
+      "end": 32.94,
+      "index": 8
+    },
+    {
+      "scene": "same",
+      "text": "An older member is setting up a table.",
+      "start": 33.42,
+      "end": 35.48,
+      "index": 9
+    },
+    {
+      "scene": "same",
+      "text": "A wheelchair user is chatting with a volunteer.",
+      "start": 36,
+      "end": 38.48,
+      "index": 10
+    },
+    {
+      "scene": "same",
+      "text": "“Where is everyone?”",
+      "start": 39.14,
+      "end": 40.18,
+      "index": 11
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. What should Maya do with the pictures?",
+      "start": 40.7,
+      "end": 43.7,
+      "index": 12
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 44.28,
+      "end": 46.08,
+      "index": 13
+    },
+    {
+      "scene": "patterns",
+      "text": "Maya mentions it to her friend Amina, who works in HR.",
+      "start": 46.68,
+      "end": 50,
+      "index": 14
+    },
+    {
+      "scene": "patterns",
+      "text": "“I asked for families,” Maya says. “Why does it keep showing me the same kind?”",
+      "start": 50.48,
+      "end": 55.4,
+      "index": 15
+    },
+    {
+      "scene": "patterns",
+      "text": "“AI learns patterns from examples,” Amina explains. “It can keep repeating some patterns and leave other people out.”",
+      "start": 55.8,
+      "end": 63.04,
+      "index": 16
+    },
+    {
+      "scene": "patterns",
+      "text": "This is one way bias can show up.",
+      "start": 63.6,
+      "end": 65.76,
+      "index": 17
+    },
+    {
+      "scene": "patterns",
+      "text": "You can notice it in pictures and in writing.",
+      "start": 66.14,
+      "end": 68.64,
+      "index": 18
+    },
+    {
+      "scene": "patterns",
+      "text": "Ask for a story about a nurse, and the tool might keep making the nurse a woman.",
+      "start": 69.28,
+      "end": 73.68,
+      "index": 19
+    },
+    {
+      "scene": "patterns",
+      "text": "Ask for a manager, and it might keep choosing a man.",
+      "start": 74.24,
+      "end": 77.14,
+      "index": 20
+    },
+    {
+      "scene": "patterns",
+      "text": "Those patterns can slip into what you make unless you look for them.",
+      "start": 77.78,
+      "end": 81.3,
+      "index": 21
+    },
+    {
+      "scene": "again",
+      "text": "Maya tries again.",
+      "start": 81.82,
+      "end": 82.9,
+      "index": 22
+    },
+    {
+      "scene": "again",
+      "text": "She describes different ages, backgrounds and family groups, including people with disabilities.",
+      "start": 83.42,
+      "end": 88.92,
+      "index": 23
+    },
+    {
+      "scene": "again",
+      "text": "The results are closer to what she needs.",
+      "start": 89.5,
+      "end": 91.66,
+      "index": 24
+    },
+    {
+      "scene": "again",
+      "text": "She checks each picture.",
+      "start": 92.18,
+      "end": 93.56,
+      "index": 25
+    },
+    {
+      "scene": "again",
+      "text": "Then she remembers the open-day photos.",
+      "start": 94.18,
+      "end": 96.5,
+      "index": 26
+    },
+    {
+      "scene": "again",
+      "text": "With permission from the people pictured, she chooses some real photographs and adds one AI illustration.",
+      "start": 97,
+      "end": 103.06,
+      "index": 27
+    },
+    {
+      "scene": "label",
+      "text": "Rosa looks over the flyer.",
+      "start": 103.54,
+      "end": 104.98,
+      "index": 28
+    },
+    {
+      "scene": "label",
+      "text": "“Let’s make clear which one is the illustration.”",
+      "start": 105.42,
+      "end": 107.84,
+      "index": 29
+    },
+    {
+      "scene": "label",
+      "text": "Following the centre’s rules, Maya adds a small note saying it was made with AI.",
+      "start": 108.32,
+      "end": 112.9,
+      "index": 30
+    },
+    {
+      "scene": "mayor",
+      "text": "A volunteer has another idea.",
+      "start": 113.34,
+      "end": 115.1,
+      "index": 31
+    },
+    {
+      "scene": "mayor",
+      "text": "“Could we make a picture of the mayor joining in?”",
+      "start": 115.52,
+      "end": 117.76,
+      "index": 32
+    },
+    {
+      "scene": "mayor",
+      "text": "“Has she agreed to come?” Rosa asks.",
+      "start": 118.16,
+      "end": 120.24,
+      "index": 33
+    },
+    {
+      "scene": "mayor",
+      "text": "“No, but it would look good.”",
+      "start": 120.64,
+      "end": 122.36,
+      "index": 34
+    },
+    {
+      "scene": "mayor",
+      "text": "Maya shakes her head.",
+      "start": 122.92,
+      "end": 124.06,
+      "index": 35
+    },
+    {
+      "scene": "mayor",
+      "text": "“People would think she’d been here.”",
+      "start": 124.48,
+      "end": 126.1,
+      "index": 36
+    },
+    {
+      "scene": "before",
+      "text": "Before you use AI to make something for other people, look at who it includes, who it leaves out, and what someone might believe when they see it.",
+      "start": 126.6,
+      "end": 135.26,
+      "index": 37
+    },
+    {
+      "scene": "before",
+      "text": "Get permission before using someone’s likeness or copying their voice.",
+      "start": 135.86,
+      "end": 139.68,
+      "index": 38
+    },
+    {
+      "scene": "before",
+      "text": "Be honest about AI help, and follow the rules for your workplace or course.",
+      "start": 140.24,
+      "end": 144.74,
+      "index": 39
+    },
+    {
+      "scene": "checklist",
+      "text": "Before she goes home, Maya writes a checklist for the centre.",
+      "start": 145.16,
+      "end": 148.58,
+      "index": 40
+    },
+    {
+      "scene": "checklist",
+      "text": "Keep private details out.",
+      "start": 149.08,
+      "end": 150.86,
+      "index": 41
+    },
+    {
+      "scene": "checklist",
+      "text": "Check urgent requests.",
+      "start": 151.34,
+      "end": 152.78,
+      "index": 42
+    },
+    {
+      "scene": "checklist",
+      "text": "Look into surprising posts.",
+      "start": 153.3,
+      "end": 155.02,
+      "index": 43
+    },
+    {
+      "scene": "checklist",
+      "text": "Check offers before paying.",
+      "start": 155.5,
+      "end": 157.1,
+      "index": 44
+    },
+    {
+      "scene": "checklist",
+      "text": "And look carefully at what AI helps you create.",
+      "start": 157.54,
+      "end": 160.5,
+      "index": 45
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of something you might make with AI.",
+      "start": 161.04,
+      "end": 164.32,
+      "index": 46
+    },
+    {
+      "scene": "turn",
+      "text": "Who needs to feel included, and what would you check before sharing it?",
+      "start": 164.7,
+      "end": 169.02,
+      "index": 47
+    }
+  ]
+}
