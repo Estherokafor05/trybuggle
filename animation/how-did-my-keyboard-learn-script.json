@@ -1,0 +1,113 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "course",
+      "title": "How did it know?",
+      "description": "Sam has started a computing course. Maya types a message to Rosa and her keyboard suggests the next word, centre.",
+      "lines": [
+        "On Saturday afternoon, Sam drops by the community centre.",
+        "“I’ve started a computing course,” he tells Maya. “Two evenings a week.”",
+        "“Then you can explain something.”",
+        "Maya picks up her phone and types a message to Rosa.",
+        "“See you at the…”",
+        "Her keyboard suggests “centre”.",
+        "“That. How did it know?”",
+        "“It learned patterns from examples,” Sam says."
+      ]
+    },
+    {
+      "id": "training",
+      "title": "Training",
+      "description": "A keyboard is trained on lots of text: it predicts, checks against examples and adjusts. This is machine learning; the examples are training data, and the trained system is a model.",
+      "lines": [
+        "Before a keyboard can make suggestions like that, its makers train it using lots of text.",
+        "During training, it makes predictions, checks them against the examples, and adjusts so it can make better predictions next time.",
+        "That process is called machine learning.",
+        "The examples it learns from are called training data.",
+        "And the trained system that makes the predictions is called a model.",
+        "“So someone taught it every sentence?” Maya asks.",
+        "“They gave it examples to learn patterns from. Writing out every possible sentence would take forever.”"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing",
+      "description": "Models are tested with examples they didn't practise on, like an exam with new questions rather than the practice ones.",
+      "lines": [
+        "Maya looks at her phone.",
+        "“How do they know it’s learned anything useful?”",
+        "“They test it with different examples. Ones it didn’t practise on.”",
+        "Think of revising with practice questions.",
+        "If the exam repeats exactly the same questions, you might pass by remembering the answers.",
+        "New questions help show whether you can use what you learned.",
+        "AI needs that kind of check too."
+      ]
+    },
+    {
+      "id": "urn",
+      "title": "The tea urn",
+      "description": "Maya types Can Rosa bring the, and the keyboard suggests kids when she needs the tea urn.",
+      "lines": [
+        "Maya starts another message.",
+        "“Can Rosa bring the…”",
+        "The keyboard suggests “kids”.",
+        "“Kids? I need the big tea urn.”"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Why the wrong word?",
+      "description": "The learner is asked why the keyboard might suggest the wrong word.",
+      "lines": [
+        "Pause here. Why might the keyboard suggest the wrong word?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "pattern",
+      "title": "A familiar pattern",
+      "description": "Bring the kids is a more familiar pattern. A suggestion can fit the words and still miss what you meant. Some keyboards personalise suggestions, depending on settings.",
+      "lines": [
+        "“‘Bring the kids’ could be a more familiar pattern,” Sam says. “It hasn’t got enough information to know you mean the tea urn.”",
+        "A suggestion can fit the words and still miss what you intended.",
+        "Some keyboards also personalise suggestions using your typing, depending on the keyboard and its settings.",
+        "That might help with a name or phrase you use often."
+      ]
+    },
+    {
+      "id": "using",
+      "title": "Using is not training",
+      "description": "Using a trained model is different from training it. A chat tool can use earlier messages in a conversation without permanently learning them. Tested models can still make mistakes.",
+      "lines": [
+        "“But does every AI learn from me every time I use it?” Maya asks.",
+        "“Not automatically.”",
+        "Using a trained model and training it are different things.",
+        "A chat tool can use what you said earlier in a conversation to answer your next question.",
+        "That doesn’t necessarily mean it has permanently learned it.",
+        "And even after testing, a model can make mistakes.",
+        "It might struggle with an unfamiliar name, a different way of speaking, or a situation missing from its examples."
+      ]
+    },
+    {
+      "id": "correct",
+      "title": "Corrected",
+      "description": "Maya ignores the suggestion and types tea urn.",
+      "lines": [
+        "Maya ignores “kids” and types “tea urn”.",
+        "The suggestion saved her a few taps earlier.",
+        "This time, she needed to correct it."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of a suggestion their phone makes, the patterns behind it and when they might let it down.",
+      "lines": [
+        "Your turn. Think of a suggestion your phone makes.",
+        "What patterns might help it make that suggestion?",
+        "And when might those patterns let it down?"
+      ]
+    }
+  ]
+}

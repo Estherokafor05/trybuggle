@@ -87,6 +87,10 @@ const ids: Record<string, string[]> = {
   "the-video-in-the-group-chat": ["video-spot", "video-source", "video-look", "video-search", "video-turn"],
   "the-perfect-job-offer": ["job-flags", "job-polish", "job-check", "job-act", "job-turn"],
   "the-summer-flyer": ["summer-look", "summer-pattern", "summer-prompt", "summer-honest", "summer-turn"],
+  "how-did-my-keyboard-learn": ["kb-predict", "kb-train", "kb-test", "kb-sort", "kb-turn"],
+  "why-was-she-turned-down": ["loan-reasons", "loan-examples", "loan-measure", "loan-groups", "loan-turn"],
+  "which-tool-for-which-job": ["tool-sort", "tool-reminder", "tool-oneoff", "tool-checks", "tool-turn"],
+  "the-assistant-that-booked-the-wrong-hall": ["agent-stop", "agent-kinds", "agent-request", "agent-permissions", "agent-turn"],
 };
 // Step ids from earlier guide versions. Saved places that mention them are
 // still accepted; the retired entries are dropped instead of rejecting the
@@ -107,6 +111,10 @@ const retired: Record<string, string[]> = {
   "the-video-in-the-group-chat": [],
   "the-perfect-job-offer": [],
   "the-summer-flyer": [],
+  "how-did-my-keyboard-learn": [],
+  "why-was-she-turned-down": [],
+  "which-tool-for-which-job": [],
+  "the-assistant-that-booked-the-wrong-hall": [],
 };
 /** Longest film in seconds, so a saved video position can be validated. */
 const filmLength: Record<string, number> = {
@@ -125,6 +133,10 @@ const filmLength: Record<string, number> = {
   "the-video-in-the-group-chat": 134,
   "the-perfect-job-offer": 161,
   "the-summer-flyer": 172,
+  "how-did-my-keyboard-learn": 183,
+  "why-was-she-turned-down": 173,
+  "which-tool-for-which-job": 163,
+  "the-assistant-that-booked-the-wrong-hall": 171,
 };
 export function parseCheckpoint(
   value: unknown,

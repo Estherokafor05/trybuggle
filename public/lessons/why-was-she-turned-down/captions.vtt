@@ -1,0 +1,109 @@
+WEBVTT
+
+00:00:00.100 --> 00:00:04.720
+On Tuesday, Maya’s friend Lena comes into the centre carrying a folder.
+
+00:00:05.340 --> 00:00:07.480
+Lena runs a small catering business.
+
+00:00:07.980 --> 00:00:11.520
+If you’ve eaten cake at the centre, there’s a good chance she made it.
+
+00:00:12.080 --> 00:00:17.640
+“I applied for a loan for a bigger oven,” she says. “They turned me down almost immediately.”
+
+00:00:18.140 --> 00:00:18.960
+“Did they explain?”
+
+00:00:19.460 --> 00:00:24.120
+“Just that I didn’t meet their criteria. They said an automated system assessed it.”
+
+00:00:24.760 --> 00:00:25.980
+Maya pulls up a chair.
+
+00:00:26.640 --> 00:00:29.600
+Lena has regular customers and a growing business.
+
+00:00:30.020 --> 00:00:33.440
+But neither of them knows what information the system used.
+
+00:00:34.000 --> 00:00:39.480
+Pause here. Does an automated decision tell us that Lena’s application was assessed fairly?
+
+00:00:40.140 --> 00:00:41.880
+Make your choice, then carry on.
+
+00:00:42.880 --> 00:00:47.640
+Later, Maya asks Sam how a system could make that decision so quickly.
+
+00:00:48.140 --> 00:00:55.860
+“It might use a model trained on past loan records,” he explains. “Details about applications, and what happened with repayments.”
+
+00:00:56.340 --> 00:01:00.720
+The model looks for patterns that help it predict whether a new loan will be repaid.
+
+00:01:01.220 --> 00:01:04.680
+But the examples and the information people choose matter.
+
+00:01:05.140 --> 00:01:15.700
+“Imagine most of its examples came from businesses with shops,” Sam says. “Lena works from her home kitchen. The system might handle businesses like hers less reliably.”
+
+00:01:16.360 --> 00:01:18.100
+That is one possible problem.
+
+00:01:18.620 --> 00:01:21.080
+It doesn’t tell us why Lena was rejected.
+
+00:01:21.560 --> 00:01:28.840
+There could be missing information, an error in her records, a lending rule, or a genuine concern about repayments.
+
+00:01:29.340 --> 00:01:31.020
+There could also be bias.
+
+00:01:31.520 --> 00:01:36.500
+Bias can mean a system repeatedly puts some people at an unfair disadvantage.
+
+00:01:37.040 --> 00:01:39.160
+It can start with gaps in the examples.
+
+00:01:39.580 --> 00:01:45.980
+It can also come from unfair patterns in the past, or from choosing information that gives a misleading picture.
+
+00:01:46.520 --> 00:01:51.620
+Imagine judging how successful a business is mainly by how large its premises are.
+
+00:01:52.220 --> 00:01:57.620
+A small home kitchen could serve plenty of happy customers, while a large shop could be struggling.
+
+00:01:58.200 --> 00:02:01.480
+The thing that’s easy to measure may give the wrong impression.
+
+00:02:02.020 --> 00:02:07.660
+“So testing the system means more than counting how often it gets things right?” Maya asks.
+
+00:02:08.100 --> 00:02:11.900
+“Yes. You also need to ask who it gets things wrong for.”
+
+00:02:12.400 --> 00:02:17.500
+A system could perform well overall while making far more mistakes for a smaller group.
+
+00:02:18.220 --> 00:02:19.620
+Lena contacts the lender.
+
+00:02:20.100 --> 00:02:26.880
+“Please explain the main reasons for the decision. Can I check the information you used? And is there a review process?”
+
+00:02:27.360 --> 00:02:29.780
+She takes her accounts and recent orders with her.
+
+00:02:30.260 --> 00:02:32.460
+We don’t know whether the decision will change.
+
+00:02:32.800 --> 00:02:39.020
+But Lena now knows what to ask, instead of accepting “the system decided” as the whole explanation.
+
+00:02:39.640 --> 00:02:45.020
+Your turn. Think about an application for a job, a loan or a place on a course.
+
+00:02:45.520 --> 00:02:50.620
+If a computer helped turn you down, what would you want the organisation to explain?

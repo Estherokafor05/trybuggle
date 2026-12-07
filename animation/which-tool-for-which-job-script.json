@@ -1,0 +1,103 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "list",
+      "title": "Three jobs",
+      "description": "Rosa has three jobs: a meeting reminder, sorting feedback from the summer programme, and a thank-you letter for donors. Sam says to start with what each job needs.",
+      "lines": [
+        "On Wednesday, Rosa arrives at Maya’s desk with a list.",
+        "“I’ve got three jobs. Could AI help?”",
+        "“Let’s hear them.”",
+        "“Remind volunteers about Monday’s meeting. Sort the feedback from the summer programme. And draft a thank-you letter for our donors.”",
+        "Maya calls Sam and puts him on speaker.",
+        "“Start with what each job needs,” he says."
+      ]
+    },
+    {
+      "id": "kinds",
+      "title": "Rules, predictions, new content",
+      "description": "Some jobs need a written rule, some a prediction learned from examples, and some new content. One app can combine them.",
+      "lines": [
+        "Some jobs need a rule that someone has written.",
+        "When the clock reaches nine on Monday, send the saved reminder.",
+        "Other jobs need a prediction learned from examples.",
+        "A spam filter estimates which messages might be junk.",
+        "A journey planner estimates how long a trip might take.",
+        "And some jobs need new content.",
+        "A writing tool can draft a letter.",
+        "An image tool can make an illustration.",
+        "“Rules, predictions and new content,” Maya says.",
+        "“Useful ways to think about the jobs,” Sam replies. “And one app can combine them.”"
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "A scheduled message",
+      "description": "The learner is asked which job a simple scheduled message could handle.",
+      "lines": [
+        "Pause here. Which of Rosa’s jobs could a simple scheduled message handle?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "reminder",
+      "title": "The reminder",
+      "description": "The meeting reminder: the message and the time are already known.",
+      "lines": [
+        "“The meeting reminder,” Rosa says.",
+        "“Exactly. You already know the message and when it should go.”"
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "Two hundred comments",
+      "description": "An AI tool could suggest themes in the feedback, but might miss a serious complaint raised once. They use an approved tool, remove personal details and check the themes and any one-off concerns.",
+      "lines": [
+        "Next, they look at the feedback forms.",
+        "Two hundred people have written comments.",
+        "Some mention the food. Some mention the timetable. Others want more activities for children.",
+        "An AI tool could help organise the comments and suggest the main themes.",
+        "But Maya remembers the checklist that missed the first-aid requirement.",
+        "“What if it misses a complaint because only one person raised it?”",
+        "“That could matter,” Sam says. “Especially if it’s about access or safety.”",
+        "They decide to use an approved tool, remove personal details, and check the suggested themes against the comments.",
+        "They’ll also look specifically for serious concerns, even if those appear only once."
+      ]
+    },
+    {
+      "id": "letter",
+      "title": "The thank-you letter",
+      "description": "Rosa gives a writing tool the purpose, tone and facts, checks the draft, and adds recipients' details in the centre's own system.",
+      "lines": [
+        "Then there’s the thank-you letter.",
+        "Rosa gives the writing tool the purpose, the tone and the facts it needs.",
+        "It produces a draft.",
+        "She checks the claims, changes a few phrases and adds the recipients’ details in the centre’s own system.",
+        "“That helped. I knew what I wanted to say. I needed help getting started.”"
+      ]
+    },
+    {
+      "id": "ask",
+      "title": "Ask what the job involves",
+      "description": "Don't choose a tool for its AI label. Ask whether the job needs a rule, a prediction or a draft, what happens if it's wrong, and who checks.",
+      "lines": [
+        "You don’t have to choose a tool just because it has AI in its name.",
+        "Ask what the job involves.",
+        "Is there a clear rule? Are you estimating something from patterns? Are you creating a draft?",
+        "Then ask what would happen if the result were wrong, and who needs to check it.",
+        "Rosa looks at her list again.",
+        "Three jobs, each with a clear approach."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something they do regularly, which part a tool could help with and which needs their judgement.",
+      "lines": [
+        "Your turn. Think of something you do regularly.",
+        "Which part could a tool help with, and which part needs your judgement?"
+      ]
+    }
+  ]
+}

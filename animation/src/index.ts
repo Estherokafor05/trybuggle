@@ -30,6 +30,14 @@ import { ThePerfectJobOffer } from "./ThePerfectJobOffer";
 import jobOffer from "../../public/lessons/the-perfect-job-offer/narration.json";
 import { TheSummerFlyer } from "./TheSummerFlyer";
 import summerFlyer from "../../public/lessons/the-summer-flyer/narration.json";
+import { HowDidMyKeyboardLearn } from "./HowDidMyKeyboardLearn";
+import keyboard from "../../public/lessons/how-did-my-keyboard-learn/narration.json";
+import { WhyWasSheTurnedDown } from "./WhyWasSheTurnedDown";
+import turnedDown from "../../public/lessons/why-was-she-turned-down/narration.json";
+import { WhichToolForWhichJob } from "./WhichToolForWhichJob";
+import whichTool from "../../public/lessons/which-tool-for-which-job/narration.json";
+import { TheAssistantThatBookedTheWrongHall } from "./TheAssistantThatBookedTheWrongHall";
+import wrongHall from "../../public/lessons/the-assistant-that-booked-the-wrong-hall/narration.json";
 function Root() {
   return React.createElement(
     React.Fragment,
@@ -72,6 +80,10 @@ function Root() {
         ["TheVideoInTheGroupChat", TheVideoInTheGroupChat, groupChat.duration],
         ["ThePerfectJobOffer", ThePerfectJobOffer, jobOffer.duration],
         ["TheSummerFlyer", TheSummerFlyer, summerFlyer.duration],
+        ["HowDidMyKeyboardLearn", HowDidMyKeyboardLearn, keyboard.duration],
+        ["WhyWasSheTurnedDown", WhyWasSheTurnedDown, turnedDown.duration],
+        ["WhichToolForWhichJob", WhichToolForWhichJob, whichTool.duration],
+        ["TheAssistantThatBookedTheWrongHall", TheAssistantThatBookedTheWrongHall, wrongHall.duration],
       ] as const
     ).flatMap(([id, component, duration]) =>
       [false, true].map((mobile) =>

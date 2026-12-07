@@ -1003,4 +1003,244 @@ export const exploreGuides: Record<string, ExploreGuide> = {
       },
     ],
   },
+  "how-did-my-keyboard-learn": {
+    slug: "how-did-my-keyboard-learn",
+    title: "The keyboard suggestion",
+    reflections: [
+      "A suggestion my phone often makes is…",
+      "A time a suggestion got it wrong for me was…",
+    ],
+    steps: [
+      {
+        id: "kb-predict",
+        title: "How did it know?",
+        goal: "Guess the next word in a few messages, the way a keyboard does.",
+        reading: [
+          "On Saturday afternoon, Sam drops by the community centre. He has started a computing course, two evenings a week. Maya picks up her phone and types a message to Rosa: “See you at the…”. Her keyboard suggests “centre”. “That. How did it know?”",
+          "“It learned patterns from examples,” Sam says. A keyboard suggestion is a prediction about which word is likely to come next, based on patterns in lots of text it has seen before.",
+        ],
+        takeaway: "A suggestion is a prediction based on patterns learned from examples.",
+      },
+      {
+        id: "kb-train",
+        title: "How a keyboard is trained",
+        goal: "Step through how a keyboard learns to make better predictions.",
+        reading: [
+          "Before a keyboard can make suggestions, its makers train it using lots of text. During training, it makes predictions, checks them against the examples, and adjusts so it can make better predictions next time.",
+          "That process is called machine learning. The examples it learns from are called training data. The trained system that makes the predictions is called a model. Nobody writes out every possible sentence: that would take forever.",
+        ],
+        takeaway: "Machine learning means predicting, checking and adjusting, using training data, to make a model.",
+      },
+      {
+        id: "kb-test",
+        title: "A fair test",
+        goal: "Choose the fairest way to check whether a model has learned anything useful.",
+        reading: [
+          "“How do they know it’s learned anything useful?” Maya asks. “They test it with different examples,” says Sam. “Ones it didn’t practise on.”",
+          "Think of revising with practice questions. If the exam repeats exactly the same questions, you might pass by remembering the answers. New questions help show whether you can use what you learned. AI needs that kind of check too.",
+        ],
+        takeaway: "A model is tested with new examples it didn’t practise on.",
+      },
+      {
+        id: "kb-sort",
+        title: "Using or training?",
+        goal: "Sort everyday moments into using a model or training it.",
+        reading: [
+          "“But does every AI learn from me every time I use it?” Maya asks. “Not automatically.” Using a trained model and training it are different things. A chat tool can use what you said earlier in a conversation to answer your next question, but that doesn’t necessarily mean it has permanently learned it.",
+          "Some keyboards also personalise suggestions using your typing, depending on the keyboard and its settings. That might help with a name or phrase you use often.",
+        ],
+        takeaway: "Using a model is not the same as training it.",
+      },
+      {
+        id: "kb-turn",
+        title: "When patterns let you down",
+        goal: "Explain why a suggestion can be wrong, then think about your own phone.",
+        reading: [
+          "Maya types “Can Rosa bring the…” and the keyboard suggests “kids”. She needs the big tea urn. “Bring the kids” could be a more familiar pattern, and the keyboard hasn’t got enough information to know what she means. A suggestion can fit the words and still miss what you intended.",
+          "Even after testing, a model can make mistakes. It might struggle with an unfamiliar name, a different way of speaking, or a situation missing from its examples. Maya ignores “kids” and types “tea urn”. Take a suggestion when it helps, and correct it when it doesn’t.",
+        ],
+        takeaway: "Suggestions can save time, but check they say what you meant.",
+      },
+    ],
+  },
+  "why-was-she-turned-down": {
+    slug: "why-was-she-turned-down",
+    title: "Lena's loan",
+    reflections: [
+      "If a computer helped turn me down, I would want the organisation to explain…",
+      "One question I would ask about who a system gets wrong is…",
+    ],
+    steps: [
+      {
+        id: "loan-reasons",
+        title: "What could explain it?",
+        goal: "Choose every reason that could explain Lena’s refusal.",
+        reading: [
+          "Lena runs a small catering business. She applied for a loan for a bigger oven and was turned down almost immediately. All she was told was that she didn’t meet the criteria, and that an automated system assessed it. She has regular customers and a growing business, but neither she nor Maya knows what information the system used.",
+          "An automated decision tells you how an application was assessed, not whether it was assessed fairly. There could be missing information, an error in her records, a lending rule, or a genuine concern about repayments. There could also be bias.",
+        ],
+        takeaway: "“The system decided” isn’t the whole explanation.",
+      },
+      {
+        id: "loan-examples",
+        title: "What did it learn from?",
+        goal: "Follow how a lending system could learn from past records.",
+        reading: [
+          "A system like this might use a model trained on past loan records: details about applications, and what happened with repayments. The model looks for patterns that help it predict whether a new loan will be repaid.",
+          "But the examples matter. Imagine most of them came from businesses with shops. Lena works from her home kitchen, so the system might handle businesses like hers less reliably. That is one possible problem, though it doesn’t tell us why Lena was rejected.",
+        ],
+        takeaway: "A model is only as good as the examples it learned from.",
+      },
+      {
+        id: "loan-measure",
+        title: "Easy to measure",
+        goal: "Decide which information gives a fair picture of a business and which could mislead.",
+        reading: [
+          "Bias can mean a system repeatedly puts some people at an unfair disadvantage. It can start with gaps in the examples. It can also come from unfair patterns in the past, or from choosing information that gives a misleading picture.",
+          "Imagine judging how successful a business is mainly by how large its premises are. A small home kitchen could serve plenty of happy customers, while a large shop could be struggling. The thing that’s easy to measure may give the wrong impression.",
+        ],
+        takeaway: "The easiest thing to measure isn’t always the right one.",
+      },
+      {
+        id: "loan-groups",
+        title: "Who does it get wrong?",
+        goal: "Choose the question to ask about a system’s test results.",
+        reading: [
+          "“So testing the system means more than counting how often it gets things right?” Maya asks. “Yes,” says Sam. “You also need to ask who it gets things wrong for.”",
+          "A system could perform well overall while making far more mistakes for a smaller group. A single score can hide that, so good testing looks at how different groups of people are affected.",
+        ],
+        takeaway: "Ask who a system gets wrong, not just how often it’s right.",
+      },
+      {
+        id: "loan-turn",
+        title: "Your turn",
+        goal: "Choose the message Lena should send, then plan what you would ask.",
+        reading: [
+          "Lena contacts the lender: “Please explain the main reasons for the decision. Can I check the information you used? And is there a review process?” She takes her accounts and recent orders with her. We don’t know whether the decision will change, but she knows what to ask.",
+          "Think about an application for a job, a loan or a place on a course. If a computer helped turn you down, what would you want the organisation to explain? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Ask for the reasons, the information used and a review.",
+      },
+    ],
+  },
+  "which-tool-for-which-job": {
+    slug: "which-tool-for-which-job",
+    title: "Rosa's three jobs",
+    reflections: [
+      "Something I do regularly that a tool could help with is…",
+      "The part that still needs my judgement is…",
+    ],
+    steps: [
+      {
+        id: "tool-sort",
+        title: "Rule, prediction or new content?",
+        goal: "Sort six jobs by what each one needs.",
+        reading: [
+          "On Wednesday, Rosa arrives at Maya’s desk with three jobs: remind volunteers about Monday’s meeting, sort the feedback from the summer programme, and draft a thank-you letter for donors. “Could AI help?” Sam, on speaker, says to start with what each job needs.",
+          "Some jobs need a rule that someone has written: when the clock reaches nine on Monday, send the saved reminder. Some need a prediction learned from examples, like a spam filter or a journey planner. And some need new content, like a drafted letter or an illustration. One app can combine them.",
+        ],
+        takeaway: "Start with what the job needs, not with the tool.",
+      },
+      {
+        id: "tool-reminder",
+        title: "The reminder",
+        goal: "Choose the simplest way to handle Rosa’s meeting reminder.",
+        reading: [
+          "Rosa already knows the reminder message and when it should go. Nothing needs to be guessed, and nothing new needs to be written each week.",
+          "That makes it a job for a simple rule: a scheduled message. You don’t have to choose a tool just because it has AI in its name.",
+        ],
+        takeaway: "If you know the message and the time, a rule can do it.",
+      },
+      {
+        id: "tool-oneoff",
+        title: "The one that appears once",
+        goal: "Find the serious comment a summary of the main themes could miss.",
+        reading: [
+          "Two hundred people have written comments. Some mention the food, some the timetable, and others want more activities for children. An AI tool could help organise the comments and suggest the main themes.",
+          "But Maya remembers the checklist that missed the first-aid requirement. “What if it misses a complaint because only one person raised it?” That could matter, especially if it’s about access or safety.",
+        ],
+        takeaway: "Check the themes, and look for serious concerns even if they appear once.",
+      },
+      {
+        id: "tool-checks",
+        title: "Before you use it",
+        goal: "Choose the checks Rosa and Maya should make before using AI on the feedback.",
+        reading: [
+          "They decide to use an approved tool, remove personal details, and check the suggested themes against the comments. They’ll also look specifically for serious concerns, even if those appear only once.",
+          "For the thank-you letter, Rosa gives the writing tool the purpose, the tone and the facts it needs. She checks the claims, changes a few phrases and adds the recipients’ details in the centre’s own system.",
+        ],
+        takeaway: "Let the tool help, and decide who checks the result.",
+      },
+      {
+        id: "tool-turn",
+        title: "Your turn",
+        goal: "Decide what to suggest when someone wants AI for everything, then plan a job of your own.",
+        reading: [
+          "Ask what the job involves. Is there a clear rule? Are you estimating something from patterns? Are you creating a draft? Then ask what would happen if the result were wrong, and who needs to check it.",
+          "Think of something you do regularly. Which part could a tool help with, and which part needs your judgement? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Choose by the job, then decide who checks.",
+      },
+    ],
+  },
+  "the-assistant-that-booked-the-wrong-hall": {
+    slug: "the-assistant-that-booked-the-wrong-hall",
+    title: "Theo's booking",
+    reflections: [
+      "A task I might give an AI agent is…",
+      "I would want it to stop and ask me before it…",
+    ],
+    steps: [
+      {
+        id: "agent-stop",
+        title: "Where should it stop?",
+        goal: "Choose the steps where the tool should stop and wait for Theo.",
+        reading: [
+          "On Thursday, Sam’s classmate Theo is organising an end-of-course party. He asks an AI tool that can use websites and make bookings: “Find a hall for forty people on the twelfth, near the college. Book it and pay the deposit.” The tool has a payment method, and Theo has allowed it to proceed. He goes to make tea.",
+          "When he comes back, there’s a confirmation. Then he reads the address. The tool has booked a hall with the same name, near a different college, two hours away. “You hadn’t given it the address,” Sam says. “And it could pay before you checked.”",
+        ],
+        takeaway: "Let a tool search and compare. Have it stop before booking or paying.",
+      },
+      {
+        id: "agent-kinds",
+        title: "Assistant, workflow or agent?",
+        goal: "Sort five helpers into assistant, workflow or agent.",
+        reading: [
+          "An assistant can suggest or prepare something. You ask for an invitation, it writes a draft, and you decide what happens next. A workflow connects steps someone has set up in advance: when a booking form arrives, save the details and send a confirmation. Some workflows include AI along the way.",
+          "An agent has more freedom to choose its next step. It might search for halls, compare prices, open a booking page and fill in a form. If one hall is unavailable, it might try another, within the tools and permissions it has.",
+        ],
+        takeaway: "The more a tool chooses for itself, the more it matters where you check.",
+      },
+      {
+        id: "agent-request",
+        title: "A better request",
+        goal: "Choose the instruction Theo should give the tool next time.",
+        reading: [
+          "An agent’s flexibility can help, but a wrong assumption can carry through several steps. For Theo, the wrong location led to the wrong booking, and then to a payment. Getting the deposit back will depend on the booking terms.",
+          "Next time, Theo gives the exact college address, the full date, his budget and the access requirements. Then he adds: “Find three options. Show me the addresses, total costs and cancellation terms. Wait for my approval before booking or paying.”",
+        ],
+        takeaway: "Give exact details, and say where the tool must wait for you.",
+      },
+      {
+        id: "agent-permissions",
+        title: "Set the permissions",
+        goal: "Switch on only the permissions the tool needs to compare venues.",
+        reading: [
+          "Clear instructions help, but permissions matter too. If a tool only needs to compare venues, give it access for that job. It doesn’t need your payment method or your email account to do that.",
+          "Use approval controls where they are available, and check what a tool can actually do before you start. Settings and controls vary from tool to tool, so look before you hand over a task.",
+        ],
+        takeaway: "Give a tool only the access the job needs.",
+      },
+      {
+        id: "agent-turn",
+        title: "Your turn",
+        goal: "Decide what to do when a tool offers to delete files, then plan a task of your own.",
+        reading: [
+          "For an important action, look at the exact details. Who will receive the message? Which booking will be paid for? Which files will be deleted? Theo takes a sip of his now-cold tea: “Next time, I’m checking the address before celebrating.”",
+          "Think of a task you might give an AI agent. What could it do by itself, and where should it wait for you? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Before anything is sent, paid or deleted, look at it yourself.",
+      },
+    ],
+  },
 };

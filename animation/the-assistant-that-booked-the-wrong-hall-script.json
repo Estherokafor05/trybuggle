@@ -1,0 +1,110 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "booking",
+      "title": "Book it and pay",
+      "description": "Theo asks an AI tool that can use websites to find, book and pay for a hall for the end-of-course party, then goes to make tea. A confirmation is waiting.",
+      "lines": [
+        "On Thursday, Sam’s classmate Theo is organising an end-of-course party.",
+        "He’s trying an AI tool that can use websites and make bookings.",
+        "Theo types, “Find a hall for forty people on the twelfth, near the college. Book it and pay the deposit.”",
+        "The tool has access to a payment method, and Theo has allowed it to proceed.",
+        "He goes to make tea.",
+        "When he comes back, there’s a confirmation.",
+        "“That was easy.”"
+      ]
+    },
+    {
+      "id": "address",
+      "title": "Two hours away",
+      "description": "The hall is two hours away: one with the same name, near a different college.",
+      "lines": [
+        "Then he reads the address.",
+        "“That’s… two hours away.”",
+        "The tool has booked a hall with the same name as the one Theo had in mind, near a different college."
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "Where should it stop?",
+      "description": "The learner is asked where they would have wanted the tool to stop and ask Theo.",
+      "lines": [
+        "Pause here. Where would you have wanted the tool to stop and ask Theo?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "why",
+      "title": "What went wrong",
+      "description": "Theo hadn't given the address, and the tool could pay before he checked.",
+      "lines": [
+        "Theo shows Sam the booking.",
+        "“I thought it knew which college I meant.”",
+        "“You hadn’t given it the address,” Sam says. “And it could pay before you checked.”",
+        "To understand what happened, it helps to look at three ways a tool can help."
+      ]
+    },
+    {
+      "id": "three",
+      "title": "Assistant, workflow, agent",
+      "description": "An assistant suggests or prepares and you decide. A workflow connects steps set up in advance. An agent chooses its next step, such as searching, comparing and filling in forms.",
+      "lines": [
+        "An assistant can suggest or prepare something.",
+        "You ask for an invitation, it writes a draft, and you decide what happens next.",
+        "A workflow connects steps someone has set up in advance.",
+        "When a booking form arrives, save the details and send a confirmation.",
+        "Some workflows include AI along the way.",
+        "An agent has more freedom to choose its next step.",
+        "It might search for halls, compare prices, open a booking page and fill in a form.",
+        "If one hall is unavailable, it might try another."
+      ]
+    },
+    {
+      "id": "chain",
+      "title": "One wrong assumption",
+      "description": "An agent acts within its tools and permissions. Its flexibility helps, but a wrong assumption can carry through several steps: wrong location, wrong booking, then a payment.",
+      "lines": [
+        "“It can look at what happened and decide what to do next?” Theo asks.",
+        "“Yes. Within the tools and permissions it has.”",
+        "That flexibility can help.",
+        "It also means a wrong assumption can carry through several steps.",
+        "Here, the wrong location led to the wrong booking, and then to a payment."
+      ]
+    },
+    {
+      "id": "next",
+      "title": "Next time",
+      "description": "Theo asks about cancellation. Next time he gives the exact address, date, budget and access needs, and asks for three options and to wait for his approval.",
+      "lines": [
+        "Theo contacts the venue to ask about cancellation.",
+        "Getting the deposit back will depend on the booking terms.",
+        "Next time, he gives the exact college address, the full date, his budget and the access requirements.",
+        "Then he adds, “Find three options. Show me the addresses, total costs and cancellation terms. Wait for my approval before booking or paying.”"
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "Permissions matter",
+      "description": "Give a tool only the access the job needs, use approval controls, and check the exact details of any important action.",
+      "lines": [
+        "Clear instructions help, but permissions matter too.",
+        "If a tool only needs to compare venues, give it access for that job.",
+        "Use approval controls where available, and check what it can actually do before starting.",
+        "For an important action, look at the exact details.",
+        "Who will receive the message? Which booking will be paid for? Which files will be deleted?",
+        "Theo takes a sip of his now-cold tea.",
+        "“Next time, I’m checking the address before celebrating.”"
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of a task for an AI agent: what it could do by itself and where it should wait.",
+      "lines": [
+        "Your turn. Think of a task you might give an AI agent.",
+        "What could it do by itself, and where should it wait for you?"
+      ]
+    }
+  ]
+}

@@ -871,6 +871,234 @@ export const assessmentBank: Record<string, Question[]> = {
       "Be honest about AI help, and follow the rules for your workplace or course.",
     ),
   ],
+  "how-did-my-keyboard-learn": [
+    q(
+      "patterns",
+      "How does a phone keyboard know which word to suggest?",
+      [
+        "It learned patterns from lots of example text.",
+        "Someone wrote out every sentence you might type.",
+        "It reads your mind as you type.",
+      ],
+      0,
+      "A keyboard is trained on lots of text. It predicts which word is likely to come next from the patterns it learned.",
+    ),
+    q(
+      "terms",
+      "What is “training data”?",
+      [
+        "The settings you choose for your keyboard.",
+        "The examples a system learns from.",
+        "The trained system that makes the predictions.",
+      ],
+      1,
+      "Training data is the examples. The trained system that makes predictions is called a model, and the process is machine learning.",
+    ),
+    q(
+      "test",
+      "Why are models tested with examples they didn’t practise on?",
+      [
+        "Because the practice examples have been deleted.",
+        "To make the test quicker.",
+        "To show whether it can use what it learned, not just remember answers.",
+      ],
+      2,
+      "Like an exam with new questions, new examples show whether the model can handle things it hasn’t seen before.",
+    ),
+    q(
+      "urn",
+      "Maya types “Can Rosa bring the…” and the keyboard suggests “kids”. Why?",
+      [
+        "The keyboard is broken.",
+        "“Bring the kids” may be a more familiar pattern, and it can’t know she means the tea urn.",
+        "Someone programmed it to always suggest “kids”.",
+      ],
+      1,
+      "A suggestion can fit the words and still miss what you intended. The keyboard predicts from patterns, not from what you mean.",
+    ),
+    q(
+      "using",
+      "A chat tool answers using something you told it earlier in the same conversation. What does that show?",
+      [
+        "It has permanently learned it and will remember it for everyone.",
+        "It is using the conversation. That doesn’t necessarily mean it has learned it permanently.",
+        "It is being trained again every time you type.",
+      ],
+      1,
+      "Using a trained model and training it are different things. Using what you said earlier in a conversation isn’t the same as learning it permanently.",
+    ),
+  ],
+  "why-was-she-turned-down": [
+    q(
+      "automated-fair",
+      "A loan application is turned down by an automated system. What does that tell you about whether it was fair?",
+      [
+        "It was fair, because a computer treats everyone the same.",
+        "Nothing on its own. It tells you how it was assessed, not whether it was fair.",
+        "It was unfair, because automated decisions are always biased.",
+      ],
+      1,
+      "An automated decision could reflect missing information, an error, a rule, a genuine concern or bias. You need to ask.",
+    ),
+    q(
+      "training-records",
+      "A lending system uses a model trained on past loan records. Why do those examples matter?",
+      [
+        "If some kinds of applicant were rare in the examples, it may handle them less reliably.",
+        "They don’t matter once the model is trained.",
+        "Only the newest records are ever used.",
+      ],
+      0,
+      "A model learns patterns from its examples. Gaps in them can make it less reliable for the people who were missing.",
+    ),
+    q(
+      "bias-sources",
+      "Where can bias in a system like this come from?",
+      [
+        "Only from someone deliberately programming it to be unfair.",
+        "Only from faulty computer hardware.",
+        "Gaps in the examples, unfair patterns in the past, or information that gives a misleading picture.",
+      ],
+      2,
+      "Bias can mean a system repeatedly puts some people at an unfair disadvantage, often without anyone intending it.",
+    ),
+    q(
+      "overall-score",
+      "A system is right 95% of the time in testing. What else should you ask?",
+      [
+        "Nothing. 95% is a good score.",
+        "Who the mistakes happen to, because they may fall mostly on a smaller group.",
+        "Whether it could be made faster.",
+      ],
+      1,
+      "A system can perform well overall while making far more mistakes for a smaller group.",
+    ),
+    q(
+      "what-to-ask",
+      "A computer helped turn down your application. What could you ask the organisation?",
+      [
+        "Nothing. Computer decisions can’t be questioned.",
+        "Only whether you can apply again tomorrow.",
+        "The main reasons, whether you can check the information used, and whether there is a review process.",
+      ],
+      2,
+      "You don’t have to accept “the system decided” as the whole explanation.",
+    ),
+  ],
+  "which-tool-for-which-job": [
+    q(
+      "scheduled",
+      "Every Friday at five, the same reminder goes to the cleaning team. What kind of tool does this need?",
+      [
+        "A rule, such as a scheduled message.",
+        "An AI tool that writes a new reminder each week.",
+        "A tool that predicts the best time to send it.",
+      ],
+      0,
+      "You already know the message and when it should go. A simple rule does the job. (Episode 4.3)",
+    ),
+    q(
+      "prediction",
+      "Which of these is a prediction learned from examples?",
+      [
+        "A timer that switches the lights off at ten.",
+        "A writing tool drafting a letter.",
+        "A spam filter estimating which messages might be junk.",
+      ],
+      2,
+      "A spam filter learns patterns from examples and estimates. A timer follows a rule; a writing tool makes new content.",
+    ),
+    q(
+      "one-off",
+      "An AI tool summarises 200 comments into three main themes. Why read the comments as well?",
+      [
+        "You don’t need to. The tool read every comment.",
+        "A serious concern raised by only one person, such as about access or safety, might not appear in the main themes.",
+        "To count how many words each person wrote.",
+      ],
+      1,
+      "Check the themes against the comments, and look specifically for serious concerns, even if they appear only once.",
+    ),
+    q(
+      "ai-label",
+      "A colleague says, “This app has AI in its name, so it must be the best choice.” What’s a better way to choose?",
+      [
+        "Pick whichever tool is newest.",
+        "Ask what the job involves, what would happen if the result were wrong, and who needs to check it.",
+        "Always avoid tools with AI in them.",
+      ],
+      1,
+      "You don’t have to choose a tool just because it has AI in its name. Start with what the job needs.",
+    ),
+    q(
+      "draft-letter",
+      "Rosa uses a writing tool to draft a thank-you letter. What should she still do?",
+      [
+        "Check the claims, adjust the wording and add the recipients’ details in the centre’s own system.",
+        "Send it straight away, since the tool wrote it.",
+        "Paste in every donor’s name and address so the tool can personalise it.",
+      ],
+      0,
+      "A draft helps you get started. You check it, make it your own, and keep personal details in your own system.",
+    ),
+  ],
+  "the-assistant-that-booked-the-wrong-hall": [
+    q(
+      "agent-what",
+      "What makes an AI agent different from an assistant?",
+      [
+        "An agent can choose its next step and take actions, such as filling in forms or booking.",
+        "An agent only ever writes drafts for you to read.",
+        "An agent follows exactly the same fixed steps every time.",
+      ],
+      0,
+      "An assistant suggests or prepares and you decide. An agent has more freedom to choose its next step, within the tools and permissions it has.",
+    ),
+    q(
+      "workflow",
+      "Every time a booking form arrives, the details are saved and a confirmation is sent. What is this?",
+      [
+        "An agent choosing what to do next.",
+        "A workflow: steps someone set up in advance.",
+        "An assistant writing a draft for you.",
+      ],
+      1,
+      "A workflow connects steps someone has set up in advance. Some workflows include AI along the way.",
+    ),
+    q(
+      "where-stop",
+      "You ask an agent to find and book a venue. Where should it stop and wait for you?",
+      [
+        "Before it searches any websites.",
+        "It never needs to stop if your instructions were polite.",
+        "Before it books or pays, so you can check the details.",
+      ],
+      2,
+      "Searching and comparing don’t commit you to anything. Booking and paying do, so that’s where you check.",
+    ),
+    q(
+      "permissions",
+      "An agent only needs to compare venues for you. Which access should you give it?",
+      [
+        "Access to search and compare, with approval needed before any booking.",
+        "Your saved payment method, just in case.",
+        "Full access to your email so it can reply to venues for you.",
+      ],
+      0,
+      "Give a tool access for the job it needs to do, and use approval controls where they are available.",
+    ),
+    q(
+      "chain",
+      "Why can one wrong assumption cause bigger problems with an agent?",
+      [
+        "Because agents always ignore your instructions.",
+        "Because it can carry through several steps, like a wrong location leading to a wrong booking and a payment.",
+        "Because agents can’t be given any instructions at all.",
+      ],
+      1,
+      "An agent’s flexibility can help, but a wrong assumption can carry through several steps before you notice.",
+    ),
+  ],
 };
 
 // Module final assessments: short refreshers across the module's lessons.
@@ -1099,6 +1327,74 @@ export const moduleAssessmentBank: Record<string, Question[]> = {
       ],
       2,
       "Voice notes, videos and job offers can all be faked. What they ask you to do is the clue: stop, check another way, then act. (Module 3)",
+    ),
+  ],
+  "go-deeper": [
+    q(
+      "new-examples",
+      "A team builds a tool that sorts photos of fruit. Why do they test it on photos it didn\u2019t learn from?",
+      [
+        "To see whether it can handle new examples, not just remember the ones it practised on.",
+        "Because the training photos have been deleted.",
+        "To make the tool learn faster.",
+      ],
+      0,
+      "Testing with new examples shows whether a model can use what it learned, like an exam with new questions. (Episode 4.1)",
+    ),
+    q(
+      "using-not-training",
+      "You tell a chat tool your friend\u2019s name early in a conversation, and it uses the name later on. What does that show?",
+      [
+        "The tool has permanently learned your friend\u2019s name.",
+        "The tool can use what you said earlier in that conversation. That isn\u2019t necessarily the same as training it.",
+        "Someone at the company read your chat.",
+      ],
+      1,
+      "Using a trained model and training it are different things. Using earlier messages doesn\u2019t necessarily mean it has permanently learned them. (Episode 4.1)",
+    ),
+    q(
+      "turned-down",
+      "An automated system turns down your application and gives no clear reason. What\u2019s the most useful next step?",
+      [
+        "Accept it, because a computer can\u2019t be unfair.",
+        "Apply again straight away with exactly the same details.",
+        "Ask for the main reasons, whether you can check the information used, and whether there\u2019s a review process.",
+      ],
+      2,
+      "\u201cThe system decided\u201d isn\u2019t the whole explanation. Ask what it was based on and how to have it reviewed. (Episode 4.2)",
+    ),
+    q(
+      "overall-accuracy",
+      "A system is right 95 times out of 100 overall. Why might that still not be enough?",
+      [
+        "It might make far more mistakes for a smaller group of people.",
+        "It should always be right 100 times out of 100.",
+        "Accuracy doesn\u2019t matter for automated decisions.",
+      ],
+      0,
+      "Good results overall can hide many more mistakes for some people. Ask who it gets things wrong for. (Episode 4.2)",
+    ),
+    q(
+      "weekly-reminder",
+      "You need the same message sent to your team at the same time every week. What kind of tool does that job need?",
+      [
+        "A tool that makes new content, so each message is different.",
+        "A prediction learned from examples.",
+        "A simple rule, like a scheduled message.",
+      ],
+      2,
+      "You already know the message and when it should go. Start with what the job needs, not whether a tool has AI in its name. (Episode 4.3)",
+    ),
+    q(
+      "agent-approval",
+      "You ask an AI agent to find and book a venue. Where should it stop and wait for you?",
+      [
+        "Nowhere. Agents are designed to finish the job alone.",
+        "Before it books or pays, so you can check the exact details.",
+        "Only after it has paid, so you can ask for a refund if needed.",
+      ],
+      1,
+      "An agent can carry one wrong assumption through several steps. Use approval controls, and check before anything is booked, paid, sent or deleted. (Episode 4.4)",
     ),
   ],
 };

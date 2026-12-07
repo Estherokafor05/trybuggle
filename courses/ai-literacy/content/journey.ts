@@ -19,7 +19,7 @@ export interface JourneyStep {
 }
 
 /** Modules that end with a final assessment, and its number of questions. */
-export const finalQuestionCount: Record<string, number> = { "ai-foundations": 8, "talking-to-ai": 6, "staying-safe-with-ai": 6 };
+export const finalQuestionCount: Record<string, number> = { "ai-foundations": 8, "talking-to-ai": 6, "staying-safe-with-ai": 6, "go-deeper": 6 };
 
 /** "Lesson 3" in Module 1, "Episode 2.3" in later modules. */
 export function stepLabel(order: number, index: number) {

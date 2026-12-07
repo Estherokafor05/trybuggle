@@ -285,6 +285,42 @@ export const builtLessons: PreviewLesson[] = [
       "Notice who AI-made pictures and writing include and leave out, ask for what you need and check each result, get permission before using someone’s likeness or voice, and be honest about AI help.",
     sources: [],
   },
+  {
+    slug: "how-did-my-keyboard-learn",
+    title: "How Did My Keyboard Learn My Words?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Understand that AI learns patterns from examples called training data, that a trained model is tested on examples it didn’t practise on, that using a model is different from training it, and that suggestions can still miss what you meant.",
+    sources: [],
+  },
+  {
+    slug: "why-was-she-turned-down",
+    title: "Why Was She Turned Down?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Understand that an automated decision doesn’t show whether it was fair, recognise how gaps in examples, unfair past patterns and misleading information can lead to bias, and know what to ask when a system helps turn you down.",
+    sources: [],
+  },
+  {
+    slug: "which-tool-for-which-job",
+    title: "Which Tool for Which Job?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Tell apart jobs that need a written rule, a prediction from patterns or new content, choose the simplest tool for the job, and decide what a person checks before relying on the result.",
+    sources: [],
+  },
+  {
+    slug: "the-assistant-that-booked-the-wrong-hall",
+    title: "The Assistant That Booked the Wrong Hall",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Tell apart assistants, workflows and agents, give an agent clear instructions and only the access it needs, and check the exact details yourself before anything is sent, paid or deleted.",
+    sources: [],
+  },
 ];
 export const previewLessons = builtLessons.filter((lesson) => lesson.preview);
 export function getPreviewLesson(slug: string): PreviewLesson | undefined {

@@ -1,0 +1,366 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 171,
+  "audioDuration": 168.05,
+  "scenes": [
+    {
+      "id": "booking",
+      "title": "Book it and pay",
+      "description": "Theo asks an AI tool that can use websites to find, book and pay for a hall for the end-of-course party, then goes to make tea. A confirmation is waiting.",
+      "start": 0,
+      "end": 26.8
+    },
+    {
+      "id": "address",
+      "title": "Two hours away",
+      "description": "The hall is two hours away: one with the same name, near a different college.",
+      "start": 26.8,
+      "end": 37.36
+    },
+    {
+      "id": "choice",
+      "title": "Where should it stop?",
+      "description": "The learner is asked where they would have wanted the tool to stop and ask Theo.",
+      "start": 37.36,
+      "end": 44.33
+    },
+    {
+      "id": "why",
+      "title": "What went wrong",
+      "description": "Theo hadn't given the address, and the tool could pay before he checked.",
+      "start": 44.33,
+      "end": 58.57
+    },
+    {
+      "id": "three",
+      "title": "Assistant, workflow, agent",
+      "description": "An assistant suggests or prepares and you decide. A workflow connects steps set up in advance. An agent chooses its next step, such as searching, comparing and filling in forms.",
+      "start": 58.57,
+      "end": 89.98
+    },
+    {
+      "id": "chain",
+      "title": "One wrong assumption",
+      "description": "An agent acts within its tools and permissions. Its flexibility helps, but a wrong assumption can carry through several steps: wrong location, wrong booking, then a payment.",
+      "start": 89.98,
+      "end": 107.99
+    },
+    {
+      "id": "next",
+      "title": "Next time",
+      "description": "Theo asks about cancellation. Next time he gives the exact address, date, budget and access needs, and asks for three options and to wait for his approval.",
+      "start": 107.99,
+      "end": 130.72
+    },
+    {
+      "id": "permissions",
+      "title": "Permissions matter",
+      "description": "Give a tool only the access the job needs, use approval controls, and check the exact details of any important action.",
+      "start": 130.72,
+      "end": 159.71
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of a task for an AI agent: what it could do by itself and where it should wait.",
+      "start": 159.71,
+      "end": 171
+    }
+  ],
+  "cues": [
+    {
+      "scene": "booking",
+      "text": "On Thursday, Sam’s classmate Theo is organising an end-of-course party.",
+      "start": 0.14,
+      "end": 5.02,
+      "index": 0
+    },
+    {
+      "scene": "booking",
+      "text": "He’s trying an AI tool that can use websites and make bookings.",
+      "start": 5.56,
+      "end": 9.16,
+      "index": 1
+    },
+    {
+      "scene": "booking",
+      "text": "Theo types, “Find a hall for forty people on the twelfth, near the college. Book it and pay the deposit.”",
+      "start": 9.7,
+      "end": 16.36,
+      "index": 2
+    },
+    {
+      "scene": "booking",
+      "text": "The tool has access to a payment method, and Theo has allowed it to proceed.",
+      "start": 16.92,
+      "end": 21.18,
+      "index": 3
+    },
+    {
+      "scene": "booking",
+      "text": "He goes to make tea.",
+      "start": 21.68,
+      "end": 22.7,
+      "index": 4
+    },
+    {
+      "scene": "booking",
+      "text": "When he comes back, there’s a confirmation.",
+      "start": 23.22,
+      "end": 25.28,
+      "index": 5
+    },
+    {
+      "scene": "booking",
+      "text": "“That was easy.”",
+      "start": 25.28,
+      "end": 26.5,
+      "index": 6
+    },
+    {
+      "scene": "address",
+      "text": "Then he reads the address.",
+      "start": 27.1,
+      "end": 28.48,
+      "index": 7
+    },
+    {
+      "scene": "address",
+      "text": "“That’s… two hours away.”",
+      "start": 28.9,
+      "end": 30.94,
+      "index": 8
+    },
+    {
+      "scene": "address",
+      "text": "The tool has booked a hall with the same name as the one Theo had in mind, near a different college.",
+      "start": 31.52,
+      "end": 37.12,
+      "index": 9
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. Where would you have wanted the tool to stop and ask Theo?",
+      "start": 37.6,
+      "end": 41.84,
+      "index": 10
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 42.38,
+      "end": 44.06,
+      "index": 11
+    },
+    {
+      "scene": "why",
+      "text": "Theo shows Sam the booking.",
+      "start": 44.6,
+      "end": 46.22,
+      "index": 12
+    },
+    {
+      "scene": "why",
+      "text": "“I thought it knew which college I meant.”",
+      "start": 46.7,
+      "end": 48.68,
+      "index": 13
+    },
+    {
+      "scene": "why",
+      "text": "“You hadn’t given it the address,” Sam says. “And it could pay before you checked.”",
+      "start": 49.14,
+      "end": 53.54,
+      "index": 14
+    },
+    {
+      "scene": "why",
+      "text": "To understand what happened, it helps to look at three ways a tool can help.",
+      "start": 54.1,
+      "end": 58.28,
+      "index": 15
+    },
+    {
+      "scene": "three",
+      "text": "An assistant can suggest or prepare something.",
+      "start": 58.86,
+      "end": 61.48,
+      "index": 16
+    },
+    {
+      "scene": "three",
+      "text": "You ask for an invitation, it writes a draft, and you decide what happens next.",
+      "start": 62,
+      "end": 66.7,
+      "index": 17
+    },
+    {
+      "scene": "three",
+      "text": "A workflow connects steps someone has set up in advance.",
+      "start": 67.22,
+      "end": 70.46,
+      "index": 18
+    },
+    {
+      "scene": "three",
+      "text": "When a booking form arrives, save the details and send a confirmation.",
+      "start": 70.98,
+      "end": 74.8,
+      "index": 19
+    },
+    {
+      "scene": "three",
+      "text": "Some workflows include AI along the way.",
+      "start": 75.36,
+      "end": 77.88,
+      "index": 20
+    },
+    {
+      "scene": "three",
+      "text": "An agent has more freedom to choose its next step.",
+      "start": 78.38,
+      "end": 81.28,
+      "index": 21
+    },
+    {
+      "scene": "three",
+      "text": "It might search for halls, compare prices, open a booking page and fill in a form.",
+      "start": 81.7,
+      "end": 86.64,
+      "index": 22
+    },
+    {
+      "scene": "three",
+      "text": "If one hall is unavailable, it might try another.",
+      "start": 87.08,
+      "end": 89.74,
+      "index": 23
+    },
+    {
+      "scene": "chain",
+      "text": "“It can look at what happened and decide what to do next?” Theo asks.",
+      "start": 90.22,
+      "end": 93.96,
+      "index": 24
+    },
+    {
+      "scene": "chain",
+      "text": "“Yes. Within the tools and permissions it has.”",
+      "start": 94.34,
+      "end": 97.02,
+      "index": 25
+    },
+    {
+      "scene": "chain",
+      "text": "That flexibility can help.",
+      "start": 97.58,
+      "end": 99.14,
+      "index": 26
+    },
+    {
+      "scene": "chain",
+      "text": "It also means a wrong assumption can carry through several steps.",
+      "start": 99.54,
+      "end": 103.12,
+      "index": 27
+    },
+    {
+      "scene": "chain",
+      "text": "Here, the wrong location led to the wrong booking, and then to a payment.",
+      "start": 103.58,
+      "end": 107.8,
+      "index": 28
+    },
+    {
+      "scene": "next",
+      "text": "Theo contacts the venue to ask about cancellation.",
+      "start": 108.18,
+      "end": 111,
+      "index": 29
+    },
+    {
+      "scene": "next",
+      "text": "Getting the deposit back will depend on the booking terms.",
+      "start": 111.54,
+      "end": 114.34,
+      "index": 30
+    },
+    {
+      "scene": "next",
+      "text": "Next time, he gives the exact college address, the full date, his budget and the access requirements.",
+      "start": 114.84,
+      "end": 120.96,
+      "index": 31
+    },
+    {
+      "scene": "next",
+      "text": "Then he adds, “Find three options. Show me the addresses, total costs and cancellation terms. Wait for my approval before booking or paying.”",
+      "start": 121.4,
+      "end": 130.44,
+      "index": 32
+    },
+    {
+      "scene": "permissions",
+      "text": "Clear instructions help, but permissions matter too.",
+      "start": 131,
+      "end": 134.14,
+      "index": 33
+    },
+    {
+      "scene": "permissions",
+      "text": "If a tool only needs to compare venues, give it access for that job.",
+      "start": 134.6,
+      "end": 138.64,
+      "index": 34
+    },
+    {
+      "scene": "permissions",
+      "text": "Use approval controls where available, and check what it can actually do before starting.",
+      "start": 139.1,
+      "end": 144.08,
+      "index": 35
+    },
+    {
+      "scene": "permissions",
+      "text": "For an important action, look at the exact details.",
+      "start": 144.52,
+      "end": 147.54,
+      "index": 36
+    },
+    {
+      "scene": "permissions",
+      "text": "Who will receive the message? Which booking will be paid for? Which files will be deleted?",
+      "start": 147.96,
+      "end": 152.98,
+      "index": 37
+    },
+    {
+      "scene": "permissions",
+      "text": "Theo takes a sip of his now-cold tea.",
+      "start": 153.46,
+      "end": 155.94,
+      "index": 38
+    },
+    {
+      "scene": "permissions",
+      "text": "“Next time, I’m checking the address before celebrating.”",
+      "start": 156.18,
+      "end": 159.42,
+      "index": 39
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of a task you might give an AI agent.",
+      "start": 160,
+      "end": 163.86,
+      "index": 40
+    },
+    {
+      "scene": "turn",
+      "text": "What could it do by itself, and where should it wait for you?",
+      "start": 164.36,
+      "end": 167.82,
+      "index": 41
+    }
+  ]
+}
