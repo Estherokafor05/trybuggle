@@ -643,6 +643,234 @@ export const assessmentBank: Record<string, Question[]> = {
       "For private information from work, check which tools your workplace allows.",
     ),
   ],
+  "mum-its-me": [
+    q(
+      "sounds-like",
+      "A voice note from an unfamiliar number sounds exactly like your daughter. What does that tell you?",
+      [
+        "It must be her, because voices can\u2019t be copied.",
+        "Not enough on its own. AI can copy a voice using recordings of someone speaking.",
+        "It\u2019s her, as long as she calls you \u201cMum\u201d.",
+      ],
+      1,
+      "AI can copy the sound of someone\u2019s voice, even from a short clip posted online. Sounding right isn\u2019t proof.",
+    ),
+    q(
+      "check",
+      "The voice note asks for money to get home. What\u2019s the safest way to check?",
+      [
+        "Reply to the voice note and ask if it\u2019s really her.",
+        "Call back the number the voice note came from.",
+        "Call her on the number you already have saved.",
+      ],
+      2,
+      "Use a number you already know. Replying or calling the new number only reaches whoever sent the message.",
+    ),
+    q(
+      "signs",
+      "Which of these is a reason to stop and check?",
+      [
+        "A message that says: send money now, keep it quiet, don\u2019t call back.",
+        "A message from a saved number asking what time dinner is.",
+        "A friend asking how your day was.",
+      ],
+      0,
+      "Messages like this try to make you act before you\u2019ve had time to think. Hurry, secrecy and money are reasons to check.",
+    ),
+    q(
+      "code-word",
+      "Your family agrees on a code word for urgent requests. What makes a good one?",
+      [
+        "Your pet\u2019s name, because it\u2019s easy to remember.",
+        "Something private you haven\u2019t shared online, used as well as calling back.",
+        "Any word, so you no longer need to call back.",
+      ],
+      1,
+      "A code word is another check, not a replacement. Choose something not online, and still call back on a number you know.",
+    ),
+    q(
+      "already-sent",
+      "You realise you\u2019ve already sent money to a scammer. What should you do?",
+      [
+        "Contact your bank or payment service straight away, using its official contact details.",
+        "Wait a few days to see if the money comes back.",
+        "Reply to the scammer and ask for it back.",
+      ],
+      0,
+      "Act straight away. Use the official contact details for your bank or payment service and tell them what happened.",
+    ),
+  ],
+  "the-video-in-the-group-chat": [
+    q(
+      "familiar-face",
+      "A video shows a well-known presenter recommending an investment app. What does her familiar face and voice tell you?",
+      [
+        "It must be genuine, because you recognise her.",
+        "It’s probably genuine if lots of people have shared it.",
+        "Not enough on its own. AI can make someone appear to say words they never said.",
+      ],
+      2,
+      "This is often called a deepfake. A familiar face and voice can be faked, so check where the video came from.",
+    ),
+    q(
+      "check-source",
+      "What’s the best way to check whether the presenter really made the video?",
+      [
+        "Find her official page yourself and see what she has said.",
+        "Tap the link in the video to look at the app.",
+        "Ask in the group chat whether anyone thinks it’s real.",
+      ],
+      0,
+      "Go to a source you find yourself, such as her official page, and look for reliable reporting.",
+    ),
+    q(
+      "nothing-odd",
+      "You watch a video closely and the mouth and voice look completely natural. What does that mean?",
+      [
+        "It’s definitely real.",
+        "It isn’t enough to tell. Some fakes look and sound convincing.",
+        "It’s definitely fake.",
+      ],
+      1,
+      "Odd mouths or flat voices can be clues, but some fakes are convincing. You need more than a careful look.",
+    ),
+    q(
+      "reverse-search",
+      "What can a reverse image search help you find?",
+      [
+        "The password of the account that posted it.",
+        "Whether the people in the chat have watched it.",
+        "Where a picture appeared before, perhaps with a different story.",
+      ],
+      2,
+      "Searching with a screenshot can show where a picture came from. It won’t always find an answer.",
+    ),
+    q(
+      "cant-confirm",
+      "You’ve checked a surprising post but still can’t confirm it. What can you do?",
+      [
+        "Leave it unshared.",
+        "Forward it, but add “not sure if true”.",
+        "Forward it only to close family.",
+      ],
+      0,
+      "If you can’t confirm something, you don’t have to pass it on.",
+    ),
+  ],
+  "the-perfect-job-offer": [
+    q(
+      "professional",
+      "A job offer letter has your name, a smart logo and perfect spelling. What does that tell you?",
+      [
+        "Very little. AI can help scammers make convincing-looking documents.",
+        "The company must be genuine.",
+        "It’s safe to pay any fee they ask for.",
+      ],
+      0,
+      "Good spelling and a smart logo give you very little to go on. Look at what the offer asks you to do.",
+    ),
+    q(
+      "fee",
+      "A recruiter asks you to pay a “refundable” training fee with a gift card before you start. What should you do?",
+      [
+        "Pay it, since you’ll get it back.",
+        "Ask the recruiter to send the gift card details again.",
+        "Don’t pay. Stop and check who’s behind the offer.",
+      ],
+      2,
+      "Genuine employers don’t ask you to pay by gift card to get a job. Gift card codes are very hard to get back.",
+    ),
+    q(
+      "check-company",
+      "What’s the safest way to check whether a company is real?",
+      [
+        "Click the website link in the message.",
+        "Search for the company yourself, and search its name with the words “job scam”.",
+        "Ask the recruiting assistant if it’s genuine.",
+      ],
+      1,
+      "Find the company away from the message’s links, and look for contact details you can check independently.",
+    ),
+    q(
+      "red-flags",
+      "Which set of requests is a warning sign?",
+      [
+        "Questions about your experience and when you could start.",
+        "An invitation to an interview at the company’s office.",
+        "Pay by gift card, reply within twenty-four hours and keep the offer confidential.",
+      ],
+      2,
+      "Money by gift card, a deadline and a request to keep quiet are reasons to stop and check.",
+    ),
+    q(
+      "already-paid",
+      "Sam realises it’s a scam. He hasn’t paid. What should he do?",
+      [
+        "Save the messages, report the advert to the job site and block the account.",
+        "Reply to tell the scammer he knows.",
+        "Delete everything and say nothing.",
+      ],
+      0,
+      "Saving and reporting can stop others being caught. If you’ve already paid, contact the payment provider straight away.",
+    ),
+  ],
+  "the-summer-flyer": [
+    q(
+      "same-family",
+      "You ask an AI image tool for “families at a community centre”. Every picture shows the same kind of young family. Why might that happen?",
+      [
+        "AI learns patterns from examples and can keep repeating some of them.",
+        "The tool is showing the most typical family, so it’s accurate.",
+        "Someone at the company chose that family on purpose.",
+      ],
+      0,
+      "AI learns patterns from examples. It can keep repeating some patterns and leave other people out.",
+    ),
+    q(
+      "writing",
+      "Where can bias from AI show up?",
+      [
+        "Only in pictures.",
+        "Only in writing.",
+        "In pictures and in writing, such as stories that always make the nurse a woman.",
+      ],
+      2,
+      "You can notice it in pictures and in writing. Those patterns can slip into what you make unless you look for them.",
+    ),
+    q(
+      "better-request",
+      "The pictures leave out older people and wheelchair users who use your centre. What’s a good next step?",
+      [
+        "Use them anyway, because they look cheerful.",
+        "Ask again, describing different ages, backgrounds and people with disabilities, then check each picture.",
+        "Stop using pictures of people altogether.",
+      ],
+      1,
+      "Describe the people you mean, then still look carefully at each result before you use it.",
+    ),
+    q(
+      "mayor",
+      "A volunteer wants an AI picture of the mayor joining in at the centre. She hasn’t agreed to come. What’s the problem?",
+      [
+        "There isn’t one, as long as the picture looks good.",
+        "AI pictures of real people are always too blurry.",
+        "People would think she’d been there, and you need permission to use someone’s likeness.",
+      ],
+      2,
+      "Look at what someone might believe when they see it, and get permission before using someone’s likeness.",
+    ),
+    q(
+      "honest",
+      "Your flyer includes one picture made with AI. What should you do?",
+      [
+        "Make clear it was made with AI, following the rules for your workplace or course.",
+        "Say nothing, because nobody will notice.",
+        "Say every picture was made with AI, to be safe.",
+      ],
+      0,
+      "Be honest about AI help, and follow the rules for your workplace or course.",
+    ),
+  ],
 };
 
 // Module final assessments: short refreshers across the module's lessons.

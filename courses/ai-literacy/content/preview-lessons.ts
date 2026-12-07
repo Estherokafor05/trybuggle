@@ -249,6 +249,42 @@ export const builtLessons: PreviewLesson[] = [
       "Understand that what you type into an online chat tool goes to the company that runs it, take personal details out before you paste, and keep passwords, codes and card details out altogether.",
     sources: [],
   },
+  {
+    slug: "mum-its-me",
+    title: "Mum, It's Me",
+    duration: "2 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can copy a familiar voice, spot requests to send money now, keep it quiet or not call back, and check by calling a number you already know before you act.",
+    sources: [],
+  },
+  {
+    slug: "the-video-in-the-group-chat",
+    title: "The Video in the Group Chat",
+    duration: "2 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can make a real person appear to say things they never said, check a surprising post at its source before acting on it or passing it on, and leave it unshared when you can’t confirm it.",
+    sources: [],
+  },
+  {
+    slug: "the-perfect-job-offer",
+    title: "The Perfect Job Offer",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can make a scam look professional, spot requests to pay by gift card, meet a deadline or keep quiet, and check a company yourself before paying or sharing documents.",
+    sources: [],
+  },
+  {
+    slug: "the-summer-flyer",
+    title: "The Summer Flyer",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Notice who AI-made pictures and writing include and leave out, ask for what you need and check each result, get permission before using someone’s likeness or voice, and be honest about AI help.",
+    sources: [],
+  },
 ];
 export const previewLessons = builtLessons.filter((lesson) => lesson.preview);
 export function getPreviewLesson(slug: string): PreviewLesson | undefined {

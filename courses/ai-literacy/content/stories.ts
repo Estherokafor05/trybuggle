@@ -9,6 +9,10 @@ import flyer from "../../../public/lessons/three-tries-at-the-flyer/narration.js
 import pages from "../../../public/lessons/thirty-pages-by-friday/narration.json";
 import grant from "../../../public/lessons/the-grant-that-didnt-exist/narration.json";
 import volunteer from "../../../public/lessons/the-volunteer-list/narration.json";
+import mum from "../../../public/lessons/mum-its-me/narration.json";
+import groupChat from "../../../public/lessons/the-video-in-the-group-chat/narration.json";
+import jobOffer from "../../../public/lessons/the-perfect-job-offer/narration.json";
+import summerFlyer from "../../../public/lessons/the-summer-flyer/narration.json";
 export type StoryNarration = {
   duration: number;
   scenes: { id: string; start: number; end: number }[];
@@ -111,5 +115,37 @@ export const stories: Record<
     title: "The volunteer list",
     introduction:
       "Grace, a new volunteer, has a messy members list to tidy. She pastes the whole thing into an AI chat tool, names, phone numbers and addresses included. What should she do before she sends it?",
+  },
+  "mum-its-me": {
+    root: "/lessons/mum-its-me/",
+    mediaVersion: "?v=20261207-1",
+    narration: mum,
+    title: "Mum, it's me",
+    introduction:
+      "Maya's mum is making dinner when a voice note arrives from an unfamiliar number. It sounds just like Maya, and she needs money to get home. What should Mum do before she sends it?",
+  },
+  "the-video-in-the-group-chat": {
+    root: "/lessons/the-video-in-the-group-chat/",
+    mediaVersion: "?v=20261207-1",
+    narration: groupChat,
+    title: "The video in the group chat",
+    introduction:
+      "A video of a well-known TV presenter is spreading through the centre's group chat. She says an app doubled her savings. Mr Bello asks Maya whether he should try it. What would you tell him?",
+  },
+  "the-perfect-job-offer": {
+    root: "/lessons/the-perfect-job-offer/",
+    mediaVersion: "?v=20261207-1",
+    narration: jobOffer,
+    title: "The perfect job offer",
+    introduction:
+      "Maya's nephew Sam has been job hunting for weeks. An AI recruiting assistant offers him an ideal job within minutes, then asks him to pay a fee by gift card. What should he do next?",
+  },
+  "the-summer-flyer": {
+    root: "/lessons/the-summer-flyer/",
+    mediaVersion: "?v=20261207-1",
+    narration: summerFlyer,
+    title: "The summer flyer",
+    introduction:
+      "Rosa asks Maya for a summer programme flyer. An AI image tool makes four cheerful pictures, but they all show almost the same family. What should Maya do with them?",
   },
 };

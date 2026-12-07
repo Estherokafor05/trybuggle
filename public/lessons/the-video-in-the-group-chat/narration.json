@@ -1,0 +1,352 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 134,
+  "audioDuration": 131.55,
+  "scenes": [
+    {
+      "id": "buzz",
+      "title": "The group chat",
+      "description": "On Wednesday morning, someone shares a video in the centre's group chat of a well-known TV presenter promoting an app that she says doubled her savings.",
+      "start": 0,
+      "end": 19.44
+    },
+    {
+      "id": "replies",
+      "title": "Should I try it?",
+      "description": "Replies pile up in the group chat, and Mr Bello, who runs the chess club, asks Maya whether he should try the app.",
+      "start": 19.44,
+      "end": 32.64
+    },
+    {
+      "id": "choice",
+      "title": "What would you tell him?",
+      "description": "The learner is asked what they would tell Mr Bello.",
+      "start": 32.64,
+      "end": 37.65
+    },
+    {
+      "id": "check",
+      "title": "Check it first",
+      "description": "Maya checks the account that posted the video, then finds the presenter's official page herself, which warns about a fake video.",
+      "start": 37.65,
+      "end": 56.99
+    },
+    {
+      "id": "deepfake",
+      "title": "A deepfake",
+      "description": "Someone has made the presenter appear to say words she never said: a deepfake. Some fakes have odd mouths or flat voices, but some are convincing.",
+      "start": 56.99,
+      "end": 82.46
+    },
+    {
+      "id": "share",
+      "title": "Please hold off",
+      "description": "Maya shares the presenter's warning with the group and thanks Mr Bello for asking.",
+      "start": 82.46,
+      "end": 94.3
+    },
+    {
+      "id": "reverse",
+      "title": "Search with a screenshot",
+      "description": "A reverse image search can show where a picture appeared before. It won't always find an answer, and if you can't confirm something you can leave it unshared.",
+      "start": 94.3,
+      "end": 111.99
+    },
+    {
+      "id": "before",
+      "title": "Before you pass it on",
+      "description": "Ask where a surprising post came from, check the person's official page and reliable reporting, and take your time with easy-money promises.",
+      "start": 111.99,
+      "end": 124.97
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something surprising from a group chat and where they could check it.",
+      "start": 124.97,
+      "end": 134
+    }
+  ],
+  "cues": [
+    {
+      "scene": "buzz",
+      "text": "On Wednesday morning, the centre’s group chat won’t stop buzzing.",
+      "start": 0.1,
+      "end": 3.84,
+      "index": 0
+    },
+    {
+      "scene": "buzz",
+      "text": "Someone has shared a video of a well-known TV presenter.",
+      "start": 4.34,
+      "end": 7.56,
+      "index": 1
+    },
+    {
+      "scene": "buzz",
+      "text": "“I don’t usually talk about money,” she says. “But this app doubled my savings in a month.”",
+      "start": 8.28,
+      "end": 14.02,
+      "index": 2
+    },
+    {
+      "scene": "buzz",
+      "text": "She looks straight into the camera.",
+      "start": 14.58,
+      "end": 16.22,
+      "index": 3
+    },
+    {
+      "scene": "buzz",
+      "text": "“Spaces are limited. Sign up today.”",
+      "start": 16.76,
+      "end": 19.1,
+      "index": 4
+    },
+    {
+      "scene": "replies",
+      "text": "The replies start appearing.",
+      "start": 19.78,
+      "end": 21.32,
+      "index": 5
+    },
+    {
+      "scene": "replies",
+      "text": "“Is this real?”",
+      "start": 21.82,
+      "end": 22.48,
+      "index": 6
+    },
+    {
+      "scene": "replies",
+      "text": "“I’ve seen her on television.”",
+      "start": 23.02,
+      "end": 24.28,
+      "index": 7
+    },
+    {
+      "scene": "replies",
+      "text": "“Sending this to my brother.”",
+      "start": 24.68,
+      "end": 25.9,
+      "index": 8
+    },
+    {
+      "scene": "replies",
+      "text": "Then Mr Bello, who runs the chess club, messages Maya.",
+      "start": 26.58,
+      "end": 30,
+      "index": 9
+    },
+    {
+      "scene": "replies",
+      "text": "“What do you think? Should I try it?”",
+      "start": 30.54,
+      "end": 32.3,
+      "index": 10
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. What would you tell him?",
+      "start": 32.98,
+      "end": 35.08,
+      "index": 11
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 35.66,
+      "end": 37.34,
+      "index": 12
+    },
+    {
+      "scene": "check",
+      "text": "Maya replies, “Let’s check it first.”",
+      "start": 37.96,
+      "end": 40.58,
+      "index": 13
+    },
+    {
+      "scene": "check",
+      "text": "She looks at the account that posted the video.",
+      "start": 41.14,
+      "end": 43.24,
+      "index": 14
+    },
+    {
+      "scene": "check",
+      "text": "It has no clear connection to the presenter.",
+      "start": 43.68,
+      "end": 45.92,
+      "index": 15
+    },
+    {
+      "scene": "check",
+      "text": "Then she finds the presenter’s official page herself.",
+      "start": 46.5,
+      "end": 49.42,
+      "index": 16
+    },
+    {
+      "scene": "check",
+      "text": "Near the top is a warning.",
+      "start": 49.96,
+      "end": 51.36,
+      "index": 17
+    },
+    {
+      "scene": "check",
+      "text": "“There’s a fake video of me promoting an investment app. Please don’t send money.”",
+      "start": 51.92,
+      "end": 56.66,
+      "index": 18
+    },
+    {
+      "scene": "deepfake",
+      "text": "Maya watches the group-chat video again.",
+      "start": 57.32,
+      "end": 59.42,
+      "index": 19
+    },
+    {
+      "scene": "deepfake",
+      "text": "The face looks familiar. The voice sounds familiar.",
+      "start": 59.9,
+      "end": 63.1,
+      "index": 20
+    },
+    {
+      "scene": "deepfake",
+      "text": "But someone has made the presenter appear to say words she never said.",
+      "start": 63.64,
+      "end": 67.5,
+      "index": 21
+    },
+    {
+      "scene": "deepfake",
+      "text": "This is often called a deepfake.",
+      "start": 67.98,
+      "end": 69.88,
+      "index": 22
+    },
+    {
+      "scene": "deepfake",
+      "text": "You might spot something odd in a fake video.",
+      "start": 70.46,
+      "end": 72.74,
+      "index": 23
+    },
+    {
+      "scene": "deepfake",
+      "text": "The mouth might move strangely. The voice might sound flat.",
+      "start": 73.2,
+      "end": 76.62,
+      "index": 24
+    },
+    {
+      "scene": "deepfake",
+      "text": "But some fakes look and sound convincing.",
+      "start": 77.04,
+      "end": 79.58,
+      "index": 25
+    },
+    {
+      "scene": "deepfake",
+      "text": "You need more than a careful look at the face.",
+      "start": 79.98,
+      "end": 82.16,
+      "index": 26
+    },
+    {
+      "scene": "share",
+      "text": "Maya shares the presenter’s warning with the group.",
+      "start": 82.76,
+      "end": 85.02,
+      "index": 27
+    },
+    {
+      "scene": "share",
+      "text": "“Please hold off. She’s confirmed this video is fake.”",
+      "start": 85.44,
+      "end": 88.62,
+      "index": 28
+    },
+    {
+      "scene": "share",
+      "text": "Then she adds, “Thanks for asking, Mr Bello. Someone else might have been about to sign up too.”",
+      "start": 89.08,
+      "end": 93.98,
+      "index": 29
+    },
+    {
+      "scene": "reverse",
+      "text": "You can also try searching with a screenshot.",
+      "start": 94.62,
+      "end": 97,
+      "index": 30
+    },
+    {
+      "scene": "reverse",
+      "text": "This is called a reverse image search.",
+      "start": 97.46,
+      "end": 99.56,
+      "index": 31
+    },
+    {
+      "scene": "reverse",
+      "text": "It can help you find where a picture appeared before, perhaps in an older video with a completely different story.",
+      "start": 100.02,
+      "end": 106.06,
+      "index": 32
+    },
+    {
+      "scene": "reverse",
+      "text": "It won’t always find an answer.",
+      "start": 106.5,
+      "end": 108.16,
+      "index": 33
+    },
+    {
+      "scene": "reverse",
+      "text": "If you still can’t confirm something, you can leave it unshared.",
+      "start": 108.58,
+      "end": 111.76,
+      "index": 34
+    },
+    {
+      "scene": "before",
+      "text": "Before you pass on a surprising post, ask where it came from.",
+      "start": 112.22,
+      "end": 115.88,
+      "index": 35
+    },
+    {
+      "scene": "before",
+      "text": "Check the person’s official page and look for reliable reporting.",
+      "start": 116.26,
+      "end": 119.66,
+      "index": 36
+    },
+    {
+      "scene": "before",
+      "text": "And take your time when a video promises easy money and tells you to act quickly.",
+      "start": 120.02,
+      "end": 124.66,
+      "index": 37
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of something surprising you’ve seen in a group chat.",
+      "start": 125.28,
+      "end": 128.86,
+      "index": 38
+    },
+    {
+      "scene": "turn",
+      "text": "Where could you check it before forwarding it?",
+      "start": 129.3,
+      "end": 131.36,
+      "index": 39
+    }
+  ]
+}

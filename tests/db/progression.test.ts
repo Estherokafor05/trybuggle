@@ -67,12 +67,14 @@ async function passUpTo(learner: string, moduleSlug: string, id: string) {
 describe("the order rule", () => {
   test("the path runs through every built lesson and final assessment, module by module", () => {
     const keys = progression.coursePath().map((s) => s.key);
-    assert.equal(keys.length, 13);
+    assert.equal(keys.length, 17);
     assert.equal(keys[0], "ai-foundations/what-counts-as-ai");
     assert.equal(keys[5], "ai-foundations/final-assessment");
     assert.equal(keys[6], "talking-to-ai/a-new-helper");
     assert.equal(keys[11], "talking-to-ai/final-assessment");
-    assert.equal(keys.at(-1), "staying-safe-with-ai/the-volunteer-list");
+    assert.equal(keys[12], "staying-safe-with-ai/the-volunteer-list");
+    assert.equal(keys[13], "staying-safe-with-ai/mum-its-me");
+    assert.equal(keys.at(-1), "staying-safe-with-ai/the-summer-flyer");
   });
 
 });
@@ -205,7 +207,7 @@ describe("learner dashboard", () => {
     );
     assert.deepEqual(data.overall, {
       done: 0,
-      total: 13,
+      total: 17,
       minutesLeft: data.overall.minutesLeft,
       openModules: 3,
       plannedModules: 4,

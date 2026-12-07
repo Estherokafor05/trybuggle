@@ -1,0 +1,107 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "scenes": [
+    {
+      "id": "advert",
+      "title": "The ideal job",
+      "description": "Maya's nephew Sam has been applying for jobs for weeks. He spots an ideal admin job, working from home, and applies.",
+      "lines": [
+        "On Thursday evening, Maya’s nephew Sam is scrolling through job adverts.",
+        "He’s been applying for weeks.",
+        "Then he spots one that sounds ideal.",
+        "An admin job. Working from home. Flexible hours. Good pay.",
+        "He applies."
+      ]
+    },
+    {
+      "id": "assistant",
+      "title": "An offer letter",
+      "description": "An AI recruiting assistant messages Sam straight away, asks a few questions and sends a professional-looking offer letter.",
+      "lines": [
+        "Almost immediately, a message arrives.",
+        "“Hi Sam! I’m the company’s AI recruiting assistant. Your experience looks like a great match.”",
+        "It asks a few questions. Sam answers.",
+        "A few minutes later, there’s an offer letter.",
+        "His name is at the top. There’s a company logo and a signature.",
+        "“Finally.”"
+      ]
+    },
+    {
+      "id": "fee",
+      "title": "A fee to pay",
+      "description": "The next message asks Sam to pay a fee by gift card within twenty-four hours and to keep the offer confidential.",
+      "lines": [
+        "Then another message arrives.",
+        "“To reserve your place, please pay a refundable training and equipment fee. Buy a gift card and send us the code within twenty-four hours.”",
+        "“Please keep the offer confidential while we finish your paperwork.”",
+        "Sam reads it twice. He really wants this job."
+      ]
+    },
+    {
+      "id": "choice",
+      "title": "What should Sam do?",
+      "description": "The learner is asked what Sam should do next.",
+      "lines": [
+        "Pause here. What should Sam do next?",
+        "Make your choice, then carry on."
+      ]
+    },
+    {
+      "id": "call",
+      "title": "Does this look right?",
+      "description": "Sam sends Maya a screenshot. She calls him: he hasn't paid anything yet.",
+      "lines": [
+        "Sam sends Maya a screenshot.",
+        "“Does this look right to you?”",
+        "Maya calls him.",
+        "“Have you paid anything?”",
+        "“Not yet.”",
+        "“Good. Let’s check who you’re speaking to.”"
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Check the company",
+      "description": "They search for the company themselves, away from the message's links, and search its name with the words job scam. Others have had the same offer.",
+      "lines": [
+        "They search for the company themselves, away from the links in the message.",
+        "They look for a genuine company website and contact details they can check independently.",
+        "Then they search the company’s name alongside the words “job scam”.",
+        "Other people have received the same offer."
+      ]
+    },
+    {
+      "id": "polish",
+      "title": "It looked so professional",
+      "description": "AI can help scammers write smooth messages and convincing documents. Look at the request: money by gift card, a deadline and secrecy.",
+      "lines": [
+        "Sam looks back at the letter.",
+        "“It looked so professional.”",
+        "AI can help scammers write smooth messages, answer questions quickly and produce convincing-looking documents.",
+        "Good spelling and a smart logo give you very little to go on.",
+        "Look at the request.",
+        "In Sam’s case, they want money by gift card, they’ve given him a deadline, and they’ve told him to keep quiet."
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Save, report, block",
+      "description": "Sam saves the messages, reports the advert and blocks the account. Real automated assistants exist, so check who is behind one before sharing documents, bank details or money.",
+      "lines": [
+        "Sam saves the messages, reports the advert to the job site and blocks the account.",
+        "If he had already paid, he would need to contact the payment provider straight away.",
+        "You might meet a real automated assistant when applying for a job.",
+        "Still check who’s behind it, especially before sharing identity documents, bank details or money."
+      ]
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks about who they would ask to look at an exciting offer with them.",
+      "lines": [
+        "Your turn. Imagine an exciting offer lands in your messages today.",
+        "Who would you ask to look at it with you before you acted?"
+      ]
+    }
+  ]
+}

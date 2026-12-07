@@ -38,7 +38,7 @@ describe("migrations", () => {
   test("run again without errors or changes", async () => {
     await migrate(db);
     await migrate(db);
-    assert.equal(await count(db, "SELECT 1 FROM learning_lessons"), 11);
+    assert.equal(await count(db, "SELECT 1 FROM learning_lessons"), 15);
   });
 });
 
@@ -47,10 +47,10 @@ describe("course import", () => {
     const summary = await importCourse(db);
     assert.equal(summary.sections, 4);
     assert.equal(summary.items, 19);
-    assert.equal(summary.blocks, 33, "film, activity and reflection for each of the 11 built lessons");
-    assert.equal(summary.assessments, 13, "11 lesson checks and 2 module final assessments");
-    assert.equal(summary.questions, 11 * 5 + 8 + 6);
-    assert.equal(await count(db, "SELECT 1 FROM course_items WHERE status = 'published'"), 11);
+    assert.equal(summary.blocks, 45, "film, activity and reflection for each of the 15 built lessons");
+    assert.equal(summary.assessments, 17, "15 lesson checks and 2 module final assessments");
+    assert.equal(summary.questions, 15 * 5 + 8 + 6);
+    assert.equal(await count(db, "SELECT 1 FROM course_items WHERE status = 'published'"), 15);
     assert.equal(await count(db, "SELECT 1 FROM course_sections WHERE status = 'published'"), 3);
   });
 
@@ -62,8 +62,8 @@ describe("course import", () => {
     assert.deepEqual(again.rows, ids.rows, "items keep their ids");
     assert.equal(second.items, 19);
     assert.equal(await count(db, "SELECT 1 FROM courses"), 1);
-    assert.equal(await count(db, "SELECT 1 FROM content_blocks"), 33);
-    assert.equal(await count(db, "SELECT 1 FROM assessment_questions"), 69);
+    assert.equal(await count(db, "SELECT 1 FROM content_blocks"), 45);
+    assert.equal(await count(db, "SELECT 1 FROM assessment_questions"), 89);
   });
 
   test("keeps the course order and lesson details", async () => {
@@ -189,7 +189,7 @@ describe("check settings migration (007)", () => {
         "SELECT correct_count, passed FROM assessment_attempts UNION ALL SELECT correct_count, passed FROM module_assessment_attempts ORDER BY 1",
       )).rows.map((r) => [r.correct_count, r.passed]);
     const earlier = await passes();
-    assert.equal(await count(old, "SELECT 1 FROM assessments WHERE shuffle_options"), 13, "step 2 rows shuffled by default");
+    assert.equal(await count(old, "SELECT 1 FROM assessments WHERE shuffle_options"), 17, "step 2 rows shuffled by default");
     for (const file of files) await old.exec(await readFile(new URL(file, migrations), "utf8"));
     assert.deepEqual(await passes(), earlier);
     assert.deepEqual(earlier, [[3, false], [4, true], [6, true]]);
