@@ -6,7 +6,6 @@ import { moduleAssessmentBank } from "@course/assessments";
 import { db } from "./database";
 import { unprintableCharacters } from "./certificate-pdf";
 import { coursePath, type PathStep } from "./progression";
-import { loadEssentialsLessons } from "./essentials-builder";
 
 export type Requirement = {
   id: string;
@@ -32,7 +31,6 @@ export function hasFinalAssessment(moduleSlug: string) {
 
 /** Every lesson check plus the final assessment, with the date each was first passed. */
 export async function moduleRequirements(learner: string, moduleSlug: string) {
-  await loadEssentialsLessons();
   const mod = getModule(moduleSlug);
   if (!mod || !hasFinalAssessment(moduleSlug)) throw new Error("Unknown module");
   const sql = db();
@@ -162,7 +160,6 @@ function requiredSteps(mod: (typeof modules)[number], path: PathStep[]) {
 
 /** Where a learner stands on the Essentials certificate. */
 export async function essentialsStatus(learner: string) {
-  await loadEssentialsLessons();
   const sql = db();
   const path = coursePath();
   const [lessonRows, finalRows] = await Promise.all([

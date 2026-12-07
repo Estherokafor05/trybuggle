@@ -354,8 +354,9 @@ describe("lesson builder, version 2", () => {
     assert.equal(l.blocks[1].data.body, "C");
   });
 
-  test("an empty lesson can start with Watch, Learn, Try it and Reflect", async () => {
+  test("an empty one-page lesson can start with Watch, Learn, Try it and Reflect", async () => {
     const { item } = await lesson("Template");
+    ok(await builder.updateItem(admin, item, { title: "Template", summary: "", minutes: 5, layout: "one" }));
     ok(await builder.addTemplate(admin, item));
     const l = (await builder.lessonFor(admin, item))!;
     assert.deepEqual(l.blocks.map((b) => b.data.title), ["Watch", "Learn", "Try it", "Reflect"]);
@@ -434,5 +435,161 @@ describe("lesson builder, version 2", () => {
     assert.equal(used.limit, 9_500_000_000);
     assert.equal(media.looksLike("video/mp4", new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70])), true);
     assert.equal(media.looksLike("video/mp4", new TextEncoder().encode("<script>")), false);
+  });
+});
+
+describe("two ways to learn", () => {
+  let media: typeof import("../../src/server/builder-media");
+  before(async () => {
+    media = await import("../../src/server/builder-media");
+  });
+  async function lesson(title = "A lesson") {
+    const { id } = ok(await builder.createCourse(admin, `Two ways: ${title}`));
+    const section = (await builder.courseOutlineFor(admin, id))!.sections[0].id;
+    return { course: id, item: ok(await builder.addItem(admin, section, title)).id };
+  }
+  const err = (v: unknown) => (v as { error: string }).error;
+  /** Each block as "tab:kind", in the lesson's order. */
+  const tabs = async (item: string) => (await builder.lessonFor(admin, item))!.blocks.map((b) => `${b.route ?? "-"}:${b.kind}`);
+
+  test("new lessons have two tabs; blocks go in the tab asked for, Watch and listen before Read and explore", async () => {
+    const { item } = await lesson("Tabs");
+    assert.equal((await builder.lessonFor(admin, item))!.layout, "two");
+    const step = ok(await builder.addBlock(admin, item, "part", undefined, "explore"));
+    const explain = ok(await builder.addBlock(admin, item, "explain"));
+    const story = ok(await builder.addBlock(admin, item, "story", undefined, "watch"));
+    // After a block, in that block's tab.
+    const tip = ok(await builder.addBlock(admin, item, "tip", step.id, "watch"));
+    const audio = ok(await builder.addBlock(admin, item, "audio", undefined, "watch"));
+    assert.deepEqual(await tabs(item), ["watch:story", "watch:audio", "explore:part", "explore:tip", "explore:explain"]);
+
+    // Dragging reorders one tab; the other keeps its order.
+    ok(await builder.reorderBlocks(admin, item, [audio.id, story.id], "watch"));
+    ok(await builder.reorderBlocks(admin, item, [step.id, explain.id, tip.id], "explore"));
+    assert.deepEqual(await tabs(item), ["watch:audio", "watch:story", "explore:part", "explore:explain", "explore:tip"]);
+    assert.match(err(await builder.reorderBlocks(admin, item, [audio.id, story.id, step.id], "watch")), /changed since you opened it/);
+    // ↑ and ↓ stay inside the tab.
+    await builder.moveBlock(admin, step.id, "up");
+    assert.deepEqual(await tabs(item), ["watch:audio", "watch:story", "explore:part", "explore:explain", "explore:tip"]);
+    // A block can move to the other tab, to its end.
+    assert.deepEqual(ok(await builder.switchTab(admin, explain.id)), { route: "watch" });
+    assert.deepEqual(await tabs(item), ["watch:audio", "watch:story", "watch:explain", "explore:part", "explore:tip"]);
+    ok(await builder.switchTab(admin, story.id));
+    assert.deepEqual(await tabs(item), ["watch:audio", "watch:explain", "explore:part", "explore:tip", "explore:story"]);
+    // A copy stays in its tab.
+    ok(await builder.duplicateBlock(admin, audio.id));
+    assert.deepEqual((await tabs(item)).slice(0, 2), ["watch:audio", "watch:audio"]);
+  });
+
+  test("Read and explore can start with four steps; a one-page lesson can switch to two tabs", async () => {
+    const { item } = await lesson("Steps");
+    ok(await builder.addBlock(admin, item, "video", undefined, "watch"));
+    assert.deepEqual(ok(await builder.addTemplate(admin, item)), { ok: true, two: true });
+    const l = (await builder.lessonFor(admin, item))!;
+    assert.deepEqual(
+      l.blocks.map((b) => `${b.route}:${b.data.title ?? ""}`),
+      ["watch:", "explore:The big idea", "explore:See it in action", "explore:Try it yourself", "explore:Think about it"],
+    );
+    assert.match(err(await builder.addTemplate(admin, item)), /already has steps/);
+
+    // A lesson from before: everything on one page, with no tabs.
+    const old = await lesson("Old lesson");
+    ok(await builder.updateItem(admin, old.item, { title: "Old lesson", summary: "", minutes: 5, layout: "one" }));
+    ok(await builder.addTemplate(admin, old.item));
+    await textBlock(old.item, "Some words");
+    ok(await builder.addBlock(admin, old.item, "story"));
+    assert.ok((await tabs(old.item)).every((t) => t.startsWith("-:")));
+    // Switching: the story goes to Watch and listen, the rest to Read and explore, in order.
+    ok(await builder.updateItem(admin, old.item, { title: "Old lesson", summary: "", minutes: 5, layout: "two" }));
+    assert.deepEqual(await tabs(old.item), ["watch:story", "explore:part", "explore:part", "explore:part", "explore:part", "explore:text"]);
+    // And back: one page again, keeping each block's tab for next time.
+    ok(await builder.updateItem(admin, old.item, { title: "Old lesson", summary: "", minutes: 5, layout: "one" }));
+    const back = (await builder.lessonFor(admin, old.item))!;
+    assert.equal(back.layout, "one");
+    assert.equal(back.blocks[0].route, "watch");
+    // Learners get the layout with the lesson.
+    const outline = (await builder.courseOutlineFor(admin, back.course.id))!;
+    assert.equal(outline.sections[0].items[0].layout, "one");
+  });
+
+  test("AI reply, Put it in order and Spot the mistakes are checked", async () => {
+    const { item } = await lesson("New blocks");
+    const add = async (kind: string, fields: Record<string, string>) => {
+      const { id } = ok(await builder.addBlock(admin, item, kind));
+      return { id, out: await builder.updateBlock(admin, id, form(fields)) };
+    };
+    assert.match(err((await add("ai_reply", { prompt: "Hi", reply: "" })).out), /what the person asks/);
+    assert.match(err((await add("ai_reply", { prompt: "What is 2+2?", reply: "" })).out), /the AI tool's reply/);
+    const ai = await add("ai_reply", { prompt: "Write a birthday message for my aunt", reply: "Happy birthday, Auntie!\nWishing you joy." });
+    ok(ai.out);
+
+    assert.match(err((await add("order", { prompt: "Put these in order", items: "One\nTwo" })).out), /at least 3 cards/);
+    assert.match(err((await add("order", { prompt: "Put these in order", items: "One\nTwo\none" })).out), /Make each card different/);
+    assert.match(err((await add("order", { prompt: "Put these in order", items: "1\n2\n3\n4\n5\n6\n7\n8\n9" })).out), /up to 8 cards/);
+    const order = await add("order", { prompt: "Put the steps in order", items: " Stop \n\nCheck the sender\nAsk someone you trust" });
+    ok(order.out);
+
+    assert.match(err((await add("spot", { prompt: "Find the mistakes", text: "All fine here." })).out), /Mark at least one mistake/);
+    assert.match(err((await add("spot", { prompt: "Find the mistakes", text: "Paris is in [France|x] and [Spain." })).out), /one \| in the middle/);
+    assert.match(err((await add("spot", { prompt: "Find the mistakes", text: "[Wrong|Why]" })).out), /correct text around/);
+    const spot = await add("spot", { prompt: "Tap the 2 mistakes", text: "The tower is in Paris. [It was built in 1999.|It was finished in 1889.] [It is 30 metres tall.|It is about 330 metres tall.]" });
+    ok(spot.out);
+
+    const l = (await builder.lessonFor(admin, item))!;
+    const byId = new Map(l.blocks.map((b) => [b.id, b]));
+    assert.deepEqual(
+      [byId.get(ai.id)!.data.tool, byId.get(ai.id)!.data.asker, byId.get(ai.id)!.type],
+      ["AI tool", "You", "ai_reply"],
+    );
+    assert.equal(byId.get(order.id)!.data.items, "Stop\nCheck the sender\nAsk someone you trust");
+    const { spotParts } = await import("../../src/lib/builder-blocks");
+    const parts = spotParts(byId.get(spot.id)!.data.text);
+    assert.deepEqual(parts.map((p) => p.kind), ["text", "mistake", "text", "mistake"]);
+    assert.deepEqual(parts[1], { kind: "mistake", text: "It was built in 1999.", why: "It was finished in 1889." });
+  });
+
+  test("Explore a picture needs a picture from this course, described, with named points", async () => {
+    const { course, item } = await lesson("Picture");
+    const s = (await media.startUpload(course, { name: "phone.png", type: "image/png", size: 6 })) as { id: string };
+    ok(await media.storeDirect(s.id, new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0])));
+    const pic = ok(await builder.addBlock(admin, item, "hotspots"));
+    const save = (fields: Record<string, string>, points: object[]) =>
+      builder.updateBlock(admin, pic.id, form({ mediaId: s.id, alt: "A text message on a phone", ...fields, points: JSON.stringify(points) }));
+    assert.match(err(await builder.updateBlock(admin, pic.id, form({ alt: "x", points: "[]" }))), /Upload the picture/);
+    assert.match(err(await save({ alt: "" }, [{ x: 10, y: 10, label: "A", body: "B" }])), /Describe the picture/);
+    assert.match(err(await save({}, [])), /add at least one point/);
+    assert.match(err(await save({}, [{ x: 10, y: 10, label: "Sender", body: "" }])), /Give point 1 a name and an explanation/);
+    const nine = Array.from({ length: 9 }, (_, i) => ({ x: i * 10, y: 5, label: `P${i}`, body: "Why" }));
+    assert.match(err(await save({}, nine)), /up to 8 points/);
+    ok(await save({ title: "Spot the signs" }, [{ x: 150, y: -4, label: " Sender ", body: "An unknown number." }, { x: 42.345, y: 70, label: "Link", body: "A strange link." }, { x: "a", y: 3 }]));
+    const block = (await builder.lessonFor(admin, item))!.blocks[0];
+    assert.deepEqual(JSON.parse(block.data.points), [
+      { x: 100, y: 0, label: "Sender", body: "An unknown number." },
+      { x: 42.3, y: 70, label: "Link", body: "A strange link." },
+    ]);
+    assert.deepEqual(media.mediaIdsIn(block.data), [s.id]);
+    // A picture from another course can't be used.
+    const other = await lesson("Elsewhere");
+    const foreign = ok(await builder.addBlock(admin, other.item, "hotspots"));
+    assert.match(
+      err(await builder.updateBlock(admin, foreign.id, form({ mediaId: s.id, alt: "A phone", points: JSON.stringify([{ x: 1, y: 1, label: "A", body: "B" }]) }))),
+      /didn't finish uploading/,
+    );
+    // Removing the block removes the picture.
+    await builder.deleteBlock(admin, pic.id);
+    assert.equal(await media.mediaFile(s.id), null);
+  });
+
+  test("learners get each block's tab and the lesson's layout", async () => {
+    const { course, item } = await lesson("For learners");
+    ok(await builder.addBlock(admin, item, "story", undefined, "watch"));
+    await textBlock(item, "Read this.");
+    ok(await builder.updateCourse(admin, course, { title: "Two ways: For learners", summary: "", status: "published" }));
+    const learner = await person();
+    const c = await learn.courseForLearner((await builder.courseOutlineFor(admin, course))!.slug, learner);
+    assert.ok(c && !("signInNeeded" in c));
+    assert.equal(c.lessons[0].layout, "two");
+    const blocks = await learn.blocksFor(item);
+    assert.deepEqual(blocks.map((b) => b.route), ["watch", "explore"]);
   });
 });

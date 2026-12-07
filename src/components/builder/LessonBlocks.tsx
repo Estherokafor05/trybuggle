@@ -2,11 +2,14 @@
 // Everything is plain text: nothing typed in the builder is treated as HTML.
 // "Lesson part" blocks split the lesson into sections (Watch, Learn, Try it…),
 // listed at the top so learners can see the shape of the lesson.
+import { pointsOf } from "@/lib/builder-blocks";
 import { NarratedStory, QuickQuestion, SortIt, YourChoice, type Scene } from "./InteractiveBlocks";
+import { AiReply, ExplorePicture, PutInOrder, SpotMistakes } from "./MoreBlocks";
+import { TwoWays, type Step } from "./TwoWays";
 
 const mediaUrl = (id: string) => `/api/course-media/${id}`;
 
-type Block = { id: string; type: string; data: Record<string, string> };
+type Block = { id: string; type: string; data: Record<string, string>; route?: string | null };
 type Level = 2 | 3;
 
 const paragraphs = (body = "") =>
@@ -126,6 +129,14 @@ function filled(b: Block) {
       return Boolean(d.prompt && d.option1 && d.option2 && d.correct);
     case "choice":
       return Boolean(d.prompt && d.option1 && d.option2);
+    case "ai_reply":
+      return Boolean(d.prompt && d.reply);
+    case "order":
+      return listOf(d.items).length >= 2;
+    case "spot":
+      return Boolean(d.text && d.prompt);
+    case "hotspots":
+      return Boolean(d.mediaId && pointsOf(d.points).length);
   }
   return false;
 }
@@ -355,6 +366,14 @@ function BlockView({ block, level }: { block: Block; level: Level }) {
           </a>
         </p>
       );
+    case "ai_reply":
+      return <AiReply id={block.id} tool={d.tool || "AI tool"} asker={d.asker || "You"} prompt={d.prompt} reply={d.reply} note={d.note ?? ""} />;
+    case "order":
+      return <PutInOrder id={block.id} prompt={d.prompt} items={listOf(d.items)} explanation={d.explanation ?? ""} />;
+    case "spot":
+      return <SpotMistakes id={block.id} prompt={d.prompt} text={d.text} explanation={d.explanation ?? ""} />;
+    case "hotspots":
+      return <ExplorePicture id={block.id} src={mediaUrl(d.mediaId)} alt={d.alt} title={d.title ?? ""} points={pointsOf(d.points)} />;
     case "reflection":
       return (
         <aside className="rounded-3xl bg-lavender p-5 sm:p-6">
@@ -365,4 +384,85 @@ function BlockView({ block, level }: { block: Block; level: Level }) {
       );
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------
+// Two ways to learn
+
+const WATCH_NAMES: Record<string, string> = { story_film: "Narrated story", video: "Video", audio: "Audio", image: "Pictures" };
+
+/** What Watch and listen holds, for its button: "Narrated story · 6 scenes", "Video and audio". */
+function watchDetail(blocks: Block[]) {
+  const media = blocks.filter((b) => WATCH_NAMES[b.type]);
+  if (media.length === 1 && media[0].type === "story_film") {
+    const n = scenesOf(media[0].data).length;
+    return `Narrated story · ${n} ${n === 1 ? "scene" : "scenes"}`;
+  }
+  const names = [...new Set(media.map((b) => WATCH_NAMES[b.type]))];
+  if (!names.length) return `${blocks.length} ${blocks.length === 1 ? "part" : "parts"}`;
+  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names.at(-1)!.toLowerCase()}`;
+}
+
+/**
+ * A lesson's content for learners: everything on one page, or two ways to
+ * learn (Watch and listen; Read and explore, one step at a time). In Read and
+ * explore, each "Lesson part" block starts a step.
+ */
+export function LessonContent({
+  blocks,
+  layout,
+  place = "",
+  idPrefix = "",
+  next,
+  heading,
+}: {
+  blocks: Block[];
+  layout: "one" | "two";
+  /** Where to remember the learner's place, e.g. the lesson's id. */
+  place?: string;
+  idPrefix?: string;
+  next: { href: string; label: string };
+  heading?: "h2" | "h3";
+}) {
+  if (layout !== "two") return <LessonBlocks blocks={blocks} idPrefix={idPrefix} />;
+  const shown = blocks.filter(filled);
+  const watchBlocks = shown.filter((b) => b.route === "watch");
+  const steps: Step[] = [];
+  let current: { id: string; title: string; intro: string; blocks: Block[] } | null = null;
+  for (const b of shown.filter((b) => b.route !== "watch")) {
+    if (b.type === "part") {
+      if (current) steps.push(toStep(current));
+      current = { id: b.id, title: b.data.title, intro: b.data.intro ?? "", blocks: [] };
+    } else {
+      current ??= { id: `${b.id}-start`, title: "Getting started", intro: "", blocks: [] };
+      current.blocks.push(b);
+    }
+  }
+  if (current) steps.push(toStep(current));
+  return (
+    <TwoWays
+      place={place}
+      idPrefix={idPrefix}
+      heading={heading}
+      watch={watchBlocks.length ? <LessonBlocks blocks={watchBlocks} idPrefix={`${idPrefix}watch-`} /> : null}
+      watchDetail={watchDetail(watchBlocks)}
+      steps={steps}
+      next={next}
+    />
+  );
+}
+
+function toStep(s: { id: string; title: string; intro: string; blocks: Block[] }): Step {
+  return {
+    id: s.id,
+    title: s.title,
+    intro: s.intro,
+    node: s.blocks.length ? (
+      <div className="grid gap-6">
+        {s.blocks.map((b) => (
+          <BlockView key={b.id} block={b} level={3} />
+        ))}
+      </div>
+    ) : null,
+  };
 }

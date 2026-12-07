@@ -3,13 +3,11 @@
 import { getModule } from "@course";
 import { db } from "./database";
 import { coursePath, passedSteps, type PathStep } from "./progression";
-import { loadEssentialsLessons } from "./essentials-builder";
 
 export type ContinuePoint = { step: PathStep; moduleOrder: number; moduleTitle: string };
 
 /** Null for someone who has not passed or saved anything yet, or who has finished everything open. */
 export async function continuePoint(learner: string): Promise<ContinuePoint | null> {
-  await loadEssentialsLessons();
   const [passed, places] = await Promise.all([
     passedSteps(learner),
     db()`SELECT count(*)::int AS n FROM learning_checkpoints WHERE learner_id=${learner}`,

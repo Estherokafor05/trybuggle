@@ -6,7 +6,10 @@ ALTER TABLE content_blocks ADD CONSTRAINT content_blocks_type_check CHECK (type 
   'text', 'image', 'video', 'short', 'audio', 'animation', 'story_film',
   'interactive', 'reflection', 'practice_quiz', 'download', 'embed', 'course_component',
   -- Builder v2
-  'part', 'explain', 'steps', 'compare', 'glossary', 'question', 'choice', 'chat', 'sort'
+  'part', 'explain', 'steps', 'compare', 'glossary', 'question', 'choice', 'chat', 'sort',
+  -- Two ways to learn (026). Listed here too, because every migration runs
+  -- again on each deploy and this check must allow blocks that already exist.
+  'ai_reply', 'order', 'spot', 'hotspots'
 ));
 
 -- Uploaded files for builder lessons. Small files are kept in the database;

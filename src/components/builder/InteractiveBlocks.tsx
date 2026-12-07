@@ -128,7 +128,7 @@ export function YourChoice({ id, prompt, options }: { id: string; prompt: string
 // ---------------------------------------------------------------------------
 
 /** The same order on the server and in the browser, but not the order they were typed in. */
-function shuffled<T>(items: T[], seed: string) {
+export function shuffled<T>(items: T[], seed: string) {
   let h = 2166136261;
   for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
   const out = [...items];

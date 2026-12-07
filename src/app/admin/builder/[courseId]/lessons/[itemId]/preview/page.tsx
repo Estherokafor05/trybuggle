@@ -17,7 +17,7 @@ export default async function BuilderPreviewPage({ params }: Props) {
   if (!lesson || lesson.course.id !== courseId) notFound();
   const [blocks, check] = await Promise.all([blocksFor(itemId), lesson.assessmentId ? checkForEditing(lesson.assessmentId) : null]);
   return (
-    <AdminShell current={lesson.essentials ? "/admin/course" : "/admin/builder"} email={admin.user.email}>
+    <AdminShell current="/admin/builder" email={admin.user.email}>
       <LessonPreviewView
         backHref={`/admin/builder/${courseId}/lessons/${itemId}`}
         title={lesson.title}
@@ -25,6 +25,7 @@ export default async function BuilderPreviewPage({ params }: Props) {
         minutes={lesson.minutes}
         blocks={blocks}
         questions={check?.questions.length ?? 0}
+        layout={lesson.layout}
       />
     </AdminShell>
   );

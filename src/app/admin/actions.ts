@@ -26,7 +26,6 @@ import { db } from "@/server/database";
 import { sendAccountEmail } from "@/server/email";
 import { resolveReports, saveSection, setForumHidden, setThreadFlags } from "@/server/forum";
 import { savePlan } from "@/server/organisations";
-import { setEssentialsPublished, startEssentialsLesson } from "@/server/essentials-builder";
 import {
   adminRemoveMember,
   adminSetRole,
@@ -267,29 +266,6 @@ export async function updateCheckSettingsAction(form: FormData) {
   if (!changed) redirect(withNotice(to, "message", "That check no longer exists."));
   await audit(admin, "check.settings_changed", changed.key, { before: changed.before, after: settings });
   redirect(withNotice(to, "notice", "settings-saved") + `#check-${changed.key}`);
-}
-
-/** Starts (or opens) an Essentials lesson in the lesson builder. */
-export async function essentialsBuildAction(form: FormData) {
-  const admin = await requireAdmin();
-  const slug = text(form, "lesson");
-  const out = await startEssentialsLesson(slug);
-  if ("error" in out) redirect(withNotice("/admin/course", "message", out.error) + `#lesson-${slug}`);
-  await audit(admin, "essentials.lesson_opened_in_builder", slug);
-  redirect(`/admin/builder/${out.courseId}/lessons/${out.itemId}`);
-}
-
-/** Shows an Essentials lesson made in the builder to learners, or hides it. */
-export async function essentialsPublishAction(form: FormData) {
-  const admin = await requireAdmin();
-  const slug = text(form, "lesson");
-  const on = text(form, "on") === "yes";
-  const to = back(form, "/admin/course");
-  const out = await setEssentialsPublished(slug, on);
-  if ("error" in out) redirect(withNotice(to, "message", out.error) + (to === "/admin/course" ? `#lesson-${slug}` : ""));
-  await audit(admin, on ? "essentials.lesson_shown" : "essentials.lesson_hidden", slug);
-  revalidatePath("/admin/course");
-  redirect(withNotice(to, "notice", on ? "lesson-shown" : "lesson-hidden") + (to === "/admin/course" ? `#lesson-${slug}` : ""));
 }
 
 export async function grantTryAction(form: FormData) {

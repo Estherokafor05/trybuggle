@@ -27,6 +27,7 @@ export default async function OrgPreviewPage({ params }: Props) {
         minutes={lesson.minutes}
         blocks={blocks}
         questions={check?.questions.length ?? 0}
+        layout={lesson.layout}
       />
     </OrgShell>
   );

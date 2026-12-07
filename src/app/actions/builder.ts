@@ -5,7 +5,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorFrom } from "@/server/builder-actor";
-import { essentialsItem, setEssentialsPublished } from "@/server/essentials-builder";
 import {
   addBlock,
   addItem,
@@ -24,6 +23,7 @@ import {
   removeCheck,
   renameSection,
   reorderBlocks,
+  switchTab,
   updateBlock,
   updateCourse,
   updateCourseType,
@@ -129,15 +129,16 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
       await actor.log("builder.lesson_deleted", course, { lesson: item });
       go(coursePage, "lesson-deleted");
     case "item.save": {
-      const out = await updateItem(b, item, { title: form.get("title"), summary: form.get("summary"), minutes: form.get("minutes") });
+      const layout = text(form, "layout") || undefined;
+      const out = await updateItem(b, item, { title: form.get("title"), summary: form.get("summary"), minutes: form.get("minutes"), layout });
       if ("error" in out) return out;
-      await actor.log("builder.lesson_saved", course, { lesson: item, title: text(form, "title") });
+      await actor.log("builder.lesson_saved", course, { lesson: item, title: text(form, "title"), ...(layout ? { layout } : {}) });
       go(lessonPage, "lesson-saved");
     }
     case "block.add": {
-      const out = await addBlock(b, item, text(form, "kind"), id(form, "after") || undefined);
+      const out = await addBlock(b, item, text(form, "kind"), id(form, "after") || undefined, text(form, "route"));
       if ("error" in out) return out;
-      await actor.log("builder.block_added", course, { lesson: item, block: out.id, kind: text(form, "kind") });
+      await actor.log("builder.block_added", course, { lesson: item, block: out.id, kind: text(form, "kind"), ...(text(form, "route") ? { tab: text(form, "route") } : {}) });
       go(lessonPage, "block-added", `block-${out.id}`);
     }
     case "block.autosave": {
@@ -150,7 +151,7 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     }
     case "block.reorder": {
       const order = text(form, "order").split(",").filter((v) => /^[0-9a-f-]{36}$/i.test(v));
-      const out = await reorderBlocks(b, item, order);
+      const out = await reorderBlocks(b, item, order, text(form, "route"));
       if ("error" in out) return out;
       await actor.log("builder.block_moved", course, { lesson: item, order: order.length, how: "drag" });
       revalidatePath(lessonPage);
@@ -165,8 +166,8 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     case "lesson.template": {
       const out = await addTemplate(b, item);
       if ("error" in out) return out;
-      await actor.log("builder.block_added", course, { lesson: item, template: "Watch, Learn, Try it, Reflect" });
-      go(lessonPage, "template-added", "blocks");
+      await actor.log("builder.block_added", course, { lesson: item, template: out.two ? "Read and explore steps" : "Watch, Learn, Try it, Reflect" });
+      go(lessonPage, out.two ? "steps-added" : "template-added", out.two ? "tab-explore" : "blocks");
     }
     case "block.save": {
       const out = await updateBlock(b, block, form);
@@ -178,6 +179,12 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
       await moveBlock(b, block, direction(form));
       await actor.log("builder.block_moved", course, { lesson: item, block, direction: text(form, "direction") });
       go(lessonPage, undefined, `block-${block}`);
+    case "block.tab": {
+      const out = await switchTab(b, block);
+      if ("error" in out) return out;
+      await actor.log("builder.block_moved", course, { lesson: item, block, tab: out.route });
+      go(lessonPage, out.route === "watch" ? "block-to-watch" : "block-to-explore", `block-${block}`);
+    }
     case "block.delete":
       await deleteBlock(b, block);
       await actor.log("builder.block_deleted", course, { lesson: item, block });
@@ -194,11 +201,6 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     case "check.remove":
       if (text(form, "confirm") !== "on") return { error: "Tick the box to confirm you want to remove the knowledge check." };
       await removeCheck(b, item);
-      {
-        // An Essentials lesson can't be shown without its check.
-        const e = await essentialsItem(item);
-        if (e?.published) await setEssentialsPublished(e.slug, false);
-      }
       await actor.log("builder.check_removed", course, { lesson: item });
       go(lessonPage, "check-removed", "check");
   }

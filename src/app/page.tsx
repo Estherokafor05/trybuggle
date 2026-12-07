@@ -3,7 +3,7 @@ import Link from "next/link";
 import { currentSession } from "@/auth";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { journey, lessonReady, modules } from "@course";
+import { getBuiltLesson, journey, modules } from "@course";
 import {
   CertificateScene,
   InitiativeScene,
@@ -15,7 +15,6 @@ import {
 } from "@/components/home/HomeScenes";
 import { guestId } from "@/server/guest";
 import { continuePoint } from "@/server/progress";
-import { loadEssentialsLessons } from "@/server/essentials-builder";
 
 export const dynamic = "force-dynamic";
 
@@ -150,7 +149,6 @@ function Arrow() {
 }
 
 export default async function Home() {
-  await loadEssentialsLessons();
   const session = await currentSession();
   const learner = session?.user?.id ?? (await guestId());
   const resume = learner ? await continuePoint(learner).catch(() => null) : null;
@@ -364,7 +362,7 @@ export default async function Home() {
             {[...modules]
               .sort((a, b) => a.order - b.order)
               .map((mod, index) => {
-                const open = mod.lessons.some((l) => lessonReady(l.slug));
+                const open = mod.lessons.some((l) => getBuiltLesson(l.slug));
                 return (
                   <li key={mod.slug}>
                     <Link
