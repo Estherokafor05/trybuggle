@@ -153,8 +153,8 @@ test("admins are separate, set up with an authenticator app, and can change chec
   // Course editor: change Lesson 1's pass mark and tries. On a phone the menu slides out.
   await page.getByRole("button", { name: "Open the menu" }).click();
   await expect(page.getByRole("dialog", { name: "Admin menu" })).toBeVisible();
-  await page.getByRole("navigation", { name: "Admin menu" }).getByRole("link", { name: "Course" }).click();
-  await expect(page.getByRole("heading", { name: "AI Literacy", level: 1 })).toBeVisible();
+  await page.getByRole("navigation", { name: "Admin menu" }).getByRole("link", { name: "Essentials course" }).click();
+  await expect(page.getByRole("heading", { name: "Essentials course", level: 1 })).toBeVisible();
   await page.locator("#check-what-counts-as-ai summary").click();
   const editor = page.locator("#check-what-counts-as-ai");
   await editor.getByLabel("Pass mark (%)").fill("0");
