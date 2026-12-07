@@ -6,6 +6,7 @@ import { essentialsStatus } from "./certificates";
 import { learnerDashboard, type ModuleSummary } from "./dashboard";
 import { catalogue } from "./deep-dive";
 import { coursePath } from "./progression";
+import { loadEssentialsLessons } from "./essentials-builder";
 
 export type NextStep =
   | { kind: "visitor"; href: string }
@@ -18,6 +19,7 @@ export type NextStep =
   | { kind: "explore"; href: string };
 
 export async function welcomeFor(user: { id: string } | null) {
+  await loadEssentialsLessons();
   const dash = user ? await learnerDashboard(user.id) : null;
   const path = coursePath();
   const essentials: ModuleSummary[] =

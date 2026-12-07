@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { db } from "./database";
 import { coursePath } from "./progression";
+import { loadEssentialsLessons } from "./essentials-builder";
 
 export type Role = "owner" | "manager" | "member";
 export type PlanCode = "platform" | "content" | "both";
@@ -213,6 +214,7 @@ export async function saveSettings(orgId: string, input: { name: unknown; logo?:
 
 /** Every member with their progress, for the team dashboard. */
 export async function memberProgress(orgId: string) {
+  await loadEssentialsLessons();
   const sql = db();
   const members = await sql`
     SELECT m.user_id, m.role, m.joined_at, u.name, u.email,

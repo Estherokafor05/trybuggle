@@ -6,7 +6,7 @@ import { CertificatePanel } from "@/components/certificate/CertificatePanel";
 import { Requirements } from "@/components/certificate/Requirements";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getBuiltLesson, getModule, modules } from "@course";
+import { getModule, lessonReady, modules } from "@course";
 import {
   essentialsTitle,
   getCertificate,
@@ -14,6 +14,7 @@ import {
   moduleRequirements,
 } from "@/server/certificates";
 import { siteOrigin } from "@/server/site";
+import { loadEssentialsLessons } from "@/server/essentials-builder";
 
 export const metadata: Metadata = { title: "Module progress | Buggle Learn" };
 
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: "Module progress | Buggle Learn" };
 // counts towards the Essentials certificate (FRD Version 2). A module
 // certificate issued before that change still shows here and still verifies.
 export default async function ModuleCompletePage({ params }: { params: Promise<{ slug: string }> }) {
+  await loadEssentialsLessons();
   const { slug } = await params;
   const mod = getModule(slug);
   if (!mod || !hasFinalAssessment(slug)) notFound();
@@ -105,7 +107,7 @@ export default async function ModuleCompletePage({ params }: { params: Promise<{
 function NextModule({ order }: { order: number }) {
   const next = modules.find((m) => m.order === order + 1);
   if (!next) return null;
-  const first = next.lessons.find((l) => getBuiltLesson(l.slug));
+  const first = next.lessons.find((l) => lessonReady(l.slug));
   return (
     <section aria-labelledby="next-module-title" className="mt-6 rounded-[1.75rem] bg-mint/70 p-5 sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">What&apos;s next</p>

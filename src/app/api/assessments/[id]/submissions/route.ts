@@ -1,3 +1,4 @@
+import { loadEssentialsLessons } from "@/server/essentials-builder";
 import { trackCheck } from "@/server/activity";
 import { checkName } from "@/components/admin/format";
 import { assessmentLearner } from "@/server/guest";
@@ -8,6 +9,7 @@ import { lessonCheck, submitCheck } from "@/server/checks";
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(request)) return Response.json({ error: "Invalid request origin" }, { status: 403 });
   const { id } = await params;
+  await loadEssentialsLessons();
   const ref = lessonCheck(id);
   if (!ref) return Response.json({ error: "Assessment not found" }, { status: 404 });
   const learner = await assessmentLearner({ create: false });
