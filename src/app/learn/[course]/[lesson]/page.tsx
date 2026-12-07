@@ -5,7 +5,7 @@ import { markDoneAction } from "@/app/actions/learn";
 import { currentSession } from "@/auth";
 import { trackView } from "@/server/activity";
 import { KnowledgeCheck } from "@/components/assessment/KnowledgeCheck";
-import { LessonBlocks } from "@/components/builder/LessonBlocks";
+import { LessonContent } from "@/components/builder/LessonBlocks";
 import { GateNotice, UnlockPanel } from "@/components/deep-dive/Unlock";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -89,6 +89,10 @@ export default async function LearnLessonPage({ params }: Props) {
     : [{ n: 0 }];
   const [settings] = lesson.assessmentId ? await db()`SELECT pass_percent, max_attempts FROM assessments WHERE id = ${lesson.assessmentId}` : [];
   const tries = settings?.max_attempts ? `You have ${settings.max_attempts} tries.` : "You can try again as many times as you need.";
+  const two = lesson.layout === "two";
+  const finish = lesson.assessmentId
+    ? { href: "#knowledge-check", label: "Take the knowledge check" }
+    : { href: "#finish", label: lesson.state === "done" ? "Go to the end of the lesson" : "Finish the lesson" };
 
   return (
     <>
@@ -118,8 +122,8 @@ export default async function LearnLessonPage({ params }: Props) {
           {lesson.summary && <p className="mt-3 max-w-[65ch] leading-relaxed text-ink">{lesson.summary}</p>}
           {lesson.minutes > 0 && <p className="mt-3 text-sm font-semibold text-navy">About {lesson.minutes} minutes</p>}
         </header>
-        <div className="mt-8">
-          <LessonBlocks blocks={blocks} />
+        <div className={two ? "mt-6 sm:mt-8" : "mt-8"}>
+          <LessonContent blocks={blocks} layout={lesson.layout} place={`${session.user.id.slice(0, 12)}:${lesson.id}`} next={finish} />
         </div>
         <div className="mt-10">
           {lesson.assessmentId ? (
@@ -127,7 +131,7 @@ export default async function LearnLessonPage({ params }: Props) {
               slug={lesson.assessmentId}
               signedIn
               endpoint={`/api/builder-checks/${lesson.assessmentId}`}
-              kicker="Check it"
+              kicker={two ? "Step 2 · Check it" : "Check it"}
               intro={`${questionCount} ${questionCount === 1 ? "question" : "questions"} about this lesson. Get ${passMark(questionCount, settings?.pass_percent ?? 70)} or more right to finish it. ${tries}`}
               afterPass={
                 <Link href={afterHref} className={`${primary} mt-3`}>
@@ -136,17 +140,21 @@ export default async function LearnLessonPage({ params }: Props) {
               }
             />
           ) : lesson.state === "done" ? (
-            <section className="rounded-3xl bg-mint p-5 sm:p-6">
+            <section id="finish" className="scroll-mt-24 rounded-3xl bg-mint p-5 sm:p-6">
+              {two && <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
               <p className="font-semibold text-navy">✓ You&apos;ve finished this lesson.</p>
               <Link href={afterHref} className={`${primary} mt-3`}>
                 {afterLabel} <span aria-hidden="true" className="ml-2">→</span>
               </Link>
             </section>
           ) : (
-            <form action={markDoneAction} className="rounded-3xl border border-line bg-white p-5 sm:p-6">
+            <form id="finish" action={markDoneAction} className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 sm:p-6">
+              {two && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
               <input type="hidden" name="course" value={slug} />
               <input type="hidden" name="item" value={lesson.id} />
-              <p className="text-ink">Read through everything above? Mark the lesson as done to open the next one.</p>
+              <p className="text-ink">
+                {two ? "Watched or read it all? Mark the lesson as done to open the next one." : "Read through everything above? Mark the lesson as done to open the next one."}
+              </p>
               <button type="submit" className={`${primary} mt-3`}>
                 Mark as done
               </button>

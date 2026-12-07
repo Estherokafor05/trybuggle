@@ -1842,6 +1842,9 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("button", { name: "+ Add lesson" }).click();
     await expect(page.getByText(/Lesson added/)).toBeVisible();
     await page.getByLabel("Minutes to complete").fill("5");
+    // New lessons have two ways to learn; this one is on one page.
+    await expect(page.getByLabel(/^Two ways to learn/)).toBeChecked();
+    await page.getByLabel(/^One page/).check();
     await page.getByRole("button", { name: "Save lesson details" }).click();
     await expect(page.getByText("Lesson saved.")).toBeVisible();
 
@@ -1900,9 +1903,12 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     // A second lesson with no check, then publish.
     await page.getByRole("link", { name: "Back to editing" }).click();
     await page.getByRole("link", { name: "← Back to the course" }).click();
+    // It keeps two ways to learn, with only Read and explore filled in.
     await page.getByLabel("New lesson title").fill("Who to ask");
     await page.getByRole("button", { name: "+ Add lesson" }).click();
-    await addBlock(/^Text/);
+    await page.getByRole("tab", { name: /^Read and explore/ }).click();
+    await page.getByRole("form", { name: "Add to Read and explore" }).getByRole("button", { name: /^Text/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
     await page.getByRole("listitem", { name: "Block 1: Text" }).getByLabel(/^Text/).fill("Ask your manager first.");
     await page.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
@@ -1912,6 +1918,9 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     // a quick question, sort it and audio. Uploads go to the database here.
     await page.getByLabel("New lesson title").fill("Try it out");
     await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await page.getByLabel(/^One page/).check();
+    await page.getByRole("button", { name: "Save lesson details" }).click();
+    await expect(page.getByText("Lesson saved.")).toBeVisible();
     await page.getByRole("button", { name: "Add Watch, Learn, Try it and Reflect" }).click();
     await expect(page.getByText(/Parts added/)).toBeVisible();
     await expect(page.getByRole("listitem", { name: /^Block \d+: Lesson part$/ })).toHaveCount(4);
@@ -2029,6 +2038,9 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     expect((await new AxeBuilder({ page: m }).exclude("iframe").analyze()).violations).toEqual([]);
     expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await m.getByRole("link", { name: /Next lesson: Who to ask/ }).click();
+    // Only Read and explore has anything, so there's no choice to make.
+    await expect(m.getByRole("heading", { name: "Read and explore", level: 2 })).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Watch & Listen/ })).toHaveCount(0);
     await expect(m.getByText("Ask your manager first.")).toBeVisible();
     await m.getByRole("button", { name: "Mark as done" }).click();
 
@@ -2065,6 +2077,206 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     // Members can't open the builder.
     await m.goto(`/org/${slug}/courses`);
     await expect(m).toHaveURL(`${base}/org/${slug}`);
+    await owner.close();
+    await member.close();
+  } finally {
+    await sql`DELETE FROM courses WHERE organization_id IN (SELECT id::text FROM organisations WHERE slug = ${slug})`;
+    await sql`DELETE FROM organisations WHERE slug = ${slug}`;
+    await sql.end();
+  }
+});
+
+test("lesson builder: two ways to learn, with steps and the new blocks, taken on a phone", async ({ browser }) => {
+  test.setTimeout(150_000);
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const name = `QA Two Ways ${randomUUID().slice(0, 6)}`;
+  const slug = `qa-two-ways-${randomUUID().slice(0, 8)}`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  try {
+    const owner = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ownerId = await signIn(owner);
+    const member = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const memberId = await signIn(member);
+    const [org] = await sql`INSERT INTO organisations(slug, name, plan, seats, status, created_by)
+      VALUES(${slug}, ${name}, 'platform', 3, 'test', ${ownerId}) RETURNING id`;
+    await sql`INSERT INTO organisation_members(org_id, user_id, role) VALUES(${org.id}, ${ownerId}, 'owner'), (${org.id}, ${memberId}, 'member')`;
+
+    const page = await owner.newPage();
+    await page.goto(`/org/${slug}`);
+    await page.getByRole("navigation", { name: "Organisation" }).getByRole("link", { name: "Courses" }).click();
+    await page.getByLabel("Course title").fill("Scams and AI");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByText(/Course created/)).toBeVisible();
+    await page.getByLabel("New lesson title").fill("Is it really your bank?");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await expect(page.getByText(/Lesson added/)).toBeVisible();
+
+    // Three tabs; empty ones are hidden from learners.
+    const tabs = page.getByRole("tablist", { name: "Parts of the lesson" });
+    await expect(tabs.getByRole("tab")).toHaveText([/Watch and listen/, /Read and explore/, /Knowledge check/]);
+    await expect(tabs.getByRole("tab", { name: /Watch and listen/ })).toContainText("Empty: hidden from learners");
+
+    // Watch and listen: a narrated story.
+    await page.getByRole("form", { name: "Add to Watch and listen" }).getByRole("button", { name: /^Narrated story/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
+    const story = page.getByRole("listitem", { name: "Block 1: Narrated story" });
+    await story.getByLabel("Story title").fill("Amaka's text message");
+    await story.getByRole("listitem", { name: "Scene 1" }).getByLabel(/^Script/).fill("Amaka gets a text that says it's from her bank.");
+    await story.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+    await expect(tabs.getByRole("tab", { name: /Watch and listen/ })).toContainText("1 block");
+
+    // Read and explore: four steps, then a new block in each.
+    await tabs.getByRole("tab", { name: /Read and explore/ }).click();
+    await page.getByRole("button", { name: "Add four steps" }).click();
+    await expect(page.getByText(/Four steps added/)).toBeVisible();
+    await expect(page.getByRole("listitem", { name: /^Block \d+: Step$/ })).toHaveCount(4);
+    await expect(tabs.getByRole("tab", { name: /Read and explore/ })).toContainText("4 steps");
+    const addAfter = async (n: number, kind: RegExp) => {
+      const block = page.getByRole("listitem", { name: new RegExp(`^Block ${n}: `) });
+      await block.getByText("+ Add a block here").click();
+      await block.getByRole("form", { name: `Add a block after block ${n}` }).getByRole("button", { name: kind }).click();
+      await expect(page.getByText("Block added.")).toBeVisible();
+    };
+
+    await addAfter(1, /^AI reply/);
+    const ai = page.getByRole("listitem", { name: "Block 2: AI reply" });
+    await ai.getByLabel("What they ask").fill("Is this text from my bank real?");
+    await ai.getByLabel(/^The AI tool's reply/).fill("I can't tell from here. Call your bank on the number on your card.");
+    await ai.getByLabel(/^What to notice/).fill("It doesn't guess. It sends you to a source you trust.");
+    await ai.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(3, /^Spot the mistakes/);
+    const spot = page.getByRole("listitem", { name: "Block 4: Spot the mistakes" });
+    await spot.getByLabel(/^Instruction/).fill("This message has a mistake. Tap it.");
+    await spot.getByLabel(/^Text with mistakes/).fill("Your account is locked. [Reply with your PIN to unlock it.|Banks never ask for your PIN.] Thank you.");
+    await spot.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(5, /^Put it in order/);
+    const order = page.getByRole("listitem", { name: "Block 6: Put it in order" });
+    await order.getByLabel(/^Instruction/).fill("Put these steps in order.");
+    await order.getByLabel(/^Cards, in the right order/).fill("Stop\nCheck who sent it\nAsk someone you trust");
+    await order.getByLabel(/^Explanation/).fill("Stop first, then check, then ask.");
+    await order.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(7, /^Explore a picture/);
+    const pic = page.getByRole("listitem", { name: "Block 8: Explore a picture" });
+    await pic.getByLabel(/^Instruction/).fill("Tap each number to see a warning sign.");
+    await pic.getByLabel(/^Describe the picture/).fill("A text message on a phone screen");
+    await pic.getByLabel("Choose a file for Picture").setInputFiles({ name: "phone.png", mimeType: "image/png", buffer: png });
+    await pic.locator(".cursor-crosshair").click({ position: { x: 60, y: 40 } });
+    const point = pic.getByRole("listitem", { name: "Point 1" });
+    await expect(point.getByLabel("Name")).toBeFocused();
+    await point.getByLabel("Name").fill("Sender");
+    await point.getByLabel("What learners find out").fill("Banks text from a short number, not a mobile number.");
+    await pic.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // A block can move to the other tab.
+    await addAfter(8, /^Tip or note/);
+    await page.getByRole("listitem", { name: "Block 9: Tip or note" }).getByRole("button", { name: /Move to Watch and listen/ }).click();
+    await expect(page.getByText("Block moved to Watch and listen.")).toBeVisible();
+    await tabs.getByRole("tab", { name: /Watch and listen/ }).click();
+    await page.getByRole("listitem", { name: "Block 2: Tip or note" }).getByRole("button", { name: "Remove block 2" }).click();
+    await expect(page.getByText("Block removed.")).toBeVisible();
+
+    // The knowledge check is the third tab, and the tabs work from the keyboard.
+    await tabs.getByRole("tab", { name: /Watch and listen/ }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tabs.getByRole("tab", { name: /Knowledge check/ })).toHaveAttribute("aria-selected", "true");
+    const check = page.locator("#check");
+    await check.getByLabel("Question", { exact: true }).fill("A text asks for your PIN. What do you do?");
+    await check.getByLabel("Answer 1", { exact: true }).fill("Call the bank on the number on your card");
+    await check.getByLabel("Answer 2", { exact: true }).fill("Reply quickly");
+    await check.getByLabel("Answer 1 is the right one").check();
+    await check.getByLabel(/^Explanation/).fill("Check through a number you already trust.");
+    await check.getByRole("button", { name: "Save all questions" }).click();
+    await expect(page.getByText("Knowledge check saved.")).toBeVisible();
+
+    // The preview shows the two ways too.
+    await page.getByRole("link", { name: "Preview this lesson" }).click();
+    await expect(page.getByRole("heading", { name: "Watch or read: both cover the same ideas" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("link", { name: "Back to editing" }).click();
+    await page.getByRole("link", { name: "← Back to the course" }).click();
+    await page.getByLabel(/Published: learners can see it/).check();
+    await page.getByRole("button", { name: "Save course" }).click();
+    await expect(page.getByText(/Course published/)).toBeVisible();
+    const courseLink = (await page.getByRole("link", { name: "Open as a learner" }).getAttribute("href"))!;
+
+    // A member takes it on a phone.
+    const m = await member.newPage();
+    await m.goto(courseLink);
+    await m.getByRole("link", { name: /Start the course/ }).click();
+    await expect(m.getByRole("heading", { name: "Is it really your bank?", level: 1 })).toBeVisible();
+    await expect(m.getByText("Step 1 · Learn it")).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Watch & Listen/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toContainText("Interactive guide · 4 short steps");
+    await expect(m.getByText("Amaka gets a text that says it's from her bank.").first()).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Prefer reading? Switch to Read & Explore" }).click();
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toHaveAttribute("aria-pressed", "true");
+
+    // Step 1: the AI reply types itself out.
+    await expect(m.getByRole("heading", { name: "The big idea", level: 3 })).toBeVisible();
+    await expect(m.getByText("Asking AI assistant")).toBeVisible();
+    await expect(m.getByRole("button", { name: "↻ Play the reply again" })).toBeVisible({ timeout: 10_000 });
+    await expect(m.getByText("Call your bank on the number on your card.", { exact: false }).last()).toBeVisible();
+    await expect(m.getByText("It doesn't guess. It sends you to a source you trust.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 2: spot the mistake.
+    await expect(m.getByRole("heading", { name: "See it in action", level: 3 })).toBeFocused();
+    await m.getByRole("button", { name: "Reply with your PIN to unlock it." }).click();
+    await m.getByRole("button", { name: "Thank you." }).click();
+    await m.getByRole("button", { name: "Thank you." }).press("Enter");
+    await m.getByRole("button", { name: "Check what I found" }).click();
+    await expect(m.getByText("You found 1 of 1 mistake.")).toBeVisible();
+    await expect(m.getByText("Banks never ask for your PIN.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 3: put it in order. The cards start mixed up.
+    await expect(m.getByRole("heading", { name: "Try it yourself", level: 3 })).toBeVisible();
+    await m.getByRole("button", { name: "Check the order" }).click();
+    await expect(m.getByText(/of 3 in the right place/)).toBeVisible();
+    await m.getByRole("button", { name: "Show me the right order" }).click();
+    await m.getByRole("button", { name: "Check the order" }).click();
+    await expect(m.getByText("All in the right order. Well done.")).toBeVisible();
+    await expect(m.getByText("Stop first, then check, then ask.")).toBeVisible();
+    // ↓ moves a card, and focus stays with it.
+    await m.getByRole("button", { name: 'Move "Stop" down' }).click();
+    await expect(m.getByRole("button", { name: 'Move "Stop" down' })).toBeFocused();
+    await expect(m.getByRole("listitem").filter({ hasText: "Stop" }).locator("span").first()).toHaveText("2");
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 4: explore the picture.
+    await expect(m.getByRole("heading", { name: "Think about it", level: 3 })).toBeVisible();
+    await expect(m.getByText("0 of 1 points explored")).toBeVisible();
+    await m.getByRole("button", { name: "Point 1: Sender" }).click();
+    await expect(m.getByText("Banks text from a short number, not a mobile number.").first()).toBeVisible();
+    await expect(m.getByText("1 of 1 points explored")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // The browser remembers the place.
+    await m.reload();
+    await expect(m.getByRole("heading", { name: "Think about it", level: 3 })).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toHaveAttribute("aria-pressed", "true");
+
+    // Then Step 2: the knowledge check.
+    await m.getByRole("link", { name: "Take the knowledge check" }).click();
+    await expect(m.getByText("Step 2 · Check it")).toBeVisible();
+    await m.getByRole("button", { name: "Open the knowledge check" }).click();
+    await m.getByLabel("Call the bank on the number on your card").check();
+    await m.getByRole("button", { name: "Submit knowledge check" }).click();
+    await expect(m.getByText("Knowledge check passed", { exact: true })).toBeVisible();
     await owner.close();
     await member.close();
   } finally {

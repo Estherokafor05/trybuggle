@@ -10,16 +10,22 @@ import {
   BLOCK_GROUPS,
   BLOCK_HINTS,
   BLOCK_KINDS,
+  MAX_MISTAKES,
   MAX_OPTIONS,
+  MAX_ORDER,
+  MAX_POINTS,
   MAX_SCENES,
   type BlockKind,
 } from "@/server/builder";
 import { ComputerOnly } from "@/components/ComputerNotice";
 import { ActionForm } from "./ActionForm";
-import { LessonBlocks } from "./LessonBlocks";
+import { EditorTabs } from "./EditorTabs";
+import { LessonContent } from "./LessonBlocks";
 import { MediaUpload } from "./MediaUpload";
 import { SortableBlocks } from "./SortableBlocks";
 import { StoryEditor } from "./StoryEditor";
+import { PictureEditor } from "./PictureEditor";
+import { pointsOf } from "@/lib/builder-blocks";
 
 export const builderNotices: Record<string, string> = {
   "course-created":
@@ -40,6 +46,10 @@ export const builderNotices: Record<string, string> = {
   "block-duplicated": "Block copied. The copy is just below the original.",
   "template-added":
     "Parts added: Watch, Learn, Try it and Reflect. Add blocks to each one.",
+  "steps-added":
+    "Four steps added to Read and explore. Rename them and add blocks to each one.",
+  "block-to-watch": "Block moved to Watch and listen.",
+  "block-to-explore": "Block moved to Read and explore.",
   "check-saved": "Knowledge check saved.",
   "check-removed": "Knowledge check removed.",
 };
@@ -566,11 +576,13 @@ type Lesson = {
   summary: string;
   minutes: number;
   section: string;
+  layout: "one" | "two";
   blocks: {
     id: string;
     kind: BlockKind;
     type: string;
     data: Record<string, string>;
+    route: "watch" | "explore" | null;
   }[];
 };
 type Question = {
@@ -622,18 +634,35 @@ function Palette({
   fields,
   after,
   title,
+  route,
 }: {
   fields: Record<string, string>;
   after?: string;
   title: string;
+  /** In a two-tab lesson: which tab the block goes in. */
+  route?: "watch" | "explore";
 }) {
+  // In a two-tab lesson, steps are added with "Add a step", and Watch and
+  // listen offers its own blocks first.
+  const groups = route
+    ? BLOCK_GROUPS.filter((g) => g.label !== "Structure").sort(
+        (a, b) =>
+          Number(route === "watch" && b.label === "Watch and listen") -
+          Number(route === "watch" && a.label === "Watch and listen"),
+      )
+    : BLOCK_GROUPS;
   return (
     <ActionForm
-      fields={{ ...fields, op: "block.add", ...(after ? { after } : {}) }}
+      fields={{
+        ...fields,
+        op: "block.add",
+        ...(after ? { after } : {}),
+        ...(route ? { route } : {}),
+      }}
       label={title}
       className="grid gap-4"
     >
-      {BLOCK_GROUPS.map((g) => (
+      {groups.map((g) => (
         <fieldset key={g.label} className="grid gap-2">
           <legend className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-muted">
             {g.label}
@@ -662,6 +691,137 @@ function Palette({
   );
 }
 
+type LessonBlock = Lesson["blocks"][number];
+
+/** One block in the editor: its fields, and buttons to move, copy and remove it. */
+function BlockCard({
+  b,
+  i,
+  f,
+  actor,
+  courseId,
+  partLabel,
+  route,
+  stepNo,
+}: {
+  /** In Read and explore, which step a step block starts. */
+  stepNo?: number;
+  b: LessonBlock;
+  i: number;
+  f: Record<string, string>;
+  actor: string;
+  courseId: string;
+  /** "Part 2: Learn", or "Step 2: Try it" in Read and explore. */
+  partLabel?: string;
+  route?: "watch" | "explore";
+}) {
+  const isPart = b.kind === "part";
+  const name = isPart && route === "explore" ? `Step ${stepNo}` : BLOCK_KINDS[b.kind];
+  return (
+    <article
+      className={`${isPart ? "rounded-3xl border-2 border-hero-lavender bg-white p-4 shadow-[0_1px_2px_rgba(23,36,60,0.04)] sm:p-5" : card} grid gap-3`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 className="min-w-0 font-bold">
+          {i + 1}. {name}
+          {partLabel && (
+            <span className="font-normal text-muted"> · {partLabel}</span>
+          )}
+        </h3>
+        <div className="flex flex-wrap gap-1">
+          <Move
+            fields={{ ...f, op: "block.move", block: b.id }}
+            what={`block ${i + 1}`}
+          />
+          <ActionForm fields={{ ...f, op: "block.duplicate", block: b.id }}>
+            <button type="submit" className={small}>
+              Duplicate<span className="sr-only"> block {i + 1}</span>
+            </button>
+          </ActionForm>
+          {route && !isPart && (
+            <ActionForm fields={{ ...f, op: "block.tab", block: b.id }}>
+              <button type="submit" className={small}>
+                Move to {route === "watch" ? "Read and explore" : "Watch and listen"}
+                <span className="sr-only"> (block {i + 1})</span>
+              </button>
+            </ActionForm>
+          )}
+          <ActionForm fields={{ ...f, op: "block.delete", block: b.id }}>
+            <button type="submit" className={small}>
+              Remove<span className="sr-only"> block {i + 1}</span>
+            </button>
+          </ActionForm>
+        </div>
+      </div>
+      <ActionForm
+        fields={{ ...f, op: "block.save", block: b.id }}
+        autosave="block.autosave"
+        className="grid gap-3"
+      >
+        <BlockFields
+          kind={b.kind}
+          data={b.data}
+          actor={actor}
+          course={courseId}
+          step={isPart && route === "explore"}
+        />
+        <button type="submit" className={`${outline} justify-self-start`}>
+          Save block
+        </button>
+      </ActionForm>
+      <details className="group">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-navy">
+          + Add a block here
+          <span className="sr-only"> (after block {i + 1})</span>
+        </summary>
+        <div className="mt-2 rounded-2xl bg-canvas p-3">
+          <Palette
+            fields={f}
+            after={b.id}
+            route={route}
+            title={`Add a block after block ${i + 1}`}
+          />
+        </div>
+      </details>
+    </article>
+  );
+}
+
+/** The blocks of a lesson, or of one tab, ready for drag and drop. */
+function blockItems(
+  blocks: LessonBlock[],
+  props: { f: Record<string, string>; actor: string; courseId: string },
+  route?: "watch" | "explore",
+) {
+  let partNo = 0;
+  return blocks.map((b, i) => {
+    if (b.kind === "part") partNo++;
+    const partLabel =
+      b.kind === "part" && b.data.title
+        ? route === "explore"
+          ? b.data.title
+          : `Part ${partNo}: ${b.data.title}`
+        : undefined;
+    return {
+      id: b.id,
+      label: `Block ${i + 1}: ${b.kind === "part" && route === "explore" ? "Step" : BLOCK_KINDS[b.kind]}`,
+      node: (
+        <BlockCard
+          b={b}
+          i={i}
+          {...props}
+          partLabel={partLabel}
+          route={route}
+          stepNo={partNo}
+        />
+      ),
+    };
+  });
+}
+
+const count = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
 export function LessonEditorView({
   actor,
   base,
@@ -679,77 +839,203 @@ export function LessonEditorView({
 }) {
   const f = { actor, course: courseId, item: lesson.id };
   const lessonBase = `${base}/${courseId}/lessons/${lesson.id}`;
-  let partNo = 0;
-  const items = lesson.blocks.map((b, i) => {
-    const what = `Block ${i + 1}: ${BLOCK_KINDS[b.kind]}`;
-    const isPart = b.kind === "part";
-    if (isPart) partNo++;
-    return {
-      id: b.id,
-      label: what,
-      node: (
-        <article
-          className={`${isPart ? "rounded-3xl border-2 border-hero-lavender bg-white p-4 shadow-[0_1px_2px_rgba(23,36,60,0.04)] sm:p-5" : card} grid gap-3`}
+  const two = lesson.layout === "two";
+  const props = { f, actor, courseId };
+
+  const check = (
+    <>
+      <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
+        {two
+          ? "Optional. Learners take it after Watch and listen or Read and explore, as Step 2. "
+          : "Optional. "}
+        With a check, learners must get 70% or more right to finish the
+        lesson, and they can ask Buggle why an answer is right or wrong.
+        Without one, they press &quot;Mark as done&quot;. Leave the boxes
+        empty if this lesson doesn&apos;t need a check.
+      </p>
+      <QuestionEditor
+        id={lesson.id}
+        checkKey=""
+        questions={questions}
+        action={builderAction}
+        fields={{ ...f, op: "check.save" }}
+      />
+      {questions.length > 0 && (
+        <Confirmed
+          summary="Remove the knowledge check"
+          fields={{ ...f, op: "check.remove" }}
+          action="Remove check"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="min-w-0 font-bold">
-              {i + 1}. {BLOCK_KINDS[b.kind]}
-              {isPart && b.data.title && (
-                <span className="font-normal text-muted">
-                  {" "}
-                  · Part {partNo}: {b.data.title}
-                </span>
-              )}
+          Learners will finish this lesson by pressing &quot;Mark as done&quot;
+          instead. Their past results are deleted.
+        </Confirmed>
+      )}
+    </>
+  );
+
+  let content: ReactNode;
+  if (!two) {
+    const items = blockItems(lesson.blocks, props);
+    content = (
+      <>
+        <section id="blocks" aria-labelledby="blocks-title" className="grid gap-3">
+          <h2 id="blocks-title" className="text-lg font-bold">
+            What&apos;s in the lesson
+          </h2>
+          <p className="-mt-1 max-w-[70ch] text-sm leading-relaxed text-muted">
+            Learners see these blocks from top to bottom. Changes save as you
+            type. Drag a block by ⠿ to move it, or use ↑ and ↓. Use &quot;Lesson
+            part&quot; blocks to split the lesson into parts like Watch, Learn
+            and Try it.
+          </p>
+          <StorageNote storage={storage} admin={actor === "admin"} />
+          {items.length ? (
+            <SortableBlocks fields={f} items={items} />
+          ) : (
+            <div className="rounded-3xl bg-hero-lavender p-5">
+              <p className="font-bold">Start with the usual parts?</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink">
+                Adds four parts: Watch, Learn, Try it and Reflect. Then add
+                blocks to each one. You can rename or remove parts later.
+              </p>
+              <ActionForm fields={{ ...f, op: "lesson.template" }} className="mt-3">
+                <button type="submit" className={button}>
+                  Add Watch, Learn, Try it and Reflect
+                </button>
+              </ActionForm>
+            </div>
+          )}
+          <section aria-labelledby="add-block-title" className={card}>
+            <h3 id="add-block-title" className="mb-3 font-bold">
+              {items.length ? "Add a block at the end" : "Or add your first block"}
             </h3>
-            <div className="flex flex-wrap gap-1">
-              <Move
-                fields={{ ...f, op: "block.move", block: b.id }}
-                what={`block ${i + 1}`}
-              />
-              <ActionForm fields={{ ...f, op: "block.duplicate", block: b.id }}>
-                <button type="submit" className={small}>
-                  Duplicate<span className="sr-only"> block {i + 1}</span>
-                </button>
-              </ActionForm>
-              <ActionForm fields={{ ...f, op: "block.delete", block: b.id }}>
-                <button type="submit" className={small}>
-                  Remove<span className="sr-only"> block {i + 1}</span>
-                </button>
-              </ActionForm>
-            </div>
-          </div>
-          <ActionForm
-            fields={{ ...f, op: "block.save", block: b.id }}
-            autosave="block.autosave"
-            className="grid gap-3"
-          >
-            <BlockFields
-              kind={b.kind}
-              data={b.data}
-              actor={actor}
-              course={courseId}
-            />
-            <button type="submit" className={`${outline} justify-self-start`}>
-              Save block
-            </button>
-          </ActionForm>
-          <details className="group">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-navy">
-              + Add a block here
-              <span className="sr-only"> (after block {i + 1})</span>
-            </summary>
-            <div className="mt-2 rounded-2xl bg-canvas p-3">
-              <Palette
-                fields={f}
-                after={b.id}
-                title={`Add a block after block ${i + 1}`}
-              />
-            </div>
-          </details>
-        </article>
-      ),
-    };
-  });
+            <Palette fields={f} title="Add a block" />
+          </section>
+        </section>
+        <section id="check" aria-labelledby="check-title" className="grid gap-4">
+          <h2 id="check-title" className="text-lg font-bold">
+            Knowledge check
+          </h2>
+          {check}
+        </section>
+      </>
+    );
+  } else {
+    const watch = lesson.blocks.filter((b) => b.route === "watch");
+    const explore = lesson.blocks.filter((b) => b.route !== "watch");
+    const steps = explore.filter((b) => b.kind === "part").length;
+    const loose = explore.findIndex((b) => b.kind === "part");
+    const watchItems = blockItems(watch, props, "watch");
+    const exploreItems = blockItems(explore, props, "explore");
+    content = (
+      <section id="blocks" aria-labelledby="blocks-title" className="grid gap-3">
+        <h2 id="blocks-title" className="text-lg font-bold">
+          What&apos;s in the lesson
+        </h2>
+        <p className="-mt-1 max-w-[70ch] text-sm leading-relaxed text-muted">
+          Two ways to learn the same ideas, like the Essentials lessons.
+          Learners choose: <b>Watch and listen</b> (a narrated story, video or
+          recording) or <b>Read and explore</b> (short steps, one at a time).
+          Then the knowledge check. Leave a tab empty and learners only see the
+          other one. Changes save as you type; drag a block by ⠿ to move it.
+        </p>
+        <StorageNote storage={storage} admin={actor === "admin"} />
+        <EditorTabs
+          lesson={lesson.id}
+          tabs={[
+            {
+              id: "watch",
+              label: "Watch and listen",
+              detail: watch.length ? count(watch.length, "block", "blocks") : "Empty: hidden from learners",
+              node: (
+                <>
+                  <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
+                    For learners who&apos;d rather watch or listen. Usually one
+                    narrated story or video that covers the whole lesson.
+                  </p>
+                  {watchItems.length ? (
+                    <SortableBlocks fields={{ ...f, route: "watch" }} items={watchItems} />
+                  ) : (
+                    <p className="rounded-3xl bg-hero-lavender p-5 text-sm leading-relaxed text-ink">
+                      <b>Nothing here yet.</b> Add a narrated story, a video or
+                      a recording below. While this tab is empty, learners only
+                      see Read and explore.
+                    </p>
+                  )}
+                  <section aria-labelledby="add-watch-title" className={card}>
+                    <h3 id="add-watch-title" className="mb-3 font-bold">
+                      Add to Watch and listen
+                    </h3>
+                    <Palette fields={f} route="watch" title="Add to Watch and listen" />
+                  </section>
+                </>
+              ),
+            },
+            {
+              id: "explore",
+              label: "Read and explore",
+              detail: steps ? count(steps, "step", "steps") : explore.length ? count(explore.length, "block", "blocks") : "Empty: hidden from learners",
+              node: (
+                <>
+                  <p className="max-w-[70ch] text-sm leading-relaxed text-muted">
+                    Learners see one step at a time, with Back and Continue.
+                    Each step starts with a <b>Step</b> block; put any blocks
+                    under it: explanations, AI replies, Spot the mistakes, Put
+                    it in order, Explore a picture and more.
+                  </p>
+                  {loose > 0 && (
+                    <p className="rounded-2xl bg-peach p-3 text-sm leading-relaxed text-ink">
+                      The blocks above the first step are shown as a step
+                      called &quot;Getting started&quot;.
+                    </p>
+                  )}
+                  {exploreItems.length ? (
+                    <SortableBlocks fields={{ ...f, route: "explore" }} items={exploreItems} />
+                  ) : (
+                    <div className="rounded-3xl bg-hero-lavender p-5">
+                      <p className="font-bold">Start with four steps?</p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink">
+                        Adds: The big idea, See it in action, Try it yourself
+                        and Think about it. Rename or remove them later.
+                      </p>
+                      <ActionForm fields={{ ...f, op: "lesson.template" }} className="mt-3">
+                        <button type="submit" className={button}>
+                          Add four steps
+                        </button>
+                      </ActionForm>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <ActionForm fields={{ ...f, op: "block.add", kind: "part", route: "explore" }}>
+                      <button type="submit" className={button}>
+                        + Add a step
+                      </button>
+                    </ActionForm>
+                  </div>
+                  <section aria-labelledby="add-explore-title" className={card}>
+                    <h3 id="add-explore-title" className="mb-3 font-bold">
+                      Add a block at the end of the last step
+                    </h3>
+                    <Palette fields={f} route="explore" title="Add to Read and explore" />
+                  </section>
+                </>
+              ),
+            },
+            {
+              id: "check",
+              label: "Knowledge check",
+              detail: questions.length ? count(questions.length, "question", "questions") : "None: learners mark it done",
+              node: (
+                <section id="check" aria-label="Knowledge check" className="grid gap-4">
+                  {check}
+                </section>
+              ),
+            },
+          ]}
+        />
+      </section>
+    );
+  }
 
   return (
     <ComputerOnly
@@ -816,6 +1102,47 @@ export function LessonEditorView({
                     className={input}
                   />
                 </label>
+                <fieldset className="grid gap-2">
+                  <legend className="mb-1 text-sm font-semibold">
+                    How learners learn
+                  </legend>
+                  {[
+                    {
+                      v: "two",
+                      t: "Two ways to learn",
+                      d: "Watch and listen, or Read and explore step by step, then the knowledge check. Like the Essentials lessons.",
+                    },
+                    {
+                      v: "one",
+                      t: "One page",
+                      d: "Every block on one page, from top to bottom.",
+                    },
+                  ].map((o) => (
+                    <label
+                      key={o.v}
+                      className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 hover:bg-canvas"
+                    >
+                      <input
+                        type="radio"
+                        name="layout"
+                        value={o.v}
+                        defaultChecked={lesson.layout === o.v}
+                        className="mt-1 size-5 accent-brand"
+                      />
+                      <span>
+                        <span className="block font-semibold">{o.t}</span>
+                        <span className="block text-sm text-muted">{o.d}</span>
+                      </span>
+                    </label>
+                  ))}
+                  {!two && lesson.blocks.length > 0 && (
+                    <p className="text-sm text-muted">
+                      Switching to two ways puts stories, videos and recordings
+                      in Watch and listen, and everything else in Read and
+                      explore, where each part becomes a step.
+                    </p>
+                  )}
+                </fieldset>
                 <button
                   type="submit"
                   className={`${button} justify-self-start`}
@@ -825,83 +1152,7 @@ export function LessonEditorView({
               </ActionForm>
             </section>
 
-            <section
-              id="blocks"
-              aria-labelledby="blocks-title"
-              className="grid gap-3"
-            >
-              <h2 id="blocks-title" className="text-lg font-bold">
-                What&apos;s in the lesson
-              </h2>
-              <p className="-mt-1 max-w-[70ch] text-sm leading-relaxed text-muted">
-                Learners see these blocks from top to bottom. Changes save as
-                you type. Drag a block by ⠿ to move it, or use ↑ and ↓. Use
-                &quot;Lesson part&quot; blocks to split the lesson into parts
-                like Watch, Learn and Try it.
-              </p>
-              <StorageNote storage={storage} admin={actor === "admin"} />
-              {items.length ? (
-                <SortableBlocks fields={f} items={items} />
-              ) : (
-                <div className="rounded-3xl bg-hero-lavender p-5">
-                  <p className="font-bold">Start with the usual parts?</p>
-                  <p className="mt-1 text-sm leading-relaxed text-ink">
-                    Adds four parts: Watch, Learn, Try it and Reflect. Then add
-                    blocks to each one. You can rename or remove parts later.
-                  </p>
-                  <ActionForm
-                    fields={{ ...f, op: "lesson.template" }}
-                    className="mt-3"
-                  >
-                    <button type="submit" className={button}>
-                      Add Watch, Learn, Try it and Reflect
-                    </button>
-                  </ActionForm>
-                </div>
-              )}
-              <section aria-labelledby="add-block-title" className={card}>
-                <h3 id="add-block-title" className="mb-3 font-bold">
-                  {items.length
-                    ? "Add a block at the end"
-                    : "Or add your first block"}
-                </h3>
-                <Palette fields={f} title="Add a block" />
-              </section>
-            </section>
-
-            <section
-              id="check"
-              aria-labelledby="check-title"
-              className="grid gap-4"
-            >
-              <h2 id="check-title" className="text-lg font-bold">
-                Knowledge check
-              </h2>
-              <p className="-mt-2 max-w-[70ch] text-sm leading-relaxed text-muted">
-                Optional. With a check, learners must get 70% or more right to
-                finish the lesson, and they can ask Buggle why an answer is
-                right or wrong. Without one, they press &quot;Mark as
-                done&quot;. Leave the boxes empty if this lesson doesn&apos;t
-                need a check.
-              </p>
-              <QuestionEditor
-                id={lesson.id}
-                checkKey=""
-                questions={questions}
-                action={builderAction}
-                fields={{ ...f, op: "check.save" }}
-              />
-              {questions.length > 0 && (
-                <Confirmed
-                  summary="Remove the knowledge check"
-                  fields={{ ...f, op: "check.remove" }}
-                  action="Remove check"
-                >
-                  Learners will finish this lesson by pressing &quot;Mark as
-                  done&quot; instead. Their past results are deleted.
-                </Confirmed>
-              )}
-            </section>
+            {content}
 
             <Confirmed
               summary="Delete this lesson"
@@ -927,7 +1178,13 @@ export function LessonEditorView({
               >
                 Live preview: what learners see
               </p>
-              <LessonBlocks blocks={lesson.blocks} idPrefix="preview-" />
+              <LessonContent
+                blocks={lesson.blocks}
+                layout={lesson.layout}
+                idPrefix="preview-"
+                heading="h3"
+                next={{ href: "#check", label: "Then the knowledge check" }}
+              />
             </div>
           </aside>
         </div>
@@ -1001,19 +1258,212 @@ function BlockFields({
   data,
   actor,
   course,
+  step = false,
 }: {
   kind: BlockKind;
   data: Record<string, string>;
   actor: string;
   course: string;
+  /** A "Lesson part" that starts a step of Read and explore. */
+  step?: boolean;
 }) {
   switch (kind) {
+    case "ai_reply":
+      return (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={label}>
+              Who is asking{" "}
+              <span className={lineHint}>e.g. You, Amaka</span>
+              <input
+                name="asker"
+                maxLength={40}
+                defaultValue={data.asker ?? "You"}
+                className={input}
+              />
+            </label>
+            <label className={label}>
+              AI tool{" "}
+              <span className={lineHint}>e.g. AI assistant, ChatGPT</span>
+              <input
+                name="tool"
+                maxLength={40}
+                defaultValue={data.tool ?? "AI assistant"}
+                className={input}
+              />
+            </label>
+          </div>
+          <label className={label}>
+            What they ask
+            <textarea
+              name="prompt"
+              rows={2}
+              maxLength={1500}
+              defaultValue={data.prompt ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            The AI tool&apos;s reply{" "}
+            <span className={lineHint}>
+              It types itself out for learners, like a real AI tool.
+            </span>
+            <textarea
+              name="reply"
+              rows={6}
+              maxLength={6000}
+              defaultValue={data.reply ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            What to notice (optional){" "}
+            <span className={lineHint}>
+              Shown under the reply, e.g. what it got right or wrong.
+            </span>
+            <textarea
+              name="note"
+              rows={2}
+              maxLength={800}
+              defaultValue={data.note ?? ""}
+              className={input}
+            />
+          </label>
+        </>
+      );
+    case "order":
+      return (
+        <>
+          <label className={label}>
+            Instruction{" "}
+            <span className={lineHint}>
+              e.g. Put the steps of checking a message in order.
+            </span>
+            <textarea
+              name="prompt"
+              rows={2}
+              maxLength={500}
+              defaultValue={data.prompt ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Cards, in the right order{" "}
+            <span className={lineHint}>
+              One on each line, 3 to {MAX_ORDER}. Learners see them mixed up.
+            </span>
+            <textarea
+              name="items"
+              rows={5}
+              maxLength={2400}
+              defaultValue={data.items ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Explanation (optional){" "}
+            <span className={lineHint}>Shown when the order is right.</span>
+            <textarea
+              name="explanation"
+              rows={2}
+              maxLength={800}
+              defaultValue={data.explanation ?? ""}
+              className={input}
+            />
+          </label>
+        </>
+      );
+    case "spot":
+      return (
+        <>
+          <label className={label}>
+            Instruction{" "}
+            <span className={lineHint}>
+              e.g. This AI answer has 2 mistakes. Tap them.
+            </span>
+            <textarea
+              name="prompt"
+              rows={2}
+              maxLength={500}
+              defaultValue={data.prompt ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Text with mistakes{" "}
+            <span className={lineHint}>
+              Write each mistake as [wrong words|why it&apos;s wrong]. Up to{" "}
+              {MAX_MISTAKES}. Learners don&apos;t see the brackets.
+            </span>
+            <textarea
+              name="text"
+              rows={6}
+              maxLength={4000}
+              defaultValue={
+                data.text ??
+                "The Eiffel Tower is in Paris. [It was built in 1999.|It was finished in 1889. AI tools can state wrong dates confidently.]"
+              }
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Explanation (optional){" "}
+            <span className={lineHint}>Shown after learners check.</span>
+            <textarea
+              name="explanation"
+              rows={2}
+              maxLength={800}
+              defaultValue={data.explanation ?? ""}
+              className={input}
+            />
+          </label>
+        </>
+      );
+    case "hotspots":
+      return (
+        <>
+          <label className={label}>
+            Instruction (optional){" "}
+            <span className={lineHint}>
+              e.g. Tap each number to see the signs of a fake message.
+            </span>
+            <input
+              name="title"
+              maxLength={160}
+              defaultValue={data.title ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Describe the picture{" "}
+            <span className={lineHint}>For people who can&apos;t see it.</span>
+            <input
+              name="alt"
+              maxLength={300}
+              defaultValue={data.alt ?? ""}
+              className={input}
+            />
+          </label>
+          <PictureEditor
+            actor={actor}
+            course={course}
+            mediaId={data.mediaId ?? ""}
+            alt={data.alt ?? ""}
+            points={pointsOf(data.points)}
+            max={MAX_POINTS}
+          />
+        </>
+      );
     case "part":
       return (
         <>
           <label className={label}>
-            Part name{" "}
-            <span className={lineHint}>e.g. Watch, Learn, Try it, Reflect</span>
+            {step ? "Step name" : "Part name"}{" "}
+            <span className={lineHint}>
+              {step
+                ? "e.g. The big idea, Try it yourself"
+                : "e.g. Watch, Learn, Try it, Reflect"}
+            </span>
             <input
               name="title"
               maxLength={80}
@@ -1024,7 +1474,7 @@ function BlockFields({
           <label className={label}>
             Introduction (optional){" "}
             <span className={lineHint}>
-              One or two sentences about this part.
+              One or two sentences about this {step ? "step" : "part"}.
             </span>
             <textarea
               name="intro"
@@ -1663,6 +2113,7 @@ export function LessonPreviewView({
   minutes,
   blocks,
   questions,
+  layout = "one",
   heading: Heading = "h1",
 }: {
   heading?: "h1" | "h2";
@@ -1670,8 +2121,14 @@ export function LessonPreviewView({
   title: string;
   summary: string;
   minutes: number;
-  blocks: { id: string; type: string; data: Record<string, string> }[];
+  blocks: {
+    id: string;
+    type: string;
+    data: Record<string, string>;
+    route?: string | null;
+  }[];
   questions: number;
+  layout?: "one" | "two";
 }) {
   return (
     <div className="grid gap-6">
@@ -1699,8 +2156,24 @@ export function LessonPreviewView({
           </p>
         )}
       </header>
-      <LessonBlocks blocks={blocks} />
-      <p className="rounded-3xl border border-line bg-white p-5 text-ink">
+      <LessonContent
+        blocks={blocks}
+        layout={layout}
+        heading={Heading === "h1" ? "h2" : "h3"}
+        next={{
+          href: "#after-lesson",
+          label: questions ? "Take the knowledge check" : "Finish the lesson",
+        }}
+      />
+      <p
+        id="after-lesson"
+        className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 text-ink"
+      >
+        {layout === "two" && (
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.1em] text-navy">
+            Step 2 · {questions ? "Check it" : "Finish"}
+          </span>
+        )}
         {questions
           ? `Then a knowledge check with ${questions} ${questions === 1 ? "question" : "questions"}. Learners need 70% to finish the lesson.`
           : 'Then learners press "Mark as done" to finish the lesson.'}

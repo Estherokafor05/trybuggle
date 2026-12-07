@@ -25,6 +25,7 @@ export default async function BuilderPreviewPage({ params }: Props) {
         minutes={lesson.minutes}
         blocks={blocks}
         questions={check?.questions.length ?? 0}
+        layout={lesson.layout}
       />
     </AdminShell>
   );

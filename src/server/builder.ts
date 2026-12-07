@@ -3,7 +3,9 @@
 // lesson with an optional knowledge check. Buggle Learn admins build courses for
 // everyone; organisations on a Platform plan build courses for their members.
 import { randomBytes } from "node:crypto";
+import type { TransactionSql } from "postgres";
 import { db } from "./database";
+import { MISTAKE } from "@/lib/builder-blocks";
 import { deleteCourseFiles, deleteUnused, mediaBelongs, mediaIdsIn } from "./builder-media";
 
 /** Who is building: a Buggle Learn admin, or an organisation's owner or manager. */
@@ -26,6 +28,10 @@ export const BLOCK_KINDS = {
   question: "Quick question",
   choice: "Your choice",
   sort: "Sort it",
+  order: "Put it in order",
+  spot: "Spot the mistakes",
+  ai_reply: "AI reply",
+  hotspots: "Explore a picture",
   reflection: "Reflection question",
   link: "Link or download",
 } as const;
@@ -48,15 +54,19 @@ export const BLOCK_HINTS: Record<BlockKind, string> = {
   question: "One question with instant feedback (not scored)",
   choice: "\"What would you do?\" with a response to each choice",
   sort: "Learners put each card in one of two groups",
+  order: "Learners put steps or events in the right order",
+  spot: "A text with mistakes for learners to find and tap",
+  ai_reply: "Someone asks an AI tool, and the reply types itself out",
+  hotspots: "A picture with numbered points to tap and learn about",
   reflection: "A question to think about",
   link: "A button to a page or file",
 };
 
 export const BLOCK_GROUPS: { label: string; kinds: BlockKind[] }[] = [
   { label: "Structure", kinds: ["part"] },
-  { label: "Teach", kinds: ["explain", "text", "tip", "steps", "compare", "glossary", "chat"] },
-  { label: "Watch and listen", kinds: ["story", "video", "audio", "image"] },
-  { label: "Do and think", kinds: ["question", "choice", "sort", "reflection"] },
+  { label: "Teach", kinds: ["explain", "text", "tip", "steps", "compare", "glossary", "chat", "ai_reply"] },
+  { label: "Watch and listen", kinds: ["story", "video", "audio", "image", "hotspots"] },
+  { label: "Do and think", kinds: ["question", "choice", "sort", "order", "spot", "reflection"] },
   { label: "Resources", kinds: ["link"] },
 ];
 
@@ -78,6 +88,10 @@ const TYPE_FOR: Record<BlockKind, string> = {
   story: "story_film",
   audio: "audio",
   sort: "sort",
+  order: "order",
+  spot: "spot",
+  ai_reply: "ai_reply",
+  hotspots: "hotspots",
 };
 
 /** The usual shape of a lesson, offered when a lesson is empty. */
@@ -90,6 +104,19 @@ export const LESSON_TEMPLATE = [
 
 /** Up to this many answers in a quick question or choices in "Your choice". */
 export const MAX_OPTIONS = 6;
+/** Up to this many points on a picture in "Explore a picture". */
+export const MAX_POINTS = 8;
+/** Up to this many cards in "Put it in order", and mistakes in "Spot the mistakes". */
+export const MAX_ORDER = 8;
+export const MAX_MISTAKES = 8;
+
+/** A lesson on one page, or with two ways to learn (Watch and listen, Read and explore). */
+export type Layout = "one" | "two";
+export type Route = "watch" | "explore";
+const routeOf = (v: unknown): Route | null => (v === "watch" || v === "explore" ? v : null);
+/** Blocks that go in "Watch and listen" when a one-page lesson gets two tabs. */
+const WATCH_TYPES = ["story_film", "video", "audio"];
+
 
 const clean = (v: unknown, max: number) =>
   typeof v === "string" ? v.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[\p{Cc}]/gu, (c) => (c === "\n" ? c : "")).trim().slice(0, max) : "";
@@ -222,7 +249,7 @@ export async function courseOutlineFor(b: Builder, courseId: string) {
   const [c] = await sql`SELECT id, slug, title, summary, status, kind, is_foundation, free_chapters, catalogue_position FROM courses WHERE id = ${courseId}`;
   const [sections, items] = await Promise.all([
     sql`SELECT id, title, position FROM course_sections WHERE course_id = ${courseId} ORDER BY position`,
-    sql`SELECT i.id, i.section_id, i.slug, i.title, i.position, i.estimated_minutes,
+    sql`SELECT i.id, i.section_id, i.slug, i.title, i.position, i.estimated_minutes, i.layout,
           (SELECT count(*) FROM content_blocks k WHERE k.item_id = i.id)::int AS blocks,
           (SELECT a.question_count FROM assessments a WHERE a.item_id = i.id LIMIT 1) AS questions
         FROM course_items i WHERE i.course_id = ${courseId} ORDER BY i.position`,
@@ -247,6 +274,7 @@ export async function courseOutlineFor(b: Builder, courseId: string) {
           slug: i.slug as string,
           title: i.title as string,
           minutes: i.estimated_minutes as number,
+          layout: i.layout as Layout,
           blocks: i.blocks as number,
           questions: (i.questions as number | null) ?? 0,
         })),
@@ -321,19 +349,46 @@ export async function addItem(b: Builder, sectionId: string, rawTitle: unknown):
   const sql = db();
   const [{ next }] = await sql`SELECT coalesce(max(position), 0) + 1 AS next FROM course_items WHERE section_id = ${sectionId}`;
   const slug = `${slugify(title)}-${randomBytes(2).toString("hex")}`;
-  const [row] = await sql`INSERT INTO course_items(course_id, section_id, position, slug, title, status)
-    VALUES(${course.id}, ${sectionId}, ${next}, ${slug}, ${title}, 'published') RETURNING id`;
+  const [row] = await sql`INSERT INTO course_items(course_id, section_id, position, slug, title, status, layout)
+    VALUES(${course.id}, ${sectionId}, ${next}, ${slug}, ${title}, 'published', 'two') RETURNING id`;
   return { id: row.id as string };
 }
 
-export async function updateItem(b: Builder, itemId: string, input: { title: unknown; summary: unknown; minutes: unknown }): Promise<Fail | { ok: true }> {
+export async function updateItem(
+  b: Builder,
+  itemId: string,
+  input: { title: unknown; summary: unknown; minutes: unknown; layout?: unknown },
+): Promise<Fail | { ok: true }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
   const title = oneLine(input.title, 200);
   const minutes = Number(input.minutes);
   if (title.length < 3) return { error: "Give the lesson a title of at least 3 characters." };
   if (!Number.isInteger(minutes) || minutes < 0 || minutes > 120) return { error: "Time to complete must be 0 to 120 minutes." };
-  await db()`UPDATE course_items SET title = ${title}, summary = ${clean(input.summary, 600)}, estimated_minutes = ${minutes} WHERE id = ${itemId}`;
+  const layout: Layout | null = input.layout === "one" || input.layout === "two" ? input.layout : null;
+  await db().begin(async (tx) => {
+    await tx`UPDATE course_items SET title = ${title}, summary = ${clean(input.summary, 600)}, estimated_minutes = ${minutes},
+      layout = coalesce(${layout}, layout) WHERE id = ${itemId}`;
+    if (layout === "two") {
+      // Blocks that never had a tab: films, videos and recordings go in Watch and listen, the rest in Read and explore.
+      await tx`UPDATE content_blocks SET route = CASE WHEN type IN ${tx(WATCH_TYPES)} THEN 'watch' ELSE 'explore' END
+        WHERE item_id = ${itemId} AND route IS NULL`;
+      await tidy(tx, itemId);
+    }
+  });
   return { ok: true };
+}
+
+type Tx = TransactionSql;
+/**
+ * In a two-tab lesson, keeps Watch and listen blocks before Read and explore
+ * blocks, so each tab's blocks are in order on their own.
+ */
+async function tidy(tx: Tx, itemId: string) {
+  const [{ layout }] = await tx`SELECT layout FROM course_items WHERE id = ${itemId}`;
+  if (layout !== "two") return;
+  const rows = await tx`SELECT id FROM content_blocks WHERE item_id = ${itemId}
+    ORDER BY (route = 'explore') NULLS LAST, position`;
+  for (let i = 0; i < rows.length; i++) await tx`UPDATE content_blocks SET position = ${i + 1} WHERE id = ${rows[i].id}`;
 }
 
 export async function deleteItem(b: Builder, itemId: string) {
@@ -347,7 +402,7 @@ export async function deleteItem(b: Builder, itemId: string) {
 // ---------------------------------------------------------------------------
 // Blocks
 
-export type Block = { id: string; kind: BlockKind; type: string; data: Record<string, string> };
+export type Block = { id: string; kind: BlockKind; type: string; data: Record<string, string>; route: Route | null };
 
 export const kindOf = (type: string, data: Record<string, unknown>): BlockKind =>
   type === "text" ? (data.tone ? "tip" : "text") : type === "download" ? "link" : type === "story_film" ? "story" : (type as BlockKind);
@@ -359,10 +414,10 @@ export async function lessonFor(b: Builder, itemId: string) {
   const course = await courseOfItem(b, itemId);
   if (!course) return null;
   const sql = db();
-  const [item] = await sql`SELECT i.id, i.slug, i.title, i.summary, i.estimated_minutes, s.title AS section_title
+  const [item] = await sql`SELECT i.id, i.slug, i.title, i.summary, i.estimated_minutes, i.layout, s.title AS section_title
     FROM course_items i JOIN course_sections s ON s.id = i.section_id WHERE i.id = ${itemId}`;
   const [blocks, [assessment]] = await Promise.all([
-    sql`SELECT id, type, data FROM content_blocks WHERE item_id = ${itemId} ORDER BY position`,
+    sql`SELECT id, type, data, route FROM content_blocks WHERE item_id = ${itemId} ORDER BY position`,
     sql`SELECT id, pass_percent FROM assessments WHERE item_id = ${itemId} LIMIT 1`,
   ]);
   return {
@@ -372,12 +427,14 @@ export async function lessonFor(b: Builder, itemId: string) {
     title: item.title as string,
     summary: item.summary as string,
     minutes: item.estimated_minutes as number,
+    layout: item.layout as Layout,
     section: item.section_title as string,
     blocks: blocks.map((k): Block => ({
       id: k.id as string,
       kind: kindOf(k.type as string, k.data as Record<string, unknown>),
       type: k.type as string,
       data: k.data as Record<string, string>,
+      route: (k.route as Route | null) ?? null,
     })),
     assessmentId: (assessment?.id as string) ?? null,
   };
@@ -389,12 +446,19 @@ const MAX_BLOCKS = 80;
  * Adds an empty block at the end of the lesson, or straight after another
  * block (`after`).
  */
-export async function addBlock(b: Builder, itemId: string, kind: unknown, after?: string): Promise<Fail | { id: string }> {
+export async function addBlock(b: Builder, itemId: string, kind: unknown, after?: string, rawRoute?: unknown): Promise<Fail | { id: string }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
   if (typeof kind !== "string" || !Object.hasOwn(BLOCK_KINDS, kind)) return { error: "Choose what to add." };
   const data = kind === "tip" ? { tone: "tip", body: "" } : {};
   return db().begin(async (tx) => {
-    await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const [{ layout }] = await tx`SELECT layout FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    // In a two-tab lesson every block is in a tab: the one asked for, the one
+    // of the block it follows, or Read and explore.
+    let route: Route | null = null;
+    if (layout === "two") {
+      const [ref] = after && /^[0-9a-f-]{36}$/i.test(after) ? await tx`SELECT route FROM content_blocks WHERE id = ${after} AND item_id = ${itemId}` : [];
+      route = routeOf(ref?.route) ?? routeOf(rawRoute) ?? "explore";
+    }
     const [{ last, n }] = await tx`SELECT coalesce(max(position), 0) AS last, count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
     if (n >= MAX_BLOCKS) return { error: `A lesson can have up to ${MAX_BLOCKS} blocks. Split it into two lessons.` };
     let position = Number(last) + 1;
@@ -404,36 +468,66 @@ export async function addBlock(b: Builder, itemId: string, kind: unknown, after?
         position = Number(ref.position) + 1;
         await tx`UPDATE content_blocks SET position = position + 1 WHERE item_id = ${itemId} AND position >= ${position}`;
       }
+    } else if (route === "watch") {
+      // At the end of Watch and listen, before the Read and explore blocks.
+      const [{ end }] = await tx`SELECT coalesce(max(position), 0) AS end FROM content_blocks WHERE item_id = ${itemId} AND route = 'watch'`;
+      position = Number(end) + 1;
+      await tx`UPDATE content_blocks SET position = position + 1 WHERE item_id = ${itemId} AND position >= ${position}`;
     }
-    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data)
-      VALUES(${itemId}, ${position}, ${TYPE_FOR[kind as BlockKind]}, ${tx.json(data)}) RETURNING id`;
+    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data, route)
+      VALUES(${itemId}, ${position}, ${TYPE_FOR[kind as BlockKind]}, ${tx.json(data)}, ${route}) RETURNING id`;
+    await tidy(tx, itemId);
     return { id: row.id as string };
   });
 }
 
-/** Gives an empty lesson the usual parts: Watch, Learn, Try it, Reflect. */
-export async function addTemplate(b: Builder, itemId: string): Promise<Fail | { ok: true }> {
+/** The usual steps of Read and explore, offered when it is empty. */
+export const STEPS_TEMPLATE = [
+  { title: "The big idea", intro: "" },
+  { title: "See it in action", intro: "" },
+  { title: "Try it yourself", intro: "" },
+  { title: "Think about it", intro: "" },
+];
+
+/**
+ * Gives an empty lesson the usual parts: Watch, Learn, Try it, Reflect. In a
+ * two-tab lesson, gives an empty Read and explore its usual four steps.
+ */
+export async function addTemplate(b: Builder, itemId: string): Promise<Fail | { ok: true; two: boolean }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
   return db().begin(async (tx) => {
-    await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
-    const [{ n }] = await tx`SELECT count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
-    if (n > 0) return { error: "The lesson already has blocks. Add parts one at a time instead." };
-    let position = 1;
-    for (const part of LESSON_TEMPLATE)
-      await tx`INSERT INTO content_blocks(item_id, position, type, data) VALUES(${itemId}, ${position++}, 'part', ${tx.json(part)})`;
-    return { ok: true as const };
+    const [{ layout }] = await tx`SELECT layout FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const two = layout === "two";
+    const [{ n, last }] = two
+      ? await tx`SELECT count(*) FILTER (WHERE route = 'explore')::int AS n, coalesce(max(position), 0) AS last FROM content_blocks WHERE item_id = ${itemId}`
+      : await tx`SELECT count(*)::int AS n, 0 AS last FROM content_blocks WHERE item_id = ${itemId}`;
+    if (n > 0) return { error: two ? "Read and explore already has steps. Add steps one at a time instead." : "The lesson already has blocks. Add parts one at a time instead." };
+    let position = Number(last) + 1;
+    for (const part of two ? STEPS_TEMPLATE : LESSON_TEMPLATE)
+      await tx`INSERT INTO content_blocks(item_id, position, type, data, route) VALUES(${itemId}, ${position++}, 'part', ${tx.json(part)}, ${two ? "explore" : null})`;
+    return { ok: true as const, two };
   });
 }
 
-/** Puts the lesson's blocks in this order (from drag and drop). Every block must be listed once. */
-export async function reorderBlocks(b: Builder, itemId: string, order: string[]): Promise<Fail | { ok: true }> {
+/**
+ * Puts the lesson's blocks in this order (from drag and drop). Every block
+ * must be listed once; in a two-tab lesson, every block of that tab (`route`).
+ */
+export async function reorderBlocks(b: Builder, itemId: string, order: string[], rawRoute?: unknown): Promise<Fail | { ok: true }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
+  const route = routeOf(rawRoute);
   return db().begin(async (tx) => {
-    const rows = await tx`SELECT id FROM content_blocks WHERE item_id = ${itemId} FOR UPDATE`;
-    const ids = new Set(rows.map((r) => r.id as string));
+    const [{ layout }] = await tx`SELECT layout FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    const rows = await tx`SELECT id, route FROM content_blocks WHERE item_id = ${itemId} ORDER BY position FOR UPDATE`;
+    const inTab = layout === "two" && route ? rows.filter((r) => r.route === route) : rows;
+    const ids = new Set(inTab.map((r) => r.id as string));
     if (order.length !== ids.size || new Set(order).size !== order.length || order.some((id) => !ids.has(id)))
       return { error: "The lesson changed since you opened it. Reload the page and try again." };
-    for (let i = 0; i < order.length; i++) await tx`UPDATE content_blocks SET position = ${i + 1} WHERE id = ${order[i]}`;
+    // The other tab's blocks keep their order.
+    const rest = rows.filter((r) => !ids.has(r.id as string)).map((r) => r.id as string);
+    const all = route === "explore" ? [...rest, ...order] : [...order, ...rest];
+    for (let i = 0; i < all.length; i++) await tx`UPDATE content_blocks SET position = ${i + 1} WHERE id = ${all[i]}`;
+    await tidy(tx, itemId);
     return { ok: true as const };
   });
 }
@@ -446,12 +540,12 @@ export async function duplicateBlock(b: Builder, blockId: string): Promise<Fail 
     await tx`SELECT id FROM course_items WHERE id = ${itemId} FOR UPDATE`;
     const [{ n }] = await tx`SELECT count(*)::int AS n FROM content_blocks WHERE item_id = ${itemId}`;
     if (n >= MAX_BLOCKS) return { error: `A lesson can have up to ${MAX_BLOCKS} blocks. Split it into two lessons.` };
-    const [block] = await tx`SELECT position, type, data FROM content_blocks WHERE id = ${blockId}`;
+    const [block] = await tx`SELECT position, type, data, route FROM content_blocks WHERE id = ${blockId}`;
     // The copy uses the same files; a file is deleted only when no block uses it.
     const data = { ...(block.data as Record<string, string>) };
     await tx`UPDATE content_blocks SET position = position + 1 WHERE item_id = ${itemId} AND position > ${block.position}`;
-    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data)
-      VALUES(${itemId}, ${Number(block.position) + 1}, ${block.type}, ${tx.json(data)}) RETURNING id`;
+    const [row] = await tx`INSERT INTO content_blocks(item_id, position, type, data, route)
+      VALUES(${itemId}, ${Number(block.position) + 1}, ${block.type}, ${tx.json(data)}, ${block.route ?? null}) RETURNING id`;
     return { id: row.id as string };
   });
 }
@@ -634,6 +728,54 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
       if (!data.correct) return { error: "Choose which answer is right." };
       data.explanation = clean(form.get("explanation"), 800);
     }
+  } else if (kind === "ai_reply") {
+    data = {
+      tool: oneLine(form.get("tool"), 40) || "AI tool",
+      asker: oneLine(form.get("asker"), 40) || "You",
+      prompt: clean(form.get("prompt"), 1500),
+      reply: clean(form.get("reply"), 6000),
+      note: clean(form.get("note"), 800),
+    };
+    if (data.prompt.length < 3) return { error: "Write what the person asks the AI tool." };
+    if (data.reply.length < 3) return { error: "Write the AI tool's reply." };
+  } else if (kind === "order") {
+    const list = lines(form.get("items"), MAX_ORDER + 4, 200);
+    data = { prompt: clean(form.get("prompt"), 500), items: list.join("\n"), explanation: clean(form.get("explanation"), 800) };
+    if (data.prompt.length < 5) return { error: "Tell learners what to put in order, e.g. \"Put these steps in order\"." };
+    if (list.length < 3) return { error: "Write at least 3 cards, one on each line, in the right order." };
+    if (list.length > MAX_ORDER) return { error: `Use up to ${MAX_ORDER} cards in one block.` };
+    if (new Set(list.map((l) => l.toLowerCase())).size !== list.length) return { error: "Make each card different, so there is only one right order." };
+  } else if (kind === "spot") {
+    const text = clean(form.get("text"), 4000);
+    data = { prompt: clean(form.get("prompt"), 500), text, explanation: clean(form.get("explanation"), 800) };
+    if (data.prompt.length < 5) return { error: "Tell learners what to look for, e.g. \"Tap the 3 mistakes in this AI answer\"." };
+    const mistakes = [...text.matchAll(MISTAKE)];
+    if (!mistakes.length) return { error: "Mark at least one mistake as [wrong words|why it's wrong]." };
+    if (mistakes.length > MAX_MISTAKES) return { error: `Mark up to ${MAX_MISTAKES} mistakes in one block.` };
+    if (/[[\]]/.test(text.replace(MISTAKE, ""))) return { error: "Write each mistake as [wrong words|why it's wrong], with one | in the middle." };
+    if (!text.replace(MISTAKE, "").trim()) return { error: "Add some correct text around the mistakes too." };
+  } else if (kind === "hotspots") {
+    const mediaId = oneLine(form.get("mediaId"), 40);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(String(form.get("points") ?? "[]"));
+    } catch {
+      return { error: "Reload the page and try again." };
+    }
+    if (!Array.isArray(raw)) return { error: "Reload the page and try again." };
+    const at = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.min(100, Math.max(0, v)) * 10) / 10 : -1);
+    const points = raw
+      .slice(0, MAX_POINTS + 1)
+      .map((p: Record<string, unknown>) => ({ x: at(p?.x), y: at(p?.y), label: oneLine(p?.label, 80), body: clean(p?.body, 600) }))
+      .filter((p) => p.x >= 0 && p.y >= 0);
+    data = { mediaId, alt: oneLine(form.get("alt"), 300), title: oneLine(form.get("title"), 160), points: JSON.stringify(points) };
+    if (!mediaId) return { error: "Upload the picture to explore." };
+    if (!data.alt) return { error: "Describe the picture for people who can't see it (alt text)." };
+    if (!points.length) return { error: "Click the picture to add at least one point." };
+    if (points.length > MAX_POINTS) return { error: `Use up to ${MAX_POINTS} points on one picture.` };
+    const n = points.findIndex((p) => !p.label || !p.body);
+    if (n >= 0) return { error: `Give point ${n + 1} a name and an explanation.` };
+    media.push({ id: mediaId, kind: "image" });
   } else if (kind === "image") {
     const alt = oneLine(form.get("alt"), 300);
     if (!alt) return { error: "Describe the image for people who can't see it (alt text)." };
@@ -668,14 +810,35 @@ export async function moveBlock(b: Builder, blockId: string, direction: "up" | "
   const itemId = await itemOfBlock(b, blockId);
   if (!itemId) return;
   await db().begin(async (tx) => {
-    const [row] = await tx`SELECT position FROM content_blocks WHERE id = ${blockId} FOR UPDATE`;
+    const [row] = await tx`SELECT position, route FROM content_blocks WHERE id = ${blockId} FOR UPDATE`;
+    // Within its own tab, in a two-tab lesson.
+    const route = (row.route as string | null) ?? null;
     const [other] =
       direction === "up"
-        ? await tx`SELECT id, position FROM content_blocks WHERE item_id = ${itemId} AND position < ${row.position} ORDER BY position DESC LIMIT 1`
-        : await tx`SELECT id, position FROM content_blocks WHERE item_id = ${itemId} AND position > ${row.position} ORDER BY position LIMIT 1`;
+        ? await tx`SELECT id, position FROM content_blocks WHERE item_id = ${itemId} AND position < ${row.position}
+            AND route IS NOT DISTINCT FROM ${route} ORDER BY position DESC LIMIT 1`
+        : await tx`SELECT id, position FROM content_blocks WHERE item_id = ${itemId} AND position > ${row.position}
+            AND route IS NOT DISTINCT FROM ${route} ORDER BY position LIMIT 1`;
     if (!other) return;
     await tx`UPDATE content_blocks SET position = ${other.position} WHERE id = ${blockId}`;
     await tx`UPDATE content_blocks SET position = ${row.position} WHERE id = ${other.id}`;
+  });
+}
+
+/** Moves a block to the end of the other tab of a two-tab lesson. */
+export async function switchTab(b: Builder, blockId: string): Promise<Fail | { route: Route }> {
+  const itemId = await itemOfBlock(b, blockId);
+  if (!itemId) return { error: "That block no longer exists." };
+  return db().begin(async (tx) => {
+    const [{ layout }] = await tx`SELECT layout FROM course_items WHERE id = ${itemId} FOR UPDATE`;
+    if (layout !== "two") return { error: "This lesson is on one page." };
+    const [row] = await tx`SELECT route FROM content_blocks WHERE id = ${blockId}`;
+    const route: Route = row.route === "watch" ? "explore" : "watch";
+    const [{ end }] = await tx`SELECT coalesce(max(position), 0) AS end FROM content_blocks WHERE item_id = ${itemId}`;
+    // The end of the lesson, then tidied: the end of Read and explore, or of Watch and listen.
+    await tx`UPDATE content_blocks SET route = ${route}, position = ${Number(end) + 1} WHERE id = ${blockId}`;
+    await tidy(tx, itemId);
+    return { route };
   });
 }
 
