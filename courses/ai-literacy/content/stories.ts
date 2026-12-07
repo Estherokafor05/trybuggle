@@ -13,6 +13,10 @@ import mum from "../../../public/lessons/mum-its-me/narration.json";
 import groupChat from "../../../public/lessons/the-video-in-the-group-chat/narration.json";
 import jobOffer from "../../../public/lessons/the-perfect-job-offer/narration.json";
 import summerFlyer from "../../../public/lessons/the-summer-flyer/narration.json";
+import keyboard from "../../../public/lessons/how-did-my-keyboard-learn/narration.json";
+import turnedDown from "../../../public/lessons/why-was-she-turned-down/narration.json";
+import whichTool from "../../../public/lessons/which-tool-for-which-job/narration.json";
+import wrongHall from "../../../public/lessons/the-assistant-that-booked-the-wrong-hall/narration.json";
 export type StoryNarration = {
   duration: number;
   scenes: { id: string; start: number; end: number }[];
@@ -147,5 +151,37 @@ export const stories: Record<
     title: "The summer flyer",
     introduction:
       "Rosa asks Maya for a summer programme flyer. An AI image tool makes four cheerful pictures, but they all show almost the same family. What should Maya do with them?",
+  },
+  "how-did-my-keyboard-learn": {
+    root: "/lessons/how-did-my-keyboard-learn/",
+    mediaVersion: "?v=20261207-1",
+    narration: keyboard,
+    title: "How did my keyboard learn my words?",
+    introduction:
+      "Maya's phone keyboard suggests the right word before she has typed it. Sam, who has just started a computing course, explains how. Then the keyboard suggests the wrong word. Why?",
+  },
+  "why-was-she-turned-down": {
+    root: "/lessons/why-was-she-turned-down/",
+    mediaVersion: "?v=20261207-1",
+    narration: turnedDown,
+    title: "Why was she turned down?",
+    introduction:
+      "Lena runs a small catering business from her home kitchen. Her loan application is turned down almost immediately by an automated system, with no real explanation. Does that tell us it was assessed fairly?",
+  },
+  "which-tool-for-which-job": {
+    root: "/lessons/which-tool-for-which-job/",
+    mediaVersion: "?v=20261207-1",
+    narration: whichTool,
+    title: "Which tool for which job?",
+    introduction:
+      "Rosa has three jobs and one question: could AI help? Sam joins on speaker to sort out what each job needs. Which one could a simple scheduled message handle?",
+  },
+  "the-assistant-that-booked-the-wrong-hall": {
+    root: "/lessons/the-assistant-that-booked-the-wrong-hall/",
+    mediaVersion: "?v=20261207-1",
+    narration: wrongHall,
+    title: "The assistant that booked the wrong hall",
+    introduction:
+      "Sam's classmate Theo asks an AI tool to find a hall, book it and pay the deposit, then goes to make tea. When he comes back, the booking is done. Then he reads the address. Where should the tool have stopped and asked him?",
   },
 };

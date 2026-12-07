@@ -22,7 +22,11 @@ INSERT INTO learning_lessons(slug,title) VALUES
  ('mum-its-me','Mum, It''s Me'),
  ('the-video-in-the-group-chat','The Video in the Group Chat'),
  ('the-perfect-job-offer','The Perfect Job Offer'),
- ('the-summer-flyer','The Summer Flyer')
+ ('the-summer-flyer','The Summer Flyer'),
+ ('how-did-my-keyboard-learn','How Did My Keyboard Learn My Words?'),
+ ('why-was-she-turned-down','Why Was She Turned Down?'),
+ ('which-tool-for-which-job','Which Tool for Which Job?'),
+ ('the-assistant-that-booked-the-wrong-hall','The Assistant That Booked the Wrong Hall')
 ON CONFLICT(slug) DO UPDATE SET title=EXCLUDED.title;
 CREATE TABLE IF NOT EXISTS learning_checkpoints (
  learner_id text NOT NULL REFERENCES learners(id),

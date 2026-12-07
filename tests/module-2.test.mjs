@@ -18,6 +18,10 @@ const episodes = [
   { slug: "the-video-in-the-group-chat", label: "3.3", steps: 5, place: { step: 2, visited: ["video-spot", "video-source"], activities: { "video-look": { matches: { q: "real" } } } } },
   { slug: "the-perfect-job-offer", label: "3.4", steps: 5, place: { step: 2, visited: ["job-flags", "job-polish"], activities: { "job-check": { matches: { q: "search" } } } } },
   { slug: "the-summer-flyer", label: "3.5", steps: 5, place: { step: 2, visited: ["summer-look", "summer-pattern"], activities: { "summer-prompt": { items: ["ages"], stage: 0 } } } },
+  { slug: "how-did-my-keyboard-learn", label: "4.1", steps: 5, place: { step: 2, visited: ["kb-predict", "kb-train"], activities: { "kb-train": { stage: 2 } } } },
+  { slug: "why-was-she-turned-down", label: "4.2", steps: 5, place: { step: 2, visited: ["loan-reasons", "loan-examples"], activities: { "loan-measure": { matches: { premises: "mislead" } } } } },
+  { slug: "which-tool-for-which-job", label: "4.3", steps: 5, place: { step: 2, visited: ["tool-sort", "tool-reminder"], activities: { "tool-oneoff": { stage: 1, matches: { flag: "food1" } } } } },
+  { slug: "the-assistant-that-booked-the-wrong-hall", label: "4.4", steps: 5, place: { step: 2, visited: ["agent-stop", "agent-kinds"], activities: { "agent-request": { matches: { q: "vague" } } } } },
 ];
 for (const episode of episodes) {
   const { slug, label } = episode;

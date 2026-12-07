@@ -17,6 +17,10 @@ import { MumActivity } from "./MumActivities";
 import { GroupChatActivity } from "./GroupChatActivities";
 import { JobActivity } from "./JobActivities";
 import { SummerActivity } from "./SummerActivities";
+import { KeyboardActivity } from "./KeyboardActivities";
+import { LoanActivity } from "./LoanActivities";
+import { ToolActivity } from "./ToolActivities";
+import { AgentActivity } from "./AgentActivities";
 
 const activityFor: Record<string, (props: Props) => ReactNode> = {
   "before-chatgpt": HistoryActivity,
@@ -32,6 +36,10 @@ const activityFor: Record<string, (props: Props) => ReactNode> = {
   "the-video-in-the-group-chat": GroupChatActivity,
   "the-perfect-job-offer": JobActivity,
   "the-summer-flyer": SummerActivity,
+  "how-did-my-keyboard-learn": KeyboardActivity,
+  "why-was-she-turned-down": LoanActivity,
+  "which-tool-for-which-job": ToolActivity,
+  "the-assistant-that-booked-the-wrong-hall": AgentActivity,
 };
 
 /** Renders one guide step's activity for the given lesson. */

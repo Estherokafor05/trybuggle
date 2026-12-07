@@ -1,0 +1,359 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 163,
+  "audioDuration": 160.21,
+  "scenes": [
+    {
+      "id": "list",
+      "title": "Three jobs",
+      "description": "Rosa has three jobs: a meeting reminder, sorting feedback from the summer programme, and a thank-you letter for donors. Sam says to start with what each job needs.",
+      "start": 0,
+      "end": 22.57
+    },
+    {
+      "id": "kinds",
+      "title": "Rules, predictions, new content",
+      "description": "Some jobs need a written rule, some a prediction learned from examples, and some new content. One app can combine them.",
+      "start": 22.57,
+      "end": 56.73
+    },
+    {
+      "id": "choice",
+      "title": "A scheduled message",
+      "description": "The learner is asked which job a simple scheduled message could handle.",
+      "start": 56.73,
+      "end": 63.88
+    },
+    {
+      "id": "reminder",
+      "title": "The reminder",
+      "description": "The meeting reminder: the message and the time are already known.",
+      "start": 63.88,
+      "end": 70.33
+    },
+    {
+      "id": "feedback",
+      "title": "Two hundred comments",
+      "description": "An AI tool could suggest themes in the feedback, but might miss a serious complaint raised once. They use an approved tool, remove personal details and check the themes and any one-off concerns.",
+      "start": 70.33,
+      "end": 111.64
+    },
+    {
+      "id": "letter",
+      "title": "The thank-you letter",
+      "description": "Rosa gives a writing tool the purpose, tone and facts, checks the draft, and adds recipients' details in the centre's own system.",
+      "start": 111.64,
+      "end": 131.55
+    },
+    {
+      "id": "ask",
+      "title": "Ask what the job involves",
+      "description": "Don't choose a tool for its AI label. Ask whether the job needs a rule, a prediction or a draft, what happens if it's wrong, and who checks.",
+      "start": 131.55,
+      "end": 152.6
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of something they do regularly, which part a tool could help with and which needs their judgement.",
+      "start": 152.6,
+      "end": 163
+    }
+  ],
+  "cues": [
+    {
+      "scene": "list",
+      "text": "On Wednesday, Rosa arrives at Maya’s desk with a list.",
+      "start": 0.1,
+      "end": 3.74,
+      "index": 0
+    },
+    {
+      "scene": "list",
+      "text": "“I’ve got three jobs. Could AI help?”",
+      "start": 4.24,
+      "end": 6.7,
+      "index": 1
+    },
+    {
+      "scene": "list",
+      "text": "“Let’s hear them.”",
+      "start": 7.18,
+      "end": 7.84,
+      "index": 2
+    },
+    {
+      "scene": "list",
+      "text": "“Remind volunteers about Monday’s meeting. Sort the feedback from the summer programme. And draft a thank-you letter for our donors.”",
+      "start": 8.38,
+      "end": 16.28,
+      "index": 3
+    },
+    {
+      "scene": "list",
+      "text": "Maya calls Sam and puts him on speaker.",
+      "start": 16.94,
+      "end": 19.2,
+      "index": 4
+    },
+    {
+      "scene": "list",
+      "text": "“Start with what each job needs,” he says.",
+      "start": 19.68,
+      "end": 22.28,
+      "index": 5
+    },
+    {
+      "scene": "kinds",
+      "text": "Some jobs need a rule that someone has written.",
+      "start": 22.86,
+      "end": 25.34,
+      "index": 6
+    },
+    {
+      "scene": "kinds",
+      "text": "When the clock reaches nine on Monday, send the saved reminder.",
+      "start": 25.8,
+      "end": 29.36,
+      "index": 7
+    },
+    {
+      "scene": "kinds",
+      "text": "Other jobs need a prediction learned from examples.",
+      "start": 29.98,
+      "end": 32.68,
+      "index": 8
+    },
+    {
+      "scene": "kinds",
+      "text": "A spam filter estimates which messages might be junk.",
+      "start": 33.14,
+      "end": 36.52,
+      "index": 9
+    },
+    {
+      "scene": "kinds",
+      "text": "A journey planner estimates how long a trip might take.",
+      "start": 36.94,
+      "end": 39.92,
+      "index": 10
+    },
+    {
+      "scene": "kinds",
+      "text": "And some jobs need new content.",
+      "start": 40.4,
+      "end": 42.4,
+      "index": 11
+    },
+    {
+      "scene": "kinds",
+      "text": "A writing tool can draft a letter.",
+      "start": 42.78,
+      "end": 44.58,
+      "index": 12
+    },
+    {
+      "scene": "kinds",
+      "text": "An image tool can make an illustration.",
+      "start": 44.96,
+      "end": 46.98,
+      "index": 13
+    },
+    {
+      "scene": "kinds",
+      "text": "“Rules, predictions and new content,” Maya says.",
+      "start": 47.48,
+      "end": 51.02,
+      "index": 14
+    },
+    {
+      "scene": "kinds",
+      "text": "“Useful ways to think about the jobs,” Sam replies. “And one app can combine them.”",
+      "start": 51.48,
+      "end": 56.5,
+      "index": 15
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. Which of Rosa’s jobs could a simple scheduled message handle?",
+      "start": 56.96,
+      "end": 61.54,
+      "index": 16
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 62.04,
+      "end": 63.66,
+      "index": 17
+    },
+    {
+      "scene": "reminder",
+      "text": "“The meeting reminder,” Rosa says.",
+      "start": 64.1,
+      "end": 66.16,
+      "index": 18
+    },
+    {
+      "scene": "reminder",
+      "text": "“Exactly. You already know the message and when it should go.”",
+      "start": 66.56,
+      "end": 70.02,
+      "index": 19
+    },
+    {
+      "scene": "feedback",
+      "text": "Next, they look at the feedback forms.",
+      "start": 70.64,
+      "end": 72.7,
+      "index": 20
+    },
+    {
+      "scene": "feedback",
+      "text": "Two hundred people have written comments.",
+      "start": 73.88,
+      "end": 75.26,
+      "index": 21
+    },
+    {
+      "scene": "feedback",
+      "text": "Some mention the food. Some mention the timetable. Others want more activities for children.",
+      "start": 75.74,
+      "end": 81.14,
+      "index": 22
+    },
+    {
+      "scene": "feedback",
+      "text": "An AI tool could help organise the comments and suggest the main themes.",
+      "start": 81.54,
+      "end": 85.74,
+      "index": 23
+    },
+    {
+      "scene": "feedback",
+      "text": "But Maya remembers the checklist that missed the first-aid requirement.",
+      "start": 86.1,
+      "end": 89.74,
+      "index": 24
+    },
+    {
+      "scene": "feedback",
+      "text": "“What if it misses a complaint because only one person raised it?”",
+      "start": 90.18,
+      "end": 93.68,
+      "index": 25
+    },
+    {
+      "scene": "feedback",
+      "text": "“That could matter,” Sam says. “Especially if it’s about access or safety.”",
+      "start": 94.08,
+      "end": 98.8,
+      "index": 26
+    },
+    {
+      "scene": "feedback",
+      "text": "They decide to use an approved tool, remove personal details, and check the suggested themes against the comments.",
+      "start": 99.24,
+      "end": 105.78,
+      "index": 27
+    },
+    {
+      "scene": "feedback",
+      "text": "They’ll also look specifically for serious concerns, even if those appear only once.",
+      "start": 106.2,
+      "end": 111.38,
+      "index": 28
+    },
+    {
+      "scene": "letter",
+      "text": "Then there’s the thank-you letter.",
+      "start": 111.9,
+      "end": 113.44,
+      "index": 29
+    },
+    {
+      "scene": "letter",
+      "text": "Rosa gives the writing tool the purpose, the tone and the facts it needs.",
+      "start": 113.88,
+      "end": 118.08,
+      "index": 30
+    },
+    {
+      "scene": "letter",
+      "text": "It produces a draft.",
+      "start": 118.48,
+      "end": 119.7,
+      "index": 31
+    },
+    {
+      "scene": "letter",
+      "text": "She checks the claims, changes a few phrases and adds the recipients’ details in the centre’s own system.",
+      "start": 120.12,
+      "end": 126.26,
+      "index": 32
+    },
+    {
+      "scene": "letter",
+      "text": "“That helped. I knew what I wanted to say. I needed help getting started.”",
+      "start": 126.6,
+      "end": 131.36,
+      "index": 33
+    },
+    {
+      "scene": "ask",
+      "text": "You don’t have to choose a tool just because it has AI in its name.",
+      "start": 131.74,
+      "end": 135.36,
+      "index": 34
+    },
+    {
+      "scene": "ask",
+      "text": "Ask what the job involves.",
+      "start": 135.8,
+      "end": 137.28,
+      "index": 35
+    },
+    {
+      "scene": "ask",
+      "text": "Is there a clear rule? Are you estimating something from patterns? Are you creating a draft?",
+      "start": 137.64,
+      "end": 142.82,
+      "index": 36
+    },
+    {
+      "scene": "ask",
+      "text": "Then ask what would happen if the result were wrong, and who needs to check it.",
+      "start": 143.26,
+      "end": 147.54,
+      "index": 37
+    },
+    {
+      "scene": "ask",
+      "text": "Rosa looks at her list again.",
+      "start": 147.96,
+      "end": 149.44,
+      "index": 38
+    },
+    {
+      "scene": "ask",
+      "text": "Three jobs, each with a clear approach.",
+      "start": 149.88,
+      "end": 152.38,
+      "index": 39
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of something you do regularly.",
+      "start": 152.82,
+      "end": 155.5,
+      "index": 40
+    },
+    {
+      "scene": "turn",
+      "text": "Which part could a tool help with, and which part needs your judgement?",
+      "start": 155.92,
+      "end": 159.38,
+      "index": 41
+    }
+  ]
+}
