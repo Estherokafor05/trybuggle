@@ -1033,4 +1033,72 @@ export const moduleAssessmentBank: Record<string, Question[]> = {
       "For anything about your money, health or legal rights, check with a reliable source or a qualified person before you act. (Episode 2.5)",
     ),
   ],
+  "staying-safe-with-ai": [
+    q(
+      "paste-letter",
+      "You want a chat tool to help you write a letter to your landlord about a repair. What should you do first?",
+      [
+        "Paste the whole letter, including your name, address and tenancy number.",
+        "Take out the personal details, or use labels like \u201cmy landlord\u201d and \u201cmy flat\u201d.",
+        "Paste it, then delete the chat once you have the answer.",
+      ],
+      1,
+      "What you send goes to the company that runs the tool. Take private details out before you paste. (Episode 3.1)",
+    ),
+    q(
+      "voice-note",
+      "A voice note that sounds like your brother asks you to send money urgently and not to call him. What should you do?",
+      [
+        "Send it quickly, because you recognise his voice.",
+        "Reply to the voice note to ask if it\u2019s really him.",
+        "Call him on the number you already have saved before doing anything.",
+      ],
+      2,
+      "AI can copy a voice. Check using a number you already know, however familiar the voice sounds. (Episode 3.2)",
+    ),
+    q(
+      "celebrity-video",
+      "A video of a famous chef recommending an investment app is being shared in your family chat. What\u2019s the best way to check it?",
+      [
+        "Find the chef\u2019s official page yourself and look for reliable reporting.",
+        "Watch the video again closely. If nothing looks odd, it\u2019s real.",
+        "Forward it to a few people and see what they think.",
+      ],
+      0,
+      "Some fakes look and sound convincing. Check the source yourself, and if you can\u2019t confirm it, leave it unshared. (Episode 3.3)",
+    ),
+    q(
+      "job-fee",
+      "A job offer looks professional, with your name, a logo and perfect spelling. Then it asks you to pay a fee by gift card within a day. What does this tell you?",
+      [
+        "The polish shows the company is genuine, so the fee is probably fine.",
+        "Gift cards are a safe way to pay because they can\u2019t be stolen.",
+        "The request is a red flag. Check the company yourself before paying or sharing anything.",
+      ],
+      2,
+      "AI can help scammers look professional. Judge an offer by what it asks: money by gift card, a deadline and secrecy are reasons to stop. (Episode 3.4)",
+    ),
+    q(
+      "ai-pictures",
+      "You use AI to make pictures for a club poster, and every picture shows the same kind of person. What should you do?",
+      [
+        "Use them, since the tool picked the most typical people.",
+        "Ask again, describing the range of people you mean, and check each picture before you use it.",
+        "Add a note saying the pictures were made with AI, and leave them as they are.",
+      ],
+      1,
+      "AI can repeat patterns from its examples and leave people out. Ask for what you need, then look at who is included. (Episode 3.5)",
+    ),
+    q(
+      "stop-check",
+      "Which habit protects you against all of the scams in this module?",
+      [
+        "Only trusting messages that have good spelling.",
+        "Acting quickly before an offer runs out.",
+        "Stopping to check another way when a message asks for money, hurry or secrecy.",
+      ],
+      2,
+      "Voice notes, videos and job offers can all be faked. What they ask you to do is the clue: stop, check another way, then act. (Module 3)",
+    ),
+  ],
 };

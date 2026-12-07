@@ -134,7 +134,7 @@ describe("Essentials certificate", () => {
     try {
       const status = await certificates.essentialsStatus(learner);
       assert.equal(status.skipUnbuilt, false);
-      assert.deepEqual(status.modules.map((m) => m.state), ["complete", "complete", "beingMade", "beingMade"]);
+      assert.deepEqual(status.modules.map((m) => m.state), ["complete", "complete", "complete", "beingMade"]);
       assert.equal(status.modules[2].total, 6, "five episodes and a final assessment");
       assert.equal(status.eligible, false);
       assert.ok("error" in (await certificates.issueEssentialsCertificate(learner, "Ada Obi")));

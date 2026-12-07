@@ -48,8 +48,8 @@ describe("course import", () => {
     assert.equal(summary.sections, 4);
     assert.equal(summary.items, 19);
     assert.equal(summary.blocks, 45, "film, activity and reflection for each of the 15 built lessons");
-    assert.equal(summary.assessments, 17, "15 lesson checks and 2 module final assessments");
-    assert.equal(summary.questions, 15 * 5 + 8 + 6);
+    assert.equal(summary.assessments, 18, "15 lesson checks and 3 module final assessments");
+    assert.equal(summary.questions, 15 * 5 + 8 + 6 + 6);
     assert.equal(await count(db, "SELECT 1 FROM course_items WHERE status = 'published'"), 15);
     assert.equal(await count(db, "SELECT 1 FROM course_sections WHERE status = 'published'"), 3);
   });
@@ -63,7 +63,7 @@ describe("course import", () => {
     assert.equal(second.items, 19);
     assert.equal(await count(db, "SELECT 1 FROM courses"), 1);
     assert.equal(await count(db, "SELECT 1 FROM content_blocks"), 45);
-    assert.equal(await count(db, "SELECT 1 FROM assessment_questions"), 89);
+    assert.equal(await count(db, "SELECT 1 FROM assessment_questions"), 95);
   });
 
   test("keeps the course order and lesson details", async () => {
@@ -86,6 +86,7 @@ describe("course import", () => {
     );
     assert.deepEqual(rows, [
       { legacy_key: "ai-foundations", question_count: 8, scope: "section" },
+      { legacy_key: "staying-safe-with-ai", question_count: 6, scope: "section" },
       { legacy_key: "talking-to-ai", question_count: 6, scope: "section" },
     ]);
   });
@@ -189,7 +190,7 @@ describe("check settings migration (007)", () => {
         "SELECT correct_count, passed FROM assessment_attempts UNION ALL SELECT correct_count, passed FROM module_assessment_attempts ORDER BY 1",
       )).rows.map((r) => [r.correct_count, r.passed]);
     const earlier = await passes();
-    assert.equal(await count(old, "SELECT 1 FROM assessments WHERE shuffle_options"), 17, "step 2 rows shuffled by default");
+    assert.equal(await count(old, "SELECT 1 FROM assessments WHERE shuffle_options"), 18, "step 2 rows shuffled by default");
     for (const file of files) await old.exec(await readFile(new URL(file, migrations), "utf8"));
     assert.deepEqual(await passes(), earlier);
     assert.deepEqual(earlier, [[3, false], [4, true], [6, true]]);
