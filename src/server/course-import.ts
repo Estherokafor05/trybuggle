@@ -285,9 +285,7 @@ export async function writeCourse(run: SqlRunner, plan: CoursePlan): Promise<Imp
       const itemId = String(itemRow.id);
       summary.items++;
 
-      // A lesson the files don't have yet keeps the blocks made in the lesson
-      // builder; once the files have it, the files' version replaces them.
-      if (item.blocks.length) await run.query(`DELETE FROM content_blocks WHERE item_id = $1`, [itemId]);
+      await run.query(`DELETE FROM content_blocks WHERE item_id = $1`, [itemId]);
       for (const [blockIndex, block] of item.blocks.entries()) {
         await run.query(
           `INSERT INTO content_blocks(item_id, position, type, data) VALUES($1, $2, $3, $4::text::jsonb)`,

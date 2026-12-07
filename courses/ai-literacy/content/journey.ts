@@ -6,24 +6,6 @@
 import { getModule } from "./modules";
 import { getBuiltLesson } from "./preview-lessons";
 
-/**
- * Lessons made in the platform's lesson builder rather than in these files.
- * The platform fills this in (see src/server/essentials-builder.ts); a lesson
- * here counts as ready, like a built one.
- */
-const builderLessons = new Map<string, { minutes: number }>();
-export function setBuilderLessons(lessons: Map<string, { minutes: number }>) {
-  builderLessons.clear();
-  for (const [slug, info] of lessons) builderLessons.set(slug, info);
-}
-export function isBuilderLesson(slug: string) {
-  return !getBuiltLesson(slug) && builderLessons.has(slug);
-}
-/** Whether learners can take a lesson: built in these files, or switched on in the builder. */
-export function lessonReady(slug: string) {
-  return Boolean(getBuiltLesson(slug)) || builderLessons.has(slug);
-}
-
 export interface JourneyStep {
   id: string;
   /** Short label for steppers, e.g. "Welcome" or "Lesson 1". */
@@ -50,15 +32,14 @@ export function journeyFor(moduleSlug: string): JourneyStep[] {
   const first = mod.order === 1;
   const steps: JourneyStep[] = mod.lessons.map((lesson, index) => {
     const built = getBuiltLesson(lesson.slug);
-    const fromBuilder = builderLessons.get(lesson.slug);
     return {
       id: lesson.slug,
       label: stepLabel(mod.order, index),
       title: lesson.title,
       href: `/modules/${mod.slug}/lessons/${lesson.slug}`,
-      available: Boolean(built || fromBuilder),
+      available: Boolean(built),
       free: Boolean(built?.preview),
-      duration: built?.duration ?? (fromBuilder?.minutes ? `${fromBuilder.minutes} minutes` : undefined),
+      duration: built?.duration,
     };
   });
   if (first)

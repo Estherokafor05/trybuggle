@@ -3,7 +3,6 @@
 // "done" marks and "what is next". Steps still being made are skipped.
 import { journeyFor, modules } from "@course";
 import { db } from "./database";
-import { loadEssentialsLessons } from "./essentials-builder";
 
 export type PathStep = {
   key: string;
@@ -40,7 +39,6 @@ export function coursePath(): PathStep[] {
 
 /** Keys of every step the learner has passed. */
 export async function passedSteps(learner: string): Promise<Set<string>> {
-  await loadEssentialsLessons();
   const sql = db();
   const [lessons, finals] = await Promise.all([
     sql`SELECT DISTINCT lesson_slug FROM assessment_attempts WHERE learner_id=${learner} AND passed`,
@@ -59,7 +57,6 @@ export async function passedSteps(learner: string): Promise<Set<string>> {
 
 /** Which of a module's steps a learner has passed, for paths and lists. */
 export async function pathStatus(learner: string | null | undefined, moduleSlug: string) {
-  await loadEssentialsLessons();
   const passed = learner ? await passedSteps(learner).catch(() => null) : null;
   const done = passed
     ? coursePath()

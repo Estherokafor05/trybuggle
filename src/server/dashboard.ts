@@ -5,7 +5,6 @@ import { db } from "./database";
 import { coursePath, passedSteps, type PathStep } from "./progression";
 import { finalCheck, lessonCheck } from "./checks";
 import { essentialsSkipsUnbuilt } from "./certificates";
-import { loadEssentialsLessons } from "./essentials-builder";
 
 /** Minutes a step usually takes: the film or guide, plus about a minute per question. */
 export function stepMinutes(step: PathStep) {
@@ -52,7 +51,6 @@ export type Activity = {
 };
 
 export async function learnerDashboard(learner: string) {
-  await loadEssentialsLessons();
   const sql = db();
   const path = coursePath();
   const [passed, certificates, recentRows, days] = await Promise.all([

@@ -6,7 +6,7 @@
 // `assessments` table, so admins can change them without a code change.
 // A check with no row there uses the defaults below.
 import { createHash, randomUUID } from "node:crypto";
-import { course, getModule, isBuilderLesson, modules } from "@course";
+import { course, getModule, modules } from "@course";
 import { assessmentBank, moduleAssessmentBank } from "@course/assessments";
 import { passMark, scoreAssessment, type Question } from "@/lib/assessment-scoring";
 import { db } from "./database";
@@ -34,14 +34,8 @@ export type CheckRef = {
   questions: Question[];
 };
 
-/**
- * A lesson's knowledge check. Lessons made in the lesson builder (and switched
- * on) have no questions in the course files: theirs come from the database.
- * Call loadEssentialsLessons() first so builder lessons are known.
- */
 export function lessonCheck(lessonSlug: string): CheckRef | null {
-  const inFiles = Object.hasOwn(assessmentBank, lessonSlug);
-  if (!inFiles && !isBuilderLesson(lessonSlug)) return null;
+  if (!Object.hasOwn(assessmentBank, lessonSlug)) return null;
   const mod = modules.find((m) => m.lessons.some((l) => l.slug === lessonSlug));
   if (!mod) return null;
   return {
@@ -49,7 +43,7 @@ export function lessonCheck(lessonSlug: string): CheckRef | null {
     key: lessonSlug,
     moduleSlug: mod.slug,
     stepId: lessonSlug,
-    questions: inFiles ? assessmentBank[lessonSlug] : [],
+    questions: assessmentBank[lessonSlug],
   };
 }
 

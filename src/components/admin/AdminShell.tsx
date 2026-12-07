@@ -56,7 +56,7 @@ export async function AdminShell({ current, email, children }: { current?: strin
     {
       title: "Learning",
       items: [
-        { href: "/admin/course", label: "Essentials course", icon: "course" },
+        { href: "/admin/course", label: "Course", icon: "course" },
         { href: "/admin/builder", label: "Builder", icon: "builder" },
         { href: "/admin/certificates", label: "Certificates", icon: "certificates" },
         { href: "/admin/feedback", label: "Lesson feedback", icon: "feedback" },

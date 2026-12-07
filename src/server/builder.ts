@@ -5,8 +5,6 @@
 import { randomBytes } from "node:crypto";
 import { db } from "./database";
 import { deleteCourseFiles, deleteUnused, mediaBelongs, mediaIdsIn } from "./builder-media";
-import { essentialsItem } from "./essentials-builder";
-import { course as essentialsCourse } from "@course";
 
 /** Who is building: a Buggle Learn admin, or an organisation's owner or manager. */
 export type Builder = { kind: "admin"; email: string } | { kind: "org"; orgId: string; userId: string };
@@ -109,26 +107,14 @@ async function ownCourse(b: Builder, courseId: string) {
     AND organization_id IS NOT DISTINCT FROM ${ownerOf(b)}`;
   return row ? { id: row.id as string, slug: row.slug as string, kind: row.kind as "short" | "deep_dive" } : null;
 }
-/** Whether this builder may change the course (for uploads). Admins may add files to Essentials lessons made in the builder. */
+/** Whether this builder may change the course (for uploads). */
 export async function canEditCourse(b: Builder, courseId: string) {
-  if (await ownCourse(b, courseId)) return true;
-  if (b.kind !== "admin" || !/^[0-9a-f-]{36}$/i.test(courseId)) return false;
-  const [row] = await db()`SELECT 1 FROM courses WHERE id = ${courseId} AND slug = ${essentialsCourse.slug}`;
-  return Boolean(row);
+  return Boolean(await ownCourse(b, courseId));
 }
-type OwnCourse = { id: string; slug: string; kind: "short" | "deep_dive"; essentials?: string };
-async function courseOfItem(b: Builder, itemId: string): Promise<OwnCourse | null> {
+async function courseOfItem(b: Builder, itemId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(itemId)) return null;
-  const [row] = await db()`SELECT i.course_id, c.slug FROM course_items i JOIN courses c ON c.id = i.course_id WHERE i.id = ${itemId}`;
-  if (!row) return null;
-  const own = await ownCourse(b, row.course_id as string);
-  if (own) return own;
-  // An Essentials lesson the course files don't have yet, being made in the builder (admins only).
-  if (b.kind === "admin" && row.slug === essentialsCourse.slug) {
-    const e = await essentialsItem(itemId);
-    if (e) return { id: row.course_id as string, slug: row.slug as string, kind: "short", essentials: e.slug };
-  }
-  return null;
+  const [row] = await db()`SELECT course_id FROM course_items WHERE id = ${itemId}`;
+  return row ? ownCourse(b, row.course_id as string) : null;
 }
 async function courseOfSection(b: Builder, sectionId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(sectionId)) return null;
@@ -341,15 +327,7 @@ export async function addItem(b: Builder, sectionId: string, rawTitle: unknown):
 }
 
 export async function updateItem(b: Builder, itemId: string, input: { title: unknown; summary: unknown; minutes: unknown }): Promise<Fail | { ok: true }> {
-  const owner = await courseOfItem(b, itemId);
-  if (!owner) return { error: "That lesson no longer exists." };
-  if (owner.essentials) {
-    // Title and place come from the course plan; only the time to complete is set here.
-    const minutes = Number(input.minutes);
-    if (!Number.isInteger(minutes) || minutes < 0 || minutes > 120) return { error: "Time to complete must be 0 to 120 minutes." };
-    await db()`UPDATE course_items SET estimated_minutes = ${minutes} WHERE id = ${itemId}`;
-    return { ok: true };
-  }
+  if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
   const title = oneLine(input.title, 200);
   const minutes = Number(input.minutes);
   if (title.length < 3) return { error: "Give the lesson a title of at least 3 characters." };
@@ -359,8 +337,7 @@ export async function updateItem(b: Builder, itemId: string, input: { title: unk
 }
 
 export async function deleteItem(b: Builder, itemId: string) {
-  const owner = await courseOfItem(b, itemId);
-  if (!owner || owner.essentials) return false;
+  if (!(await courseOfItem(b, itemId))) return false;
   const files = await filesUnder(db()`SELECT data FROM content_blocks WHERE item_id = ${itemId}`);
   await db()`DELETE FROM course_items WHERE id = ${itemId}`;
   await deleteUnused(files);
@@ -390,7 +367,6 @@ export async function lessonFor(b: Builder, itemId: string) {
   ]);
   return {
     course,
-    essentials: course.essentials ? await essentialsItem(itemId) : null,
     id: item.id as string,
     slug: item.slug as string,
     title: item.title as string,
@@ -717,9 +693,8 @@ export async function ensureCheck(b: Builder, itemId: string, questionCount: num
   const sql = db();
   const [existing] = await sql`SELECT id FROM assessments WHERE item_id = ${itemId} LIMIT 1`;
   if (existing) return existing.id as string;
-  // An Essentials lesson's check is that lesson's Essentials check (found by its lesson slug).
-  const [row] = await sql`INSERT INTO assessments(course_id, scope, item_id, legacy_key, question_count, pass_percent, shuffle_options, status)
-    VALUES(${course.id}, 'item', ${itemId}, ${course.essentials ?? null}, ${Math.max(1, questionCount)}, 70, false, 'published') RETURNING id`;
+  const [row] = await sql`INSERT INTO assessments(course_id, scope, item_id, question_count, pass_percent, shuffle_options, status)
+    VALUES(${course.id}, 'item', ${itemId}, ${Math.max(1, questionCount)}, 70, false, 'published') RETURNING id`;
   return row.id as string;
 }
 

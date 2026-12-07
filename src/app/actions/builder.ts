@@ -5,7 +5,6 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { actorFrom } from "@/server/builder-actor";
-import { essentialsItem, setEssentialsPublished } from "@/server/essentials-builder";
 import {
   addBlock,
   addItem,
@@ -194,11 +193,6 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
     case "check.remove":
       if (text(form, "confirm") !== "on") return { error: "Tick the box to confirm you want to remove the knowledge check." };
       await removeCheck(b, item);
-      {
-        // An Essentials lesson can't be shown without its check.
-        const e = await essentialsItem(item);
-        if (e?.published) await setEssentialsPublished(e.slug, false);
-      }
       await actor.log("builder.check_removed", course, { lesson: item });
       go(lessonPage, "check-removed", "check");
   }

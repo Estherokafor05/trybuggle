@@ -265,7 +265,7 @@ export async function latestActivity() {
 export const ADMIN_AREAS: { key: string; label: string; href: string; prefixes: string[] }[] = [
   { key: "signin", label: "Admin sign-in", href: "/admin/activity?scope=admin&kind=signins", prefixes: ["signin.", "signout"] },
   { key: "builder", label: "Builder", href: "/admin/builder", prefixes: ["builder."] },
-  { key: "course", label: "Essentials course", href: "/admin/course", prefixes: ["check.", "essentials."] },
+  { key: "course", label: "Course checks", href: "/admin/course", prefixes: ["check."] },
   { key: "learners", label: "Learners", href: "/admin/learners", prefixes: ["learner."] },
   { key: "certificates", label: "Certificates", href: "/admin/certificates", prefixes: ["certificate."] },
   { key: "organisations", label: "Organisations", href: "/admin/organisations", prefixes: ["organisation.", "plan."] },

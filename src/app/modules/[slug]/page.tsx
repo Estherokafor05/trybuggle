@@ -8,11 +8,10 @@ import { FoundationsIllustration } from "@course/ui";
 import { finalQuestionCount } from "@course";
 import { checkQuestions, finalCheck } from "@/server/checks";
 import { TRACK_LABELS, getModule, modules } from "@course";
-import { getBuiltLesson, lessonReady } from "@course";
+import { getBuiltLesson } from "@course";
 import { currentSession } from "@/auth";
 import { ForumPeek } from "@/components/forum/ForumPeek";
 import { pathStatus } from "@/server/progression";
-import { loadEssentialsLessons } from "@/server/essentials-builder";
 
 export const dynamic = "force-dynamic";
 
@@ -26,7 +25,6 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  await loadEssentialsLessons();
   const mod = getModule(slug);
   if (!mod) return { title: "Module not found | Buggle Learn" };
   return {
@@ -47,7 +45,7 @@ export default async function ModulePage({
   const session = await currentSession();
   const next = modules.find((m) => m.order === mod.order + 1);
   const isFoundations = mod.order === 1;
-  const firstBuilt = mod.lessons.find((l) => lessonReady(l.slug));
+  const firstBuilt = mod.lessons.find((l) => getBuiltLesson(l.slug));
   const unit = isFoundations ? "lessons" : "episodes";
   const final = finalCheck(slug);
   const finalCount = final ? (await checkQuestions(final)).length : finalQuestionCount[slug];
@@ -145,16 +143,16 @@ export default async function ModulePage({
             <ol className="grid gap-3 sm:grid-cols-2">
               {mod.lessons.map((lesson, index) => {
                 const built = getBuiltLesson(lesson.slug);
-                const preview = lessonReady(lesson.slug);
+                const preview = Boolean(built);
                 const tone = ["bg-lavender", "bg-peach", "bg-mint"][index % 3];
                 const passed = status.done.includes(lesson.slug);
-                const badge = !preview
+                const badge = !built
                   ? "Coming soon"
                   : passed
                     ? "✓ Passed"
                     : status.known
                       ? "Open"
-                      : built?.preview
+                      : built.preview
                         ? "Free"
                         : "Free account";
 
@@ -288,7 +286,7 @@ export default async function ModulePage({
               className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-deep hover:underline"
             >
               Next module · {next.title}
-              {!next.lessons.some((l) => lessonReady(l.slug)) && " (coming soon)"} <span aria-hidden="true">→</span>
+              {!next.lessons.some((l) => getBuiltLesson(l.slug)) && " (coming soon)"} <span aria-hidden="true">→</span>
             </Link>
           )}
         </nav>

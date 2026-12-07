@@ -1,4 +1,3 @@
-import { loadEssentialsLessons } from "@/server/essentials-builder";
 import { privateHeaders } from "@/server/request";
 import { assessmentLearner } from "@/server/guest";
 import { lessonCheck, loadCheck } from "@/server/checks";
@@ -6,7 +5,6 @@ import { lessonCheck, loadCheck } from "@/server/checks";
 // Serves a lesson's knowledge check without correct answers.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  await loadEssentialsLessons();
   const ref = lessonCheck(id);
   if (!ref) return Response.json({ error: "Assessment not found" }, { status: 404 });
   const learner = await assessmentLearner({ create: false });
