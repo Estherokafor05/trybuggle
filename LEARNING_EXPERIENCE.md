@@ -101,10 +101,8 @@ Every defined lesson or learning unit must have a mandatory knowledge check.
 
 Confirmed:
 
-- 10 questions.
-- 70% minimum passing score.
-- Passing required for progression.
-- After a failed assessment, learners review feedback and relevant material, then retry that assessment only. They do not restart lessons or modules, and completed progress is preserved. No fixed retry limit.
+- Show the question count and passing score for the specific check. See Assessment Rules below.
+- After a failed assessment, learners review feedback and relevant material, then retry that assessment only. They do not restart lessons or modules, and completed progress is preserved. Retries are unlimited by default. Use the configured limit when one is set.
 
 ### 3.4 Guided Practical Activities
 
@@ -159,13 +157,13 @@ Return to the examples and show how they connect to the main ideas.
 
 ### Step 7 : Knowledge Check
 
-Present the mandatory 10-question assessment.
+Present the knowledge check with its current question count and pass mark.
 
 ### Step 8 : Progression
 
-If the learner passes, unlock the next required lesson.
+Record a pass towards completion. Learners can move on before passing.
 
-If the learner fails, provide feedback and direct them to the relevant material. They may retry that assessment only. They do not restart the lesson or module, and completed progress is preserved. No fixed retry limit.
+If the learner fails, provide feedback and direct them to the relevant material. They may retry that assessment only. They do not restart the lesson or module, and completed progress is preserved. Retries are unlimited by default. Use the configured limit when one is set.
 
 ## 5. Lesson Duration
 
@@ -379,11 +377,9 @@ Role-based examples should support the same core learning objectives.
 ### Confirmed
 
 - Knowledge checks are mandatory.
-- Each knowledge check contains 10 questions.
-- Minimum passing score is 70%.
-- At least 7 correct answers are required.
-- Learners must pass before progressing.
-- After a failed assessment, learners review feedback and relevant material, then retry that assessment only. They do not restart lessons or modules, and completed progress is preserved. No fixed retry limit.
+- Read each check’s questions, pass percentage and retry limit from its current settings. Round the required number of correct answers up. For example, a five-question check at the default 70% requires four correct answers.
+- Passing counts towards completion. Signed-in learners can visit available Essentials lessons and final assessments in any order.
+- After a failed assessment, learners review feedback and relevant material, then retry that assessment only. They do not restart lessons or modules, and completed progress is preserved. Retries are unlimited by default. Use the configured limit when one is set.
 
 Do not permanently lock learners out after a failed assessment.
 
@@ -454,15 +450,7 @@ A learner must not be able to modify another learner's records.
 
 ## 11. Progression Rules
 
-A learner progresses when:
-
-1. The required learning unit is completed.
-2. Its mandatory knowledge check is passed.
-3. Any additional approved prerequisites are satisfied.
-
-The next gated lesson becomes available only after the progression rules are satisfied. The first two approved public preview lessons are an access exception; opening either preview does not award completion.
-
-Previously completed lessons remain available for revision.
+A free account gives access to all published Essentials lessons and final assessments. The path suggests an order. Passing checks records completion towards the certificate.
 
 Record the learning place for convenience. Record official lesson completion only from a verified passing knowledge-check result.
 
@@ -489,7 +477,7 @@ The learner must:
 4. Meet the approved final assessment passing criteria.
 5. Confirm the name displayed on the certificate.
 
-The approved minimum passing threshold is 70%, including the Module 1 final assessment.
+The default pass mark is 70%. Use the configured value for each check and final assessment.
 
 ### Certificate Integrity
 
@@ -507,7 +495,7 @@ Do not describe the certificate as externally accredited.
 
 Confirmed launch decision:
 
-Google sign-up/sign-in only.
+Learners can use email and password, or Google when configured.
 
 The platform must:
 
@@ -523,12 +511,7 @@ Use the authentication provider's stable user identifier.
 
 ## 14. Free Learning
 
-Confirmed: Buggle Learn is completely free.
-
-- Every module, lesson, guide, knowledge check, final assessment and certificate is free.
-- There are no payments, paid tiers, premium features, subscriptions or paywalls.
-- Do not add pricing, upgrade or subscription prompts, and do not integrate a payment provider.
-- A free Google sign-in is needed only to save progress across devices, record official results and issue certificates.
+The welcome and module overviews are public. Essentials lessons, checks and the Essentials certificate are free with an account. The first Deep Dive chapter is free. Paid options are described at `/pricing`.
 
 ## 15. Accessibility and Inclusion
 
@@ -593,13 +576,13 @@ Analytics collection and privacy requirements must be approved before implementa
 
 1. Discover the platform.
 2. Understand the offering.
-3. Sign in with Google.
+3. Log in or create a free account.
 4. Open Module 1.
 5. Choose the narrated visual lesson or its written learning guide.
 6. Revisit the material or switch formats as needed.
 7. Complete the knowledge check.
-8. Pass at 70% or higher.
-9. Unlock the next lesson.
+8. Review the feedback. Each pass counts towards completion.
+9. Choose the next lesson or revisit an earlier one.
 10. Repeat until Module 1 lessons are complete.
 11. Complete the final assessment.
 12. Confirm certificate name.
@@ -637,4 +620,4 @@ Resolve before implementing dependent functionality:
 4. Practical workflow tools for Module 6 that learners can use without a paid subscription. Buggle Learn itself is free throughout.
 5. Certificate record retention and any later public verification experience.
 
-Do not invent answers to these questions. The two lesson routes, first two public previews, Google authentication, 10-question checks, 70% pass threshold, assessment-only retries, narration recording rule and WCAG 2.2 AA target are already approved.
+Do not invent answers to these questions. See the current rules above for access, assessments and retries. The two lesson routes, narration recording rule and WCAG 2.2 AA target are already approved.

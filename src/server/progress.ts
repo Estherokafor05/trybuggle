@@ -1,5 +1,5 @@
 // Where a returning learner should pick up: the first step on the learning
-// path they have not passed yet (lessons open in order). Read-only.
+// path they have not passed yet. Read-only.
 import { getModule } from "@course";
 import { db } from "./database";
 import { coursePath, passedSteps, type PathStep } from "./progression";

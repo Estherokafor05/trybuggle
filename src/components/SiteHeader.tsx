@@ -10,45 +10,12 @@ import { useT } from "@/i18n/client";
 import { shortName } from "@/lib/people";
 import type { MessageKey } from "@/i18n/messages";
 
-const NAV = [
-  { href: "/", label: "nav.home" as MessageKey, match: (p: string) => p === "/" },
-  {
-    href: "/welcome",
-    label: "nav.welcome" as MessageKey,
-    match: (p: string) => p === "/welcome",
-  },
-  {
-    href: "/modules/ai-foundations",
-    label: "nav.module1" as MessageKey,
-    match: (p: string) => p.startsWith("/modules/ai-foundations"),
-  },
-  {
-    href: "/curriculum",
-    label: "nav.modules" as MessageKey,
-    match: (p: string) => p === "/curriculum",
-  },
-  {
-    href: "/forum",
-    label: "nav.forum" as MessageKey,
-    match: (p: string) => p.startsWith("/forum"),
-  },
-];
-
-// Once logged in, the learner's own pages replace the welcome tour.
-const LEARNER_NAV = [
-  NAV[0],
-  {
-    href: "/dashboard",
-    label: "nav.myLearning" as MessageKey,
-    match: (p: string) => p === "/dashboard",
-  },
-  NAV[3],
-  {
-    href: "/deep-dive",
-    label: "nav.deepDive" as MessageKey,
-    match: (p: string) => p.startsWith("/deep-dive") || p.startsWith("/learn/"),
-  },
-  NAV[4],
+const NAV: { href: string; label: MessageKey; match: (path: string) => boolean }[] = [
+  { href: "/", label: "nav.home", match: (p) => p === "/" },
+  { href: "/curriculum", label: "nav.modules", match: (p) => p === "/curriculum" || p.startsWith("/modules/") },
+  { href: "/forum", label: "nav.forum", match: (p) => p.startsWith("/forum") },
+  { href: "/deep-dive", label: "nav.deepDive", match: (p) => p.startsWith("/deep-dive") || p.startsWith("/learn/") },
+  { href: "/dashboard", label: "nav.myLearning", match: (p) => p === "/dashboard" },
 ];
 
 export function SiteHeader() {
@@ -87,9 +54,12 @@ export function SiteHeader() {
     return () => window.removeEventListener(ACCOUNT_CHANGED, changed);
   }, []);
 
+  const links = NAV.filter((item) => item.href !== "/dashboard" || account);
+  const inLesson = /^\/modules\/[^/]+\/(lessons|final-assessment)(\/|$)/.test(pathname) || /^\/learn\/[^/]+\/[^/]+/.test(pathname);
+
   return (
     <>
-    <AudienceSwitch />
+    {!inLesson && <AudienceSwitch />}
     <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1232px] items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-7">
         <Link
@@ -109,7 +79,7 @@ export function SiteHeader() {
           aria-label={t("nav.main")}
           className="hidden items-center gap-1 rounded-full border border-line/70 bg-white/80 p-1 text-sm font-medium lg:flex"
         >
-          {(account ? LEARNER_NAV : NAV).map((item) => {
+          {links.map((item) => {
             const current = item.match(pathname);
             return (
               <Link
@@ -184,7 +154,7 @@ export function SiteHeader() {
         className="border-t border-line/70 bg-white px-4 pb-4 pt-2 lg:hidden"
       >
         <ul className="grid gap-1">
-          {(account ? LEARNER_NAV : NAV).map((item) => {
+          {links.map((item) => {
             const current = item.match(pathname);
             return (
               <li key={item.href}>

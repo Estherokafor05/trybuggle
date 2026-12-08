@@ -151,10 +151,7 @@ export function LessonPreview({
       <KnowledgeCheck
         slug={lesson.slug}
         signedIn={signedIn}
-        intro={
-          checkIntro ??
-          `5 quick questions about this ${moduleSlug === "ai-foundations" ? "lesson" : "episode"}. Get 4 or more right to pass. You can try again as many times as you need.`
-        }
+        intro={checkIntro}
         discuss={
           <p className="mt-5 rounded-xl bg-canvas p-4 text-sm leading-relaxed">
             Still curious? See what other learners asked, or ask your own question.{" "}
@@ -169,7 +166,7 @@ export function LessonPreview({
               href={next.href}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
             >
-              {next.label} is open: start it <span aria-hidden="true">→</span>
+              Continue to {next.label} <span aria-hidden="true">→</span>
             </Link>
           ) : undefined
         }

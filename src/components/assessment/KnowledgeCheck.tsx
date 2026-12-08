@@ -30,7 +30,7 @@ export function KnowledgeCheck({
   endpoint = `/api/assessments/${slug}`,
   kicker = "Step 2 · Check it",
   title = "Your knowledge check",
-  intro = "5 quick questions about this lesson. Get 4 or more right to pass. You can try again as many times as you need.",
+  intro = "Check what you’ve learned and review the answers afterwards.",
   noun = "knowledge check",
   afterPass,
   discuss,
@@ -184,10 +184,10 @@ export function KnowledgeCheck({
                   <p className="text-xl font-bold">
                     {result.passed
                       ? `${noun.charAt(0).toUpperCase()}${noun.slice(1)} passed`
-                      : "Review the feedback and try again"}
+                      : "Review your answers"}
                   </p>
                   {!result.passed && (
-                    <p className="text-sm text-muted">Nearly there. Ask Buggle why on any answer, then have another go. 💪</p>
+                    <p className="text-sm text-muted">Choose an answer below to see why it was right or wrong.</p>
                   )}
                 </div>
               </div>

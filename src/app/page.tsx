@@ -14,6 +14,8 @@ import {
   WhatWeDoScene,
 } from "@/components/home/HomeScenes";
 import { guestId } from "@/server/guest";
+import { passMark } from "@/lib/assessment-scoring";
+import { checkQuestions, checkSettings, lessonCheck } from "@/server/checks";
 import { continuePoint } from "@/server/progress";
 
 export const dynamic = "force-dynamic";
@@ -35,14 +37,14 @@ const learningMethods = [
     number: "02",
     badge: "check" as const,
     title: "Check it",
-    body: "Answer 5 quick questions. Get 4 right to pass, and retry as often as you need.",
+    body: "Try a short knowledge check. Before you start, you’ll see how many answers you need to get right.",
     accent: "bg-peach",
   },
   {
     number: "03",
     badge: "next" as const,
     title: "Move on",
-    body: "Passing opens the next lesson. Lessons open in order, so each one builds on the last.",
+    body: "Choose your next lesson when you’re ready. You can come back to a check later.",
     accent: "bg-mint",
   },
 ];
@@ -74,10 +76,10 @@ const promises = [
 ];
 
 const route = [
-  { title: "Create a free account", body: "Sign up with your email or Google. You need to be 15 or over." },
-  { title: "Take the lessons in order", body: "Each module is a set of short lessons. The next one opens when you pass the one before." },
+  { title: "Create a free account", body: "Create an account to start a lesson. You need to be 15 or over." },
+  { title: "Choose a lesson", body: "New to AI? Start with Module 1. If you already use AI, you can jump to a topic that interests you." },
   { title: "Earn your certificate", body: "Finish every Essentials module to get your free certificate, with an ID anyone can check." },
-  { title: "Go deeper", body: "Coming later: the Deep Dive, with in-depth chapters for when you want to go further." },
+  { title: "Go deeper", body: "After the Essentials, explore the Deep Dive. The first chapter of “What is AI” is free." },
 ];
 
 const audiences = [
@@ -96,15 +98,15 @@ const questions = [
   },
   {
     q: "How long does a lesson take?",
-    a: "Lessons are short: a few minutes of film or reading, then 5 quick questions. You can stop at any time and pick up where you left off, on any device.",
+    a: "Lessons are short: a few minutes of film or reading, then a short knowledge check. You can stop at any time and pick up where you left off, on any device.",
   },
   {
-    q: "Is it free?",
-    a: "Yes. The Essentials course and its certificate are free. You only need a free account.",
+    q: "What can I learn for free?",
+    a: "Every Essentials lesson and the Essentials certificate are free. The first chapter of the Deep Dive is free too. Further Deep Dive study and organisation plans are paid.",
   },
   {
     q: "What happens if I don't pass a check?",
-    a: "You'll see which answers were right and why, then you can try again. The next lesson opens as soon as you pass.",
+    a: "You’ll see the answers and why they’re right. You can carry on to another lesson and come back to the check when you’re ready. Passing it counts towards your certificate.",
   },
   {
     q: "What do I get at the end?",
@@ -151,7 +153,13 @@ function Arrow() {
 export default async function Home() {
   const session = await currentSession();
   const learner = session?.user?.id ?? (await guestId());
-  const resume = learner ? await continuePoint(learner).catch(() => null) : null;
+  const firstLesson = startSteps.find((step) => !step.free && step.id !== "final-assessment");
+  const check = firstLesson && lessonCheck(firstLesson.id);
+  const [resume, firstCheckData] = await Promise.all([
+    learner ? continuePoint(learner).catch(() => null) : null,
+    check ? Promise.all([checkQuestions(check), checkSettings(check)]) : null,
+  ]);
+  const [firstQuestions, firstSettings] = firstCheckData ?? [];
   return (
     <>
       <SiteHeader />
@@ -222,7 +230,7 @@ export default async function Home() {
               </Link>
             </div>
             <p className="mt-3 text-xs text-ink/75">
-              Free. Create an account to start learning.
+              The Essentials are free. Anyone can watch the welcome. You’ll need an account to take a lesson.
             </p>
           </div>
 
@@ -240,6 +248,86 @@ export default async function Home() {
               className="h-auto w-full max-w-[28rem] object-contain"
             />
           </div>
+        </section>
+
+        <section
+          id="start"
+          aria-labelledby="start-title"
+          className="mt-10 scroll-mt-24"
+        >
+          <div className="mb-4 sm:mb-5">
+            <h2 id="start-title" className="text-2xl font-bold sm:text-[1.85rem]">
+              Start here
+            </h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">
+              New to AI? We recommend starting with the welcome, then Lesson 1.
+            </p>
+          </div>
+          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {startSteps.map((step, index) => (
+              <li key={step.id}>
+                <Link
+                  href={step.href}
+                  className="group flex h-full flex-col rounded-3xl border border-line/70 bg-white p-5 transition-shadow hover:shadow-md"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-10 place-items-center rounded-2xl font-display text-sm font-bold ${
+                        "bg-lavender text-navy"
+                      }`}
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="text-xs font-semibold text-muted">
+                      {step.id !== "final-assessment" && step.duration}
+                    </span>
+                  </span>
+                  <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-brand-deep">
+                    {step.label}
+                  </span>
+                  <span className="mt-1 block text-lg font-bold leading-snug group-hover:underline">
+                    {step.title}
+                  </span>
+                  {step.id === firstLesson?.id && firstQuestions && firstSettings && (
+                    <span className="mt-2 text-sm text-muted">
+                      {firstQuestions.length} questions · {passMark(firstQuestions.length, firstSettings.passPercent)} correct to pass
+                    </span>
+                  )}
+                  <span className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold">
+                    {step.free ? "Watch the welcome" : session?.user ? `Open ${step.label}` : `Log in to start ${step.label}`} <Arrow />
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {comingSoon > 0 && (
+            <li>
+              <Link
+                href={foundationsPath}
+                className="flex h-full flex-col rounded-3xl border border-dashed border-line bg-white/60 p-5 hover:bg-white"
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 place-items-center rounded-2xl bg-white font-display text-sm font-bold text-muted"
+                >
+                  {startSteps.length + 1}
+                </span>
+                <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                  Then
+                </span>
+                <span className="mt-1 block text-lg font-bold leading-snug">
+                  The rest of Module 1
+                </span>
+                <span className="mt-1 block text-sm text-muted">
+                  {comingSoon} more {comingSoon === 1 ? "lesson is" : "lessons are"} coming soon.
+                </span>
+                <span className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold text-navy">
+                  See all Module 1 lessons <Arrow />
+                </span>
+              </Link>
+            </li>
+            )}
+          </ol>
         </section>
 
         <section
@@ -445,83 +533,6 @@ export default async function Home() {
             ))}
           </div>
         </section>
-
-        <section
-          id="start"
-          aria-labelledby="start-title"
-          className="mt-10 scroll-mt-24"
-        >
-          <div className="mb-4 sm:mb-5">
-            <h2 id="start-title" className="text-2xl font-bold sm:text-[1.85rem]">
-              Start here
-            </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted">
-              New to AI? Follow these steps in order. Create a free account to
-              start, and your progress is saved on any device.
-            </p>
-          </div>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {startSteps.map((step, index) => (
-              <li key={step.id}>
-                <Link
-                  href={step.href}
-                  className="group flex h-full flex-col rounded-3xl border border-line/70 bg-white p-5 transition-shadow hover:shadow-md"
-                >
-                  <span className="flex items-center justify-between gap-2">
-                    <span
-                      aria-hidden="true"
-                      className={`grid size-10 place-items-center rounded-2xl font-display text-sm font-bold ${
-                        "bg-lavender text-navy"
-                      }`}
-                    >
-                      {index + 1}
-                    </span>
-                    <span className="text-xs font-semibold text-muted">
-                      {step.free ? step.duration : "Free account"}
-                    </span>
-                  </span>
-                  <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-brand-deep">
-                    {step.label}
-                  </span>
-                  <span className="mt-1 block text-lg font-bold leading-snug group-hover:underline">
-                    {step.title}
-                  </span>
-                  <span className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold">
-                    {index === 0 ? "Watch the welcome" : `Open ${step.label}`} <Arrow />
-                  </span>
-                </Link>
-              </li>
-            ))}
-            {comingSoon > 0 && (
-            <li>
-              <Link
-                href={foundationsPath}
-                className="flex h-full flex-col rounded-3xl border border-dashed border-line bg-white/60 p-5 hover:bg-white"
-              >
-                <span
-                  aria-hidden="true"
-                  className="grid size-10 place-items-center rounded-2xl bg-white font-display text-sm font-bold text-muted"
-                >
-                  {startSteps.length + 1}
-                </span>
-                <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
-                  Then
-                </span>
-                <span className="mt-1 block text-lg font-bold leading-snug">
-                  The rest of Module 1
-                </span>
-                <span className="mt-1 block text-sm text-muted">
-                  {comingSoon} more {comingSoon === 1 ? "lesson is" : "lessons are"} coming soon.
-                </span>
-                <span className="mt-auto flex items-center gap-2 pt-4 text-sm font-semibold text-navy">
-                  See all Module 1 lessons <Arrow />
-                </span>
-              </Link>
-            </li>
-            )}
-          </ol>
-        </section>
-
       </main>
       <SiteFooter />
     </>
