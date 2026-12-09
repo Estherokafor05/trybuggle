@@ -1,5 +1,5 @@
 // The addresses Buggle Learn answers on, in one place: the live domain, the
-// Vercel test sites, and this computer for development. Sign-in only works on
+// beta test site (beta.bugglelearn.com), the Vercel test sites, and this computer for development. Sign-in only works on
 // these, and links in emails and certificates use one of them.
 
 /** The live site. bugglelearn.com redirects here. */
@@ -8,9 +8,9 @@ export const LIVE_ORIGIN = "https://www.bugglelearn.com";
 const TEST_ORIGIN = "https://trybuggle.vercel.app";
 
 /** Hosts sign-in accepts (Better Auth's allowedHosts format). */
-export const AUTH_HOSTS = ["www.bugglelearn.com", "bugglelearn.com", "trybuggle.vercel.app", "*.vercel.app", "localhost:3000", "127.0.0.1:3000"];
+export const AUTH_HOSTS = ["www.bugglelearn.com", "bugglelearn.com", "beta.bugglelearn.com", "trybuggle.vercel.app", "*.vercel.app", "localhost:3000", "127.0.0.1:3000"];
 
-const TRUSTED = /^((www\.)?bugglelearn\.com|[a-z0-9-]+\.vercel\.app|localhost(:\d+)?|127\.0\.0\.1(:\d+)?)$/i;
+const TRUSTED = /^((www\.|beta\.)?bugglelearn\.com|[a-z0-9-]+\.vercel\.app|localhost(:\d+)?|127\.0\.0\.1(:\d+)?)$/i;
 
 /** Where to send people when the request's own address can't be trusted. */
 export function fallbackOrigin(vercelEnv = process.env.VERCEL_ENV) {
