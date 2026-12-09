@@ -62,12 +62,12 @@ export const HELP: HelpTopic[] = [
     icon: "🎓",
     questions: [
       {
-        q: "Why is a lesson locked?",
-        a: "Lessons open in order: pass the check at the end of one to open the next. The Deep Dive opens after you finish the Essentials, and the other AI courses open after \"What is AI\".",
+        q: "Can I take lessons in any order?",
+        a: "Yes. Log in and choose any available Essentials lesson. The order shown is our recommendation. The Deep Dive opens after you finish the Essentials, and the other AI courses open after \"What is AI\".",
       },
       {
         q: "I didn't pass a check. Can I try again?",
-        a: "Yes. You'll see which answers were right or wrong and why, then you can try again. Ask Buggle explains any answer.",
+        a: "Each check tells you how many tries you have. After a try, you can review your answers and the feedback. Ask Buggle explains any answer.",
       },
       {
         q: "How do I get a certificate?",

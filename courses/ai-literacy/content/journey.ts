@@ -19,11 +19,11 @@ export interface JourneyStep {
 }
 
 /** Modules that end with a final assessment, and its number of questions. */
-export const finalQuestionCount: Record<string, number> = { "ai-foundations": 8, "talking-to-ai": 6 };
+export const finalQuestionCount: Record<string, number> = { "ai-foundations": 8, "talking-to-ai": 6, "staying-safe-with-ai": 6, "go-deeper": 6 };
 
-/** "Lesson 3" in Module 1, "Episode 2.3" in later modules. */
+/** "Lesson 3" in Module 1, "Lesson 2.3" in later modules. */
 export function stepLabel(order: number, index: number) {
-  return order === 1 ? `Lesson ${index + 1}` : `Episode ${order}.${index + 1}`;
+  return order === 1 ? `Lesson ${index + 1}` : `Lesson ${order}.${index + 1}`;
 }
 
 export function journeyFor(moduleSlug: string): JourneyStep[] {
@@ -38,7 +38,7 @@ export function journeyFor(moduleSlug: string): JourneyStep[] {
       title: lesson.title,
       href: `/modules/${mod.slug}/lessons/${lesson.slug}`,
       available: Boolean(built),
-      free: Boolean(built?.preview),
+      free: false,
       duration: built?.duration,
     };
   });
@@ -59,8 +59,7 @@ export function journeyFor(moduleSlug: string): JourneyStep[] {
       title: `Module ${mod.order} refresher`,
       href: `/modules/${mod.slug}/final-assessment`,
       available: true,
-      free: true,
-      duration: `${finalQuestionCount[mod.slug]} questions`,
+      free: false,
     });
   return steps;
 }

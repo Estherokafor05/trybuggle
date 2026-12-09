@@ -1,0 +1,387 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 183,
+  "audioDuration": 180.92,
+  "scenes": [
+    {
+      "id": "course",
+      "title": "How did it know?",
+      "description": "Sam has started a computing course. Maya types a message to Rosa and her keyboard suggests the next word, centre.",
+      "start": 0,
+      "end": 26.75
+    },
+    {
+      "id": "training",
+      "title": "Training",
+      "description": "A keyboard is trained on lots of text: it predicts, checks against examples and adjusts. This is machine learning; the examples are training data, and the trained system is a model.",
+      "start": 26.75,
+      "end": 64.41
+    },
+    {
+      "id": "testing",
+      "title": "Testing",
+      "description": "Models are tested with examples they didn't practise on, like an exam with new questions rather than the practice ones.",
+      "start": 64.41,
+      "end": 89.72
+    },
+    {
+      "id": "urn",
+      "title": "The tea urn",
+      "description": "Maya types Can Rosa bring the, and the keyboard suggests kids when she needs the tea urn.",
+      "start": 89.72,
+      "end": 99.61
+    },
+    {
+      "id": "choice",
+      "title": "Why the wrong word?",
+      "description": "The learner is asked why the keyboard might suggest the wrong word.",
+      "start": 99.61,
+      "end": 106.32
+    },
+    {
+      "id": "pattern",
+      "title": "A familiar pattern",
+      "description": "Bring the kids is a more familiar pattern. A suggestion can fit the words and still miss what you meant. Some keyboards personalise suggestions, depending on settings.",
+      "start": 106.32,
+      "end": 129.16
+    },
+    {
+      "id": "using",
+      "title": "Using is not training",
+      "description": "Using a trained model is different from training it. A chat tool can use earlier messages in a conversation without permanently learning them. Tested models can still make mistakes.",
+      "start": 129.16,
+      "end": 161.12
+    },
+    {
+      "id": "correct",
+      "title": "Corrected",
+      "description": "Maya ignores the suggestion and types tea urn.",
+      "start": 161.12,
+      "end": 170.64
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks of a suggestion their phone makes, the patterns behind it and when they might let it down.",
+      "start": 170.64,
+      "end": 183
+    }
+  ],
+  "cues": [
+    {
+      "scene": "course",
+      "text": "On Saturday afternoon, Sam drops by the community centre.",
+      "start": 0.12,
+      "end": 3.94,
+      "index": 0
+    },
+    {
+      "scene": "course",
+      "text": "“I’ve started a computing course,” he tells Maya. “Two evenings a week.”",
+      "start": 4.72,
+      "end": 9.28,
+      "index": 1
+    },
+    {
+      "scene": "course",
+      "text": "“Then you can explain something.”",
+      "start": 10.04,
+      "end": 11.62,
+      "index": 2
+    },
+    {
+      "scene": "course",
+      "text": "Maya picks up her phone and types a message to Rosa.",
+      "start": 12.44,
+      "end": 15.48,
+      "index": 3
+    },
+    {
+      "scene": "course",
+      "text": "“See you at the…”",
+      "start": 16.2,
+      "end": 17.3,
+      "index": 4
+    },
+    {
+      "scene": "course",
+      "text": "Her keyboard suggests “centre”.",
+      "start": 17.86,
+      "end": 19.98,
+      "index": 5
+    },
+    {
+      "scene": "course",
+      "text": "“That. How did it know?”",
+      "start": 20.68,
+      "end": 22.52,
+      "index": 6
+    },
+    {
+      "scene": "course",
+      "text": "“It learned patterns from examples,” Sam says.",
+      "start": 23.34,
+      "end": 26.42,
+      "index": 7
+    },
+    {
+      "scene": "training",
+      "text": "Before a keyboard can make suggestions like that, its makers train it using lots of text.",
+      "start": 27.08,
+      "end": 33.02,
+      "index": 8
+    },
+    {
+      "scene": "training",
+      "text": "During training, it makes predictions, checks them against the examples, and adjusts so it can make better predictions next time.",
+      "start": 33.64,
+      "end": 41.72,
+      "index": 9
+    },
+    {
+      "scene": "training",
+      "text": "That process is called machine learning.",
+      "start": 42.46,
+      "end": 44.9,
+      "index": 10
+    },
+    {
+      "scene": "training",
+      "text": "The examples it learns from are called training data.",
+      "start": 45.5,
+      "end": 48.5,
+      "index": 11
+    },
+    {
+      "scene": "training",
+      "text": "And the trained system that makes the predictions is called a model.",
+      "start": 49.02,
+      "end": 52.74,
+      "index": 12
+    },
+    {
+      "scene": "training",
+      "text": "“So someone taught it every sentence?” Maya asks.",
+      "start": 53.52,
+      "end": 57.18,
+      "index": 13
+    },
+    {
+      "scene": "training",
+      "text": "“They gave it examples to learn patterns from. Writing out every possible sentence would take forever.”",
+      "start": 57.8,
+      "end": 64.02,
+      "index": 14
+    },
+    {
+      "scene": "testing",
+      "text": "Maya looks at her phone.",
+      "start": 64.8,
+      "end": 65.98,
+      "index": 15
+    },
+    {
+      "scene": "testing",
+      "text": "“How do they know it’s learned anything useful?”",
+      "start": 66.62,
+      "end": 68.94,
+      "index": 16
+    },
+    {
+      "scene": "testing",
+      "text": "“They test it with different examples. Ones it didn’t practise on.”",
+      "start": 69.66,
+      "end": 73.54,
+      "index": 17
+    },
+    {
+      "scene": "testing",
+      "text": "Think of revising with practice questions.",
+      "start": 74.22,
+      "end": 76.44,
+      "index": 18
+    },
+    {
+      "scene": "testing",
+      "text": "If the exam repeats exactly the same questions, you might pass by remembering the answers.",
+      "start": 77,
+      "end": 82.64,
+      "index": 19
+    },
+    {
+      "scene": "testing",
+      "text": "New questions help show whether you can use what you learned.",
+      "start": 83.28,
+      "end": 86.6,
+      "index": 20
+    },
+    {
+      "scene": "testing",
+      "text": "AI needs that kind of check too.",
+      "start": 87.28,
+      "end": 89.34,
+      "index": 21
+    },
+    {
+      "scene": "urn",
+      "text": "Maya starts another message.",
+      "start": 90.1,
+      "end": 91.7,
+      "index": 22
+    },
+    {
+      "scene": "urn",
+      "text": "“Can Rosa bring the…”",
+      "start": 92.28,
+      "end": 93.58,
+      "index": 23
+    },
+    {
+      "scene": "urn",
+      "text": "The keyboard suggests “kids”.",
+      "start": 94.06,
+      "end": 96.04,
+      "index": 24
+    },
+    {
+      "scene": "urn",
+      "text": "“Kids? I need the big tea urn.”",
+      "start": 96.62,
+      "end": 99.28,
+      "index": 25
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. Why might the keyboard suggest the wrong word?",
+      "start": 99.94,
+      "end": 103.56,
+      "index": 26
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 104.14,
+      "end": 105.94,
+      "index": 27
+    },
+    {
+      "scene": "pattern",
+      "text": "“‘Bring the kids’ could be a more familiar pattern,” Sam says. “It hasn’t got enough information to know you mean the tea urn.”",
+      "start": 106.7,
+      "end": 113.92,
+      "index": 28
+    },
+    {
+      "scene": "pattern",
+      "text": "A suggestion can fit the words and still miss what you intended.",
+      "start": 114.6,
+      "end": 118.4,
+      "index": 29
+    },
+    {
+      "scene": "pattern",
+      "text": "Some keyboards also personalise suggestions using your typing, depending on the keyboard and its settings.",
+      "start": 119.04,
+      "end": 125.38,
+      "index": 30
+    },
+    {
+      "scene": "pattern",
+      "text": "That might help with a name or phrase you use often.",
+      "start": 125.94,
+      "end": 128.82,
+      "index": 31
+    },
+    {
+      "scene": "using",
+      "text": "“But does every AI learn from me every time I use it?” Maya asks.",
+      "start": 129.5,
+      "end": 134.28,
+      "index": 32
+    },
+    {
+      "scene": "using",
+      "text": "“Not automatically.”",
+      "start": 134.86,
+      "end": 136,
+      "index": 33
+    },
+    {
+      "scene": "using",
+      "text": "Using a trained model and training it are different things.",
+      "start": 136.72,
+      "end": 140.06,
+      "index": 34
+    },
+    {
+      "scene": "using",
+      "text": "A chat tool can use what you said earlier in a conversation to answer your next question.",
+      "start": 140.62,
+      "end": 145.48,
+      "index": 35
+    },
+    {
+      "scene": "using",
+      "text": "That doesn’t necessarily mean it has permanently learned it.",
+      "start": 146.1,
+      "end": 149.3,
+      "index": 36
+    },
+    {
+      "scene": "using",
+      "text": "And even after testing, a model can make mistakes.",
+      "start": 149.92,
+      "end": 153.28,
+      "index": 37
+    },
+    {
+      "scene": "using",
+      "text": "It might struggle with an unfamiliar name, a different way of speaking, or a situation missing from its examples.",
+      "start": 153.84,
+      "end": 160.74,
+      "index": 38
+    },
+    {
+      "scene": "correct",
+      "text": "Maya ignores “kids” and types “tea urn”.",
+      "start": 161.5,
+      "end": 164.72,
+      "index": 39
+    },
+    {
+      "scene": "correct",
+      "text": "The suggestion saved her a few taps earlier.",
+      "start": 165.36,
+      "end": 167.76,
+      "index": 40
+    },
+    {
+      "scene": "correct",
+      "text": "This time, she needed to correct it.",
+      "start": 168.32,
+      "end": 170.34,
+      "index": 41
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think of a suggestion your phone makes.",
+      "start": 170.94,
+      "end": 173.96,
+      "index": 42
+    },
+    {
+      "scene": "turn",
+      "text": "What patterns might help it make that suggestion?",
+      "start": 174.8,
+      "end": 177.5,
+      "index": 43
+    },
+    {
+      "scene": "turn",
+      "text": "And when might those patterns let it down?",
+      "start": 178.28,
+      "end": 180.74,
+      "index": 44
+    }
+  ]
+}

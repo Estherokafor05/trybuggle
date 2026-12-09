@@ -77,7 +77,7 @@ describe("Essentials certificate", () => {
     const status = await certificates.essentialsStatus(learner);
     assert.equal(status.eligible, false);
     assert.equal(status.skipUnbuilt, true, "tests are not the live site");
-    assert.deepEqual(status.modules.map((m) => m.state), ["notStarted", "notStarted", "notStarted", "skipped"]);
+    assert.deepEqual(status.modules.map((m) => m.state), ["notStarted", "notStarted", "notStarted", "notStarted"]);
     const refused = await certificates.issueEssentialsCertificate(learner, "Ada Obi");
     assert.ok("error" in refused);
   });
@@ -127,17 +127,22 @@ describe("Essentials certificate", () => {
     assert.equal(certificates.normaliseCode("BL-E-7KQ2-M9X0"), null, "0 is never used in IDs");
   });
 
-  test("the live site needs every planned module, including ones still being made", async () => {
+  test("the live site needs every module, including the Go Deeper module", async () => {
     const learner = await newLearner();
-    await passAll(learner);
+    await passUpTo(learner, "go-deeper", "how-did-my-keyboard-learn");
     process.env.ESSENTIALS_REQUIRE_ALL = "on";
     try {
       const status = await certificates.essentialsStatus(learner);
       assert.equal(status.skipUnbuilt, false);
-      assert.deepEqual(status.modules.map((m) => m.state), ["complete", "complete", "beingMade", "beingMade"]);
+      assert.deepEqual(status.modules.map((m) => m.state), ["complete", "complete", "complete", "notStarted"]);
       assert.equal(status.modules[2].total, 6, "five episodes and a final assessment");
-      assert.equal(status.eligible, false);
+      assert.equal(status.modules[3].total, 5, "four episodes and a final assessment");
+      assert.equal(status.eligible, false, "Modules 1 to 3 alone are not enough");
       assert.ok("error" in (await certificates.issueEssentialsCertificate(learner, "Ada Obi")));
+      await passAll(learner);
+      const done = await certificates.essentialsStatus(learner);
+      assert.deepEqual(done.modules.map((m) => m.state), ["complete", "complete", "complete", "complete"]);
+      assert.equal(done.eligible, true);
     } finally {
       delete process.env.ESSENTIALS_REQUIRE_ALL;
     }
@@ -148,12 +153,11 @@ describe("Essentials certificate", () => {
     await passAll(learner);
     process.env.ESSENTIALS_REQUIRE_ALL = "on";
     try {
-      // Live site: modules still being made, so the learner is told they're caught up.
-      assert.equal((await welcome.welcomeFor({ id: learner })).next.kind, "waiting");
+      // Live site: every module is built, so finishing them all makes the certificate ready.
+      assert.equal((await welcome.welcomeFor({ id: learner })).next.kind, "certificate");
     } finally {
       delete process.env.ESSENTIALS_REQUIRE_ALL;
     }
-    // Test site: modules still being made are skipped, so the certificate is ready.
     assert.equal((await welcome.welcomeFor({ id: learner })).next.kind, "certificate");
   });
 

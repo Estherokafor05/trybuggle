@@ -67,12 +67,17 @@ async function passUpTo(learner: string, moduleSlug: string, id: string) {
 describe("the order rule", () => {
   test("the path runs through every built lesson and final assessment, module by module", () => {
     const keys = progression.coursePath().map((s) => s.key);
-    assert.equal(keys.length, 13);
+    assert.equal(keys.length, 23);
     assert.equal(keys[0], "ai-foundations/what-counts-as-ai");
     assert.equal(keys[5], "ai-foundations/final-assessment");
     assert.equal(keys[6], "talking-to-ai/a-new-helper");
     assert.equal(keys[11], "talking-to-ai/final-assessment");
-    assert.equal(keys.at(-1), "staying-safe-with-ai/the-volunteer-list");
+    assert.equal(keys[12], "staying-safe-with-ai/the-volunteer-list");
+    assert.equal(keys[13], "staying-safe-with-ai/mum-its-me");
+    assert.equal(keys[16], "staying-safe-with-ai/the-summer-flyer");
+    assert.equal(keys[17], "staying-safe-with-ai/final-assessment");
+    assert.equal(keys[18], "go-deeper/how-did-my-keyboard-learn");
+    assert.equal(keys.at(-1), "go-deeper/final-assessment");
   });
 
 });
@@ -194,20 +199,20 @@ describe("check settings", () => {
 });
 
 describe("learner dashboard", () => {
-  test("a new learner starts at Lesson 1 with Modules 2 and 3 ready to start", async () => {
+  test("a new learner starts at Lesson 1 with every module ready to start", async () => {
     const learner = await newLearner();
     const data = await dashboard.learnerDashboard(learner);
     assert.equal(data.next?.key, "ai-foundations/what-counts-as-ai");
     assert.equal(data.current?.slug, "ai-foundations");
     assert.deepEqual(
       data.modules.map((m) => m.state),
-      ["notStarted", "notStarted", "notStarted", "comingSoon"],
+      ["notStarted", "notStarted", "notStarted", "notStarted"],
     );
     assert.deepEqual(data.overall, {
       done: 0,
-      total: 13,
+      total: 23,
       minutesLeft: data.overall.minutesLeft,
-      openModules: 3,
+      openModules: 4,
       plannedModules: 4,
     });
     assert.ok(data.current!.minutesLeft > 30 && data.current!.minutesLeft < 120, "a believable estimate");

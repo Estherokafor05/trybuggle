@@ -244,7 +244,7 @@ export default async function DashboardPage() {
                   <h2 id="modules-title" className="text-2xl font-bold text-ink">
                     <span aria-hidden="true">📚</span> Your modules
                   </h2>
-                  <p className="text-sm text-muted">They open in order.</p>
+                  <p className="text-sm text-muted">Choose any available module.</p>
                 </div>
                 <ol className="grid gap-3 sm:grid-cols-2">
                   {data.modules.map((mod) => (
@@ -321,84 +321,89 @@ export default async function DashboardPage() {
                   </section>
                 )}
 
-                {foundation && (
-                  <section aria-labelledby="deep-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
-                    <h2 id="deep-title" className="text-lg font-bold">
-                      <span aria-hidden="true">🚀</span> The Deep Dive
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-ink">
-                      {foundation.access.gate
-                        ? `Finish the Essentials to open "${foundation.title}", the start of every AI course.`
-                        : foundation.finished
-                          ? `You've finished "${foundation.title}". Every AI course is open to you now.`
-                          : `Next: "${foundation.title}". Chapter 1 is free, and it opens every other AI course.`}
-                    </p>
-                    <Link href="/deep-dive" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
-                      See the Deep Dive courses
-                    </Link>
-                  </section>
-                )}
+                <details className="rounded-3xl border border-line bg-white p-5">
+                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">More courses, organisations and settings</summary>
+                  <div className="mt-3 grid gap-4">
+                    {foundation && (
+                      <section aria-labelledby="deep-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
+                        <h2 id="deep-title" className="text-lg font-bold">
+                          <span aria-hidden="true">🚀</span> The Deep Dive
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-ink">
+                          {foundation.access.gate
+                            ? `Finish the Essentials to open "${foundation.title}", the start of every AI course.`
+                            : foundation.finished
+                              ? `You've finished "${foundation.title}". Every AI course is open to you now.`
+                              : `Next: "${foundation.title}". Chapter 1 is free, and it opens every other AI course.`}
+                        </p>
+                        <Link href="/deep-dive" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          See the Deep Dive courses
+                        </Link>
+                      </section>
+                    )}
 
-                {more.length > 0 && (
-                  <section aria-labelledby="more-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
-                    <h2 id="more-title" className="text-lg font-bold">
-                      <span aria-hidden="true">🧭</span> More courses
-                    </h2>
-                    <ul className="mt-3 grid gap-2">
-                      {more.slice(0, 3).map((c) => (
-                        <li key={c.id}>
-                          <Link href={`/learn/${c.slug}`} className="block rounded-xl bg-canvas p-3 hover:bg-lavender">
-                            <span className="block font-semibold text-ink">{c.title}</span>
-                            <span className="block text-sm text-muted">{c.from ? `From ${c.from}` : "From Buggle Learn"}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    <Link href="/courses" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
-                      See all courses
-                    </Link>
-                  </section>
-                )}
+                    {more.length > 0 && (
+                      <section aria-labelledby="more-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                        <h2 id="more-title" className="text-lg font-bold">
+                          <span aria-hidden="true">🧭</span> More courses
+                        </h2>
+                        <ul className="mt-3 grid gap-2">
+                          {more.slice(0, 3).map((c) => (
+                            <li key={c.id}>
+                              <Link href={`/learn/${c.slug}`} className="block rounded-xl bg-canvas p-3 hover:bg-lavender">
+                                <span className="block font-semibold text-ink">{c.title}</span>
+                                <span className="block text-sm text-muted">{c.from ? `From ${c.from}` : "From Buggle Learn"}</span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                        <Link href="/courses" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          See all courses
+                        </Link>
+                      </section>
+                    )}
 
-                <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
-                  <h2 id="orgs-title" className="text-lg font-bold">
-                    <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
-                  </h2>
-                  {orgs.length ? (
-                    <ul className="mt-3 grid gap-2">
-                      {orgs.map(({ org, role }) => (
-                        <li key={org.id}>
-                          <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
-                            <OrgLogo org={org} size="size-10" />
-                            <span className="min-w-0">
-                              <span className="block font-semibold text-ink">{org.name}</span>
-                              <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
-                            </span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      Bring your company, school or team. Add your people and follow their progress.
-                    </p>
-                  )}
-                  <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
-                    {orgs.length ? "Create another organisation" : "See plans for organisations"}
-                  </Link>
-                </section>
+                    <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                      <h2 id="orgs-title" className="text-lg font-bold">
+                        <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
+                      </h2>
+                      {orgs.length ? (
+                        <ul className="mt-3 grid gap-2">
+                          {orgs.map(({ org, role }) => (
+                            <li key={org.id}>
+                              <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
+                                <OrgLogo org={org} size="size-10" />
+                                <span className="min-w-0">
+                                  <span className="block font-semibold text-ink">{org.name}</span>
+                                  <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
+                                </span>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-2 text-sm leading-relaxed text-muted">
+                          Bring your company, school or team. Add your people and follow their progress.
+                        </p>
+                      )}
+                      <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                        {orgs.length ? "Create another organisation" : "See plans for organisations"}
+                      </Link>
+                    </section>
 
-                <section aria-labelledby="settings-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
-                  <h2 id="settings-title" className="text-lg font-bold">
-                    <span aria-hidden="true">⚙️</span> Settings
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-ink">
-                    Your name, how you log in, and your data.
-                  </p>
-                  <Link href="/account" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-lavender">
-                    Open settings <span aria-hidden="true">→</span>
-                  </Link>
-                </section>
+                    <section aria-labelledby="settings-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
+                      <h2 id="settings-title" className="text-lg font-bold">
+                        <span aria-hidden="true">⚙️</span> Settings
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-ink">
+                        Your name, how you log in, and your data.
+                      </p>
+                      <Link href="/account" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-lavender">
+                        Open settings <span aria-hidden="true">→</span>
+                      </Link>
+                    </section>
+                  </div>
+                </details>
               </aside>
             </div>
           </>

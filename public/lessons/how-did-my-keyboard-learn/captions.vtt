@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.120 --> 00:00:03.940
+On Saturday afternoon, Sam drops by the community centre.
+
+00:00:04.720 --> 00:00:09.280
+“I’ve started a computing course,” he tells Maya. “Two evenings a week.”
+
+00:00:10.040 --> 00:00:11.620
+“Then you can explain something.”
+
+00:00:12.440 --> 00:00:15.480
+Maya picks up her phone and types a message to Rosa.
+
+00:00:16.200 --> 00:00:17.300
+“See you at the…”
+
+00:00:17.860 --> 00:00:19.980
+Her keyboard suggests “centre”.
+
+00:00:20.680 --> 00:00:22.520
+“That. How did it know?”
+
+00:00:23.340 --> 00:00:26.420
+“It learned patterns from examples,” Sam says.
+
+00:00:27.080 --> 00:00:33.020
+Before a keyboard can make suggestions like that, its makers train it using lots of text.
+
+00:00:33.640 --> 00:00:41.720
+During training, it makes predictions, checks them against the examples, and adjusts so it can make better predictions next time.
+
+00:00:42.460 --> 00:00:44.900
+That process is called machine learning.
+
+00:00:45.500 --> 00:00:48.500
+The examples it learns from are called training data.
+
+00:00:49.020 --> 00:00:52.740
+And the trained system that makes the predictions is called a model.
+
+00:00:53.520 --> 00:00:57.180
+“So someone taught it every sentence?” Maya asks.
+
+00:00:57.800 --> 00:01:04.020
+“They gave it examples to learn patterns from. Writing out every possible sentence would take forever.”
+
+00:01:04.800 --> 00:01:05.980
+Maya looks at her phone.
+
+00:01:06.620 --> 00:01:08.940
+“How do they know it’s learned anything useful?”
+
+00:01:09.660 --> 00:01:13.540
+“They test it with different examples. Ones it didn’t practise on.”
+
+00:01:14.220 --> 00:01:16.440
+Think of revising with practice questions.
+
+00:01:17.000 --> 00:01:22.640
+If the exam repeats exactly the same questions, you might pass by remembering the answers.
+
+00:01:23.280 --> 00:01:26.600
+New questions help show whether you can use what you learned.
+
+00:01:27.280 --> 00:01:29.340
+AI needs that kind of check too.
+
+00:01:30.100 --> 00:01:31.700
+Maya starts another message.
+
+00:01:32.280 --> 00:01:33.580
+“Can Rosa bring the…”
+
+00:01:34.060 --> 00:01:36.040
+The keyboard suggests “kids”.
+
+00:01:36.620 --> 00:01:39.280
+“Kids? I need the big tea urn.”
+
+00:01:39.940 --> 00:01:43.560
+Pause here. Why might the keyboard suggest the wrong word?
+
+00:01:44.140 --> 00:01:45.940
+Make your choice, then carry on.
+
+00:01:46.700 --> 00:01:53.920
+“‘Bring the kids’ could be a more familiar pattern,” Sam says. “It hasn’t got enough information to know you mean the tea urn.”
+
+00:01:54.600 --> 00:01:58.400
+A suggestion can fit the words and still miss what you intended.
+
+00:01:59.040 --> 00:02:05.380
+Some keyboards also personalise suggestions using your typing, depending on the keyboard and its settings.
+
+00:02:05.940 --> 00:02:08.820
+That might help with a name or phrase you use often.
+
+00:02:09.500 --> 00:02:14.280
+“But does every AI learn from me every time I use it?” Maya asks.
+
+00:02:14.860 --> 00:02:16.000
+“Not automatically.”
+
+00:02:16.720 --> 00:02:20.060
+Using a trained model and training it are different things.
+
+00:02:20.620 --> 00:02:25.480
+A chat tool can use what you said earlier in a conversation to answer your next question.
+
+00:02:26.100 --> 00:02:29.300
+That doesn’t necessarily mean it has permanently learned it.
+
+00:02:29.920 --> 00:02:33.280
+And even after testing, a model can make mistakes.
+
+00:02:33.840 --> 00:02:40.740
+It might struggle with an unfamiliar name, a different way of speaking, or a situation missing from its examples.
+
+00:02:41.500 --> 00:02:44.720
+Maya ignores “kids” and types “tea urn”.
+
+00:02:45.360 --> 00:02:47.760
+The suggestion saved her a few taps earlier.
+
+00:02:48.320 --> 00:02:50.340
+This time, she needed to correct it.
+
+00:02:50.940 --> 00:02:53.960
+Your turn. Think of a suggestion your phone makes.
+
+00:02:54.800 --> 00:02:57.500
+What patterns might help it make that suggestion?
+
+00:02:58.280 --> 00:03:00.740
+And when might those patterns let it down?

@@ -245,7 +245,7 @@ function Journey({ data, signedIn }: { data: Welcome; signedIn: boolean }) {
 const WAYS = [
   { icon: "📖", title: "Stories", text: "Each lesson follows real people working things out, so ideas stick." },
   { icon: "🌍", title: "Real-life situations", text: "Emails, job ads, scams, homework: the places you'll actually meet AI." },
-  { icon: "✅", title: "Short checks", text: "A few questions after each lesson. Try again as often as you like." },
+  { icon: "✅", title: "Short checks", text: "Check what you remember and see why each answer is right." },
 ];
 
 export default async function WelcomePage() {

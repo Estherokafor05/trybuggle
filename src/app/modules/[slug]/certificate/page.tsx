@@ -122,7 +122,7 @@ function NextModule({ order }: { order: number }) {
         </Link>
       ) : (
         <p className="mt-3 text-sm font-semibold text-navy">
-          This module is being made. Its episodes will appear on the module page as soon as they are ready.
+          This module is being made. Its lessons will appear on the module page as soon as they are ready.
         </p>
       )}
     </section>

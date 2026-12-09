@@ -17,7 +17,7 @@ export type PathStep = {
 
 export const stepKey = (moduleSlug: string, id: string) => `${moduleSlug}/${id}`;
 
-/** Every step a learner must pass, in order. The welcome is always open and is not part of it. */
+/** Published steps in the recommended order. The welcome is always open and is not part of it. */
 export function coursePath(): PathStep[] {
   return [...modules]
     .sort((a, b) => a.order - b.order)

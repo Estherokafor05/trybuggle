@@ -7,6 +7,14 @@ import { nextMessages } from "./FlyerActivities";
 import { checks } from "./GrantActivities";
 import { sendOptions } from "./PagesActivities";
 import { sendChoice } from "./VolunteerActivities";
+import { mumChoice } from "./MumActivities";
+import { videoChoice } from "./GroupChatActivities";
+import { jobChoice } from "./JobActivities";
+import { summerChoice } from "./SummerActivities";
+import { keyboardChoice } from "./KeyboardActivities";
+import { loanChoice } from "./LoanActivities";
+import { toolChoice } from "./ToolActivities";
+import { agentChoice } from "./AgentActivities";
 
 export type { FilmChoice };
 
@@ -23,4 +31,12 @@ export const filmChoices: Record<string, FilmChoice> = {
   "thirty-pages-by-friday": { question: "Would you send it? What should Maya do?", options: sendOptions },
   "the-grant-that-didnt-exist": { question: "Before Maya sends her report, what would you check?", options: checks },
   "the-volunteer-list": { question: "What should Grace do before she sends it?", options: sendChoice },
+  "mum-its-me": { question: "What should Mum do before sending the money?", options: mumChoice },
+  "the-video-in-the-group-chat": { question: "What would you tell him?", options: videoChoice },
+  "the-perfect-job-offer": { question: "What should Sam do next?", options: jobChoice },
+  "the-summer-flyer": { question: "What should Maya do with the pictures?", options: summerChoice },
+  "how-did-my-keyboard-learn": { question: "Why might the keyboard suggest the wrong word?", options: keyboardChoice },
+  "why-was-she-turned-down": { question: "Does an automated decision tell us that Lena\u2019s application was assessed fairly?", options: loanChoice },
+  "which-tool-for-which-job": { question: "Which of Rosa\u2019s jobs could a simple scheduled message handle?", options: toolChoice },
+  "the-assistant-that-booked-the-wrong-hall": { question: "Where would you have wanted the tool to stop and ask Theo?", options: agentChoice },
 };

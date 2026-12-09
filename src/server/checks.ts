@@ -1,4 +1,4 @@
-// Knowledge checks and final assessments: loading, settings, strict order and
+// Knowledge checks and final assessments: loading, settings and
 // marking, in one place. Route handlers stay thin and both kinds of check
 // follow exactly the same rules.
 //
@@ -172,7 +172,7 @@ export async function loadCheck(ref: CheckRef, learner: string): Promise<Outcome
 }
 
 /** A check's settings for one learner: an admin may have given them extra tries. */
-async function settingsFor(ref: CheckRef, learner: string): Promise<CheckSettings> {
+export async function settingsFor(ref: CheckRef, learner: string): Promise<CheckSettings> {
   const settings = await checkSettings(ref);
   if (settings.maxAttempts == null) return settings;
   try {

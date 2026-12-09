@@ -1,0 +1,317 @@
+{
+  "voice": "User-supplied ElevenLabs recording, 7 December 2026",
+  "duration": 173,
+  "audioDuration": 170.84,
+  "scenes": [
+    {
+      "id": "folder",
+      "title": "Turned down",
+      "description": "Lena, who runs a small catering business, was turned down for a loan almost immediately by an automated system, with no clear explanation.",
+      "start": 0,
+      "end": 33.72
+    },
+    {
+      "id": "choice",
+      "title": "Was it fair?",
+      "description": "The learner is asked whether an automated decision tells us Lena's application was assessed fairly.",
+      "start": 33.72,
+      "end": 42.38
+    },
+    {
+      "id": "model",
+      "title": "Trained on past loans",
+      "description": "The system might use a model trained on past loan records. If most examples came from businesses with shops, it might handle home businesses like Lena's less reliably.",
+      "start": 42.38,
+      "end": 76.03
+    },
+    {
+      "id": "reasons",
+      "title": "Many possible reasons",
+      "description": "That is one possible problem, but it doesn't tell us why Lena was rejected. There could be missing information, an error, a lending rule or a genuine concern.",
+      "start": 76.03,
+      "end": 89.09
+    },
+    {
+      "id": "bias",
+      "title": "Bias",
+      "description": "Bias can mean a system repeatedly puts some people at an unfair disadvantage. It can come from gaps in examples, unfair past patterns, or misleading information, like judging a business by the size of its premises.",
+      "start": 89.09,
+      "end": 121.75
+    },
+    {
+      "id": "wrong",
+      "title": "Who does it get wrong?",
+      "description": "Testing means asking who a system gets wrong, not just how often it is right. It can do well overall and make far more mistakes for a smaller group.",
+      "start": 121.75,
+      "end": 137.86
+    },
+    {
+      "id": "ask",
+      "title": "Lena asks",
+      "description": "Lena asks the lender for the main reasons, the information used and a review process, and takes her accounts and recent orders.",
+      "start": 137.86,
+      "end": 159.33
+    },
+    {
+      "id": "turn",
+      "title": "Your turn",
+      "description": "The learner thinks about what they would want explained if a computer helped turn them down.",
+      "start": 159.33,
+      "end": 173
+    }
+  ],
+  "cues": [
+    {
+      "scene": "folder",
+      "text": "On Tuesday, Maya’s friend Lena comes into the centre carrying a folder.",
+      "start": 0.1,
+      "end": 4.72,
+      "index": 0
+    },
+    {
+      "scene": "folder",
+      "text": "Lena runs a small catering business.",
+      "start": 5.34,
+      "end": 7.48,
+      "index": 1
+    },
+    {
+      "scene": "folder",
+      "text": "If you’ve eaten cake at the centre, there’s a good chance she made it.",
+      "start": 7.98,
+      "end": 11.52,
+      "index": 2
+    },
+    {
+      "scene": "folder",
+      "text": "“I applied for a loan for a bigger oven,” she says. “They turned me down almost immediately.”",
+      "start": 12.08,
+      "end": 17.64,
+      "index": 3
+    },
+    {
+      "scene": "folder",
+      "text": "“Did they explain?”",
+      "start": 18.14,
+      "end": 18.96,
+      "index": 4
+    },
+    {
+      "scene": "folder",
+      "text": "“Just that I didn’t meet their criteria. They said an automated system assessed it.”",
+      "start": 19.46,
+      "end": 24.12,
+      "index": 5
+    },
+    {
+      "scene": "folder",
+      "text": "Maya pulls up a chair.",
+      "start": 24.76,
+      "end": 25.98,
+      "index": 6
+    },
+    {
+      "scene": "folder",
+      "text": "Lena has regular customers and a growing business.",
+      "start": 26.64,
+      "end": 29.6,
+      "index": 7
+    },
+    {
+      "scene": "folder",
+      "text": "But neither of them knows what information the system used.",
+      "start": 30.02,
+      "end": 33.44,
+      "index": 8
+    },
+    {
+      "scene": "choice",
+      "text": "Pause here. Does an automated decision tell us that Lena’s application was assessed fairly?",
+      "start": 34,
+      "end": 39.48,
+      "index": 9
+    },
+    {
+      "scene": "choice",
+      "text": "Make your choice, then carry on.",
+      "start": 40.14,
+      "end": 41.88,
+      "index": 10
+    },
+    {
+      "scene": "model",
+      "text": "Later, Maya asks Sam how a system could make that decision so quickly.",
+      "start": 42.88,
+      "end": 47.64,
+      "index": 11
+    },
+    {
+      "scene": "model",
+      "text": "“It might use a model trained on past loan records,” he explains. “Details about applications, and what happened with repayments.”",
+      "start": 48.14,
+      "end": 55.86,
+      "index": 12
+    },
+    {
+      "scene": "model",
+      "text": "The model looks for patterns that help it predict whether a new loan will be repaid.",
+      "start": 56.34,
+      "end": 60.72,
+      "index": 13
+    },
+    {
+      "scene": "model",
+      "text": "But the examples and the information people choose matter.",
+      "start": 61.22,
+      "end": 64.68,
+      "index": 14
+    },
+    {
+      "scene": "model",
+      "text": "“Imagine most of its examples came from businesses with shops,” Sam says. “Lena works from her home kitchen. The system might handle businesses like hers less reliably.”",
+      "start": 65.14,
+      "end": 75.7,
+      "index": 15
+    },
+    {
+      "scene": "reasons",
+      "text": "That is one possible problem.",
+      "start": 76.36,
+      "end": 78.1,
+      "index": 16
+    },
+    {
+      "scene": "reasons",
+      "text": "It doesn’t tell us why Lena was rejected.",
+      "start": 78.62,
+      "end": 81.08,
+      "index": 17
+    },
+    {
+      "scene": "reasons",
+      "text": "There could be missing information, an error in her records, a lending rule, or a genuine concern about repayments.",
+      "start": 81.56,
+      "end": 88.84,
+      "index": 18
+    },
+    {
+      "scene": "bias",
+      "text": "There could also be bias.",
+      "start": 89.34,
+      "end": 91.02,
+      "index": 19
+    },
+    {
+      "scene": "bias",
+      "text": "Bias can mean a system repeatedly puts some people at an unfair disadvantage.",
+      "start": 91.52,
+      "end": 96.5,
+      "index": 20
+    },
+    {
+      "scene": "bias",
+      "text": "It can start with gaps in the examples.",
+      "start": 97.04,
+      "end": 99.16,
+      "index": 21
+    },
+    {
+      "scene": "bias",
+      "text": "It can also come from unfair patterns in the past, or from choosing information that gives a misleading picture.",
+      "start": 99.58,
+      "end": 105.98,
+      "index": 22
+    },
+    {
+      "scene": "bias",
+      "text": "Imagine judging how successful a business is mainly by how large its premises are.",
+      "start": 106.52,
+      "end": 111.62,
+      "index": 23
+    },
+    {
+      "scene": "bias",
+      "text": "A small home kitchen could serve plenty of happy customers, while a large shop could be struggling.",
+      "start": 112.22,
+      "end": 117.62,
+      "index": 24
+    },
+    {
+      "scene": "bias",
+      "text": "The thing that’s easy to measure may give the wrong impression.",
+      "start": 118.2,
+      "end": 121.48,
+      "index": 25
+    },
+    {
+      "scene": "wrong",
+      "text": "“So testing the system means more than counting how often it gets things right?” Maya asks.",
+      "start": 122.02,
+      "end": 127.66,
+      "index": 26
+    },
+    {
+      "scene": "wrong",
+      "text": "“Yes. You also need to ask who it gets things wrong for.”",
+      "start": 128.1,
+      "end": 131.9,
+      "index": 27
+    },
+    {
+      "scene": "wrong",
+      "text": "A system could perform well overall while making far more mistakes for a smaller group.",
+      "start": 132.4,
+      "end": 137.5,
+      "index": 28
+    },
+    {
+      "scene": "ask",
+      "text": "Lena contacts the lender.",
+      "start": 138.22,
+      "end": 139.62,
+      "index": 29
+    },
+    {
+      "scene": "ask",
+      "text": "“Please explain the main reasons for the decision. Can I check the information you used? And is there a review process?”",
+      "start": 140.1,
+      "end": 146.88,
+      "index": 30
+    },
+    {
+      "scene": "ask",
+      "text": "She takes her accounts and recent orders with her.",
+      "start": 147.36,
+      "end": 149.78,
+      "index": 31
+    },
+    {
+      "scene": "ask",
+      "text": "We don’t know whether the decision will change.",
+      "start": 150.26,
+      "end": 152.46,
+      "index": 32
+    },
+    {
+      "scene": "ask",
+      "text": "But Lena now knows what to ask, instead of accepting “the system decided” as the whole explanation.",
+      "start": 152.8,
+      "end": 159.02,
+      "index": 33
+    },
+    {
+      "scene": "turn",
+      "text": "Your turn. Think about an application for a job, a loan or a place on a course.",
+      "start": 159.64,
+      "end": 165.02,
+      "index": 34
+    },
+    {
+      "scene": "turn",
+      "text": "If a computer helped turn you down, what would you want the organisation to explain?",
+      "start": 165.52,
+      "end": 170.62,
+      "index": 35
+    }
+  ]
+}
