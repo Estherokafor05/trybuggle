@@ -18,7 +18,7 @@ export function EssentialsChecklist({ modules }: { modules: EssentialsModule[] }
     <section aria-labelledby="essentials-list-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="essentials-list-title" className="text-lg font-bold">
-          Your path to the certificate
+          My path to the certificate
         </h2>
         <p className="text-sm font-semibold text-muted">
           {done} of {counted.length} modules complete

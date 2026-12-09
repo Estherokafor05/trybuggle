@@ -70,7 +70,7 @@ export default async function ModuleCompletePage({ params }: { params: Promise<{
                   href="/certificate"
                   className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
                 >
-                  See your Essentials certificate <span aria-hidden="true">→</span>
+                  See my Essentials certificate <span aria-hidden="true">→</span>
                 </Link>
               </section>
             ) : (

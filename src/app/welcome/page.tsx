@@ -45,7 +45,7 @@ function NextCard({ next, name }: { next: NextStep; name: string }) {
                 secondary: { label: "See what's coming", href: "/curriculum" },
               }
           : next.kind === "certificate"
-            ? { mood: "cheer", title: `You finished the Essentials${hi}!`, text: "Get your Essentials certificate. It also opens the Deep Dive.", cta: "Get your certificate" }
+            ? { mood: "cheer", title: `You finished the Essentials${hi}!`, text: "Get your Essentials certificate. It also opens the Deep Dive.", cta: "Get my certificate" }
             : next.kind === "foundation"
               ? { mood: "cheer", title: `On to the Deep Dive${hi}`, text: `"${next.title}" comes next. Its first chapter is free.`, cta: `Open ${next.title}` }
               : { mood: "cheer", title: `Look how far you've come${hi}`, text: "Pick your next AI course in the Deep Dive.", cta: "Explore the Deep Dive" };
@@ -62,7 +62,7 @@ function NextCard({ next, name }: { next: NextStep; name: string }) {
             <div className="mt-3 max-w-md">
               <div
                 role="progressbar"
-                aria-label="Your progress through the Essentials"
+                aria-label="My progress through the Essentials"
                 aria-valuemin={0}
                 aria-valuemax={next.total}
                 aria-valuenow={next.done}
@@ -139,7 +139,7 @@ function Journey({ data, signedIn }: { data: Welcome; signedIn: boolean }) {
   return (
     <section aria-labelledby="journey-title" className="mt-10">
       <h2 id="journey-title" className="text-[clamp(1.6rem,3.5vw,2.25rem)] font-bold">
-        {signedIn ? "Your journey" : "The journey"}
+        {signedIn ? "My journey" : "The journey"}
       </h2>
       <p className="mt-1 max-w-[60ch] leading-relaxed text-ink">Three steps, one at a time. Each one opens the next, so you always know what comes after.</p>
       <ol className="mt-5 grid gap-4 lg:grid-cols-3">
@@ -151,7 +151,7 @@ function Journey({ data, signedIn }: { data: Welcome; signedIn: boolean }) {
           certificate={
             essentials.certificate ? (
               <Link href="/certificate" className="underline underline-offset-4">
-                Your Essentials certificate ✓
+                My Essentials certificate ✓
               </Link>
             ) : (
               "The Essentials certificate"

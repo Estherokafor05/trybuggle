@@ -33,7 +33,7 @@ export default async function RequestPage({ params, searchParams }: Props) {
       <SiteHeader />
       <main className="mx-auto max-w-[880px] px-4 pb-12 pt-6 sm:px-6 sm:pt-10">
         <Link href="/support/requests" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-navy hover:bg-lavender">
-          <span aria-hidden="true">←</span> Your requests
+          <span aria-hidden="true">←</span> My requests
         </Link>
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -70,7 +70,7 @@ export default async function RequestPage({ params, searchParams }: Props) {
           <form action={replyTicketAction} className="mt-3 grid gap-3">
             <input type="hidden" name="number" value={ticket.number} />
             <label className="grid gap-1 text-sm font-semibold">
-              Your message
+              Message
               <textarea name="body" required maxLength={5000} rows={4} className="w-full rounded-xl border-2 border-navy/30 bg-white px-3 py-2 text-base text-ink" />
             </label>
             <div className="flex flex-wrap gap-2">

@@ -78,7 +78,7 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
           signedIn
           endpoint={`/api/modules/${slug}/final-assessment`}
           kicker={`Module ${mod.order} · Final assessment`}
-          title="Your refresher"
+          title="My refresher"
           intro={checkIntro(check, settings, unit, questions.length)}
           noun="final assessment"
           points={{ firstTry: POINTS.module, later: POINTS.module }}
@@ -99,7 +99,7 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
               The module is complete once every item is ticked. Every completed module counts towards your
               free Essentials certificate.{" "}
               <Link className="font-semibold text-navy underline underline-offset-4" href="/certificate">
-                See your Essentials certificate
+                See my Essentials certificate
               </Link>
             </p>
           </div>

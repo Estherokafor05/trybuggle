@@ -59,7 +59,7 @@ export function PhotoPicker({ name, image }: { name: string; image: string | nul
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="Your new photo, not saved yet" className="size-20 shrink-0 rounded-full object-cover ring-2 ring-white" />
       ) : (
-        <Avatar name={name} image={image} size="lg" alt={image ? "Your profile photo" : `Your initials, ${name}`} />
+        <Avatar name={name} image={image} size="lg" alt={image ? "My profile photo" : `My initials, ${name}`} />
       )}
       <div className="grid min-w-0 flex-1 gap-3">
         <p className="text-sm leading-relaxed text-muted">

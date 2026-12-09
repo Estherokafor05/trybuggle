@@ -117,7 +117,7 @@ export function CertificatePanel({
   return (
     <section aria-labelledby="certificate-title" className="mt-6">
       <h2 id="certificate-title" className="text-2xl font-bold">
-        {certificate ? "Your certificate" : "Create your certificate"}
+        {certificate ? "My certificate" : "Create my certificate"}
       </h2>
       {saved && (
         <p role="status" className="mt-3 rounded-xl bg-mint p-3 font-semibold">
@@ -179,7 +179,7 @@ export function CertificatePanel({
             <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
               <input
                 readOnly
-                aria-label="Link to check your certificate"
+                aria-label="Link to check my certificate"
                 value={verifyUrl}
                 onFocus={(e) => e.currentTarget.select()}
                 className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 font-mono text-sm text-navy"
@@ -244,7 +244,7 @@ export function CertificatePanel({
       {editing && (certificate || canCreate) && (
         <form onSubmit={save} className="mt-4 rounded-[1.5rem] border border-line bg-white p-5 sm:p-6">
           <label htmlFor={inputId} className="block font-semibold">
-            Name on your certificate
+            Name on my certificate
           </label>
           <p id={`${inputId}-hint`} className="mt-1 text-sm text-muted">
             {certificate

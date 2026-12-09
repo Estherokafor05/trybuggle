@@ -58,7 +58,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
               { label: "Points this week", value: mine.week, emoji: "⭐" },
               { label: "All-time points", value: mine.total, emoji: "✨" },
               { label: mine.streak === 1 ? "Day streak" : "Days in a row", value: mine.streak, emoji: "🔥", flame: true },
-              { label: "Your place", value: board.you ? `#${board.you.rank}` : "–", emoji: "📍" },
+              { label: "My place", value: board.you ? `#${board.you.rank}` : "–", emoji: "📍" },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl bg-white/85 p-4">
                 <dt className="text-xs font-semibold text-muted">{s.label}</dt>
@@ -177,7 +177,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
 
         <section aria-labelledby="badges-title" className="mt-6 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <h2 id="badges-title" className="text-xl font-bold">
-            Your badges
+            My badges
           </h2>
           <p className="mt-1 text-sm text-muted">
             {mine.badges.filter((b) => b.earned).length} of {mine.badges.length} earned

@@ -63,7 +63,7 @@ export default async function SignInPage({
           <TextField id="password" label="Password" type="password" autoComplete="current-password" required />
           <p className="mt-2 text-sm">
             <Link href={`/forgot-password${query}`} className={textLink}>
-              Forgot your password?
+              Forgot my password?
             </Link>
           </p>
         </div>

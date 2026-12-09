@@ -137,7 +137,7 @@ export default async function GiftPage({ searchParams }: Props) {
             </form>
           ) : (
             <Link href={signIn("redeem")} className={`${primary} mt-4`}>
-              Log in to use your code
+              Log in to use my code
             </Link>
           )}
           <p className="mt-3 text-sm text-muted">New to Buggle Learn? Signing up is free. Some courses open after the Essentials, or after &quot;What is AI&quot;: your gift waits for you.</p>
@@ -253,7 +253,7 @@ export default async function GiftPage({ searchParams }: Props) {
         {user && (
           <section id="your-gifts" aria-labelledby="gifts-title" className="mt-8 scroll-mt-24">
             <h2 id="gifts-title" className="text-xl font-bold">
-              Your gifts
+              My gifts
             </h2>
             {giftsNotice && <FormMessage tone="success">{giftsNotice}</FormMessage>}
             {error("your-gifts")}

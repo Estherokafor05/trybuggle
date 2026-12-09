@@ -101,7 +101,7 @@ function Tools({
               </label>
             )}
             <label className="grid gap-1 text-sm font-semibold">
-              Your words
+              My post
               <textarea name="body" defaultValue={editFields.body} required rows={5} maxLength={10000} className={forumInput} />
             </label>
             <button type="submit" className={`${forumButton} justify-self-start`}>
@@ -300,7 +300,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
                                     <form action={replyAction} className="mt-2 grid gap-2">
                                       <Hidden thread={thread.id} parent={answer.id} />
                                       <label className="sr-only" htmlFor={`reply-${c.id}`}>
-                                        Your reply to {c.author}
+                                        My reply to {c.author}
                                       </label>
                                       <textarea id={`reply-${c.id}`} name="body" required maxLength={5000} rows={3} defaultValue={`@${c.author} `} className={forumInput} />
                                       <button type="submit" className={`${forumOutline} justify-self-start`}>
@@ -325,7 +325,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
                         <form action={replyAction} className="mt-2 grid gap-2">
                           <Hidden thread={thread.id} parent={answer.id} />
                           <label className="sr-only" htmlFor={`comment-${answer.id}`}>
-                            Your comment
+                            My comment
                           </label>
                           <textarea id={`comment-${answer.id}`} name="body" required maxLength={5000} rows={3} className={forumInput} />
                           <button type="submit" className={`${forumOutline} justify-self-start`}>
@@ -343,7 +343,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
 
         <section aria-labelledby="reply-title" className="mt-8 rounded-[2rem] bg-lavender p-5 sm:p-7">
           <h2 id="reply-title" className="text-xl font-bold">
-            {isQuestion ? "Your answer" : "Your reply"}
+            {isQuestion ? "My answer" : "My reply"}
           </h2>
           {thread.locked || thread.deleted ? (
             <p className="mt-2 leading-relaxed text-ink">This conversation is closed to new replies.</p>
@@ -355,7 +355,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
             <form action={replyAction} className="mt-3 grid gap-3">
               <Hidden thread={thread.id} />
               <label className="sr-only" htmlFor="reply-body">
-                {isQuestion ? "Your answer" : "Your reply"}
+                {isQuestion ? "My answer" : "My reply"}
               </label>
               <textarea id="reply-body" name="body" required maxLength={5000} rows={5} className={forumInput} />
               <p className="text-sm text-muted">

@@ -18,7 +18,7 @@ import { myRewards } from "@/server/rewards";
 import { canManage, myOrganisations } from "@/server/organisations";
 import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
-export const metadata: Metadata = { title: "Your dashboard | Buggle Learn" };
+export const metadata: Metadata = { title: "My dashboard | Buggle Learn" };
 
 const button =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep";
@@ -94,7 +94,7 @@ function ModuleCard({ mod }: { mod: ModuleSummary }) {
       {mod.state === "done" && (
         <p className="relative z-10 mt-3 text-sm font-semibold">
           <Link className="text-navy underline underline-offset-4" href={`${mod.href}/certificate`}>
-            {mod.certificate ? "View your module certificate" : "See what you passed"}
+            {mod.certificate ? "View my module certificate" : "See what you passed"}
           </Link>
         </p>
       )}
@@ -127,7 +127,7 @@ function Overview({ data, name }: { data: Dashboard; name: string }) {
         <div className="flex items-center gap-4">
           <Buggle mood="wave" size="md" className="hidden sm:block" />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Your dashboard</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">My dashboard</p>
             <h1 className="ph-mask mt-3 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.08]">
               {started ? "Welcome back" : "Welcome"}
               {firstName ? `, ${firstName}` : ""} <span aria-hidden="true" className="inline-block origin-[70%_80%] motion-safe:animate-[wv-wave_2.4s_ease-in-out_3]">👋</span>
@@ -211,7 +211,7 @@ export default async function DashboardPage() {
           <>
             <Overview data={data} name={session.user.name ?? ""} />
 
-            <section aria-label="Your numbers" className="mt-5 grid gap-3 sm:grid-cols-3">
+            <section aria-label="My numbers" className="mt-5 grid gap-3 sm:grid-cols-3">
               <Stat
                 tone="bg-white border border-line"
                 title="Time to your Essentials certificate"
@@ -266,7 +266,7 @@ export default async function DashboardPage() {
                     ? `, with ${formatMinutes(data.overall.minutesLeft).toLowerCase()} of learning left in them.`
                     : "."}{" "}
                   <Link href="/certificate" className="font-semibold text-navy underline underline-offset-4">
-                    {data.essentials.code ? "View your certificate" : "See your certificate progress"}
+                    {data.essentials.code ? "View my certificate" : "See my certificate progress"}
                   </Link>
                 </p>
               </section>
@@ -305,7 +305,7 @@ export default async function DashboardPage() {
                 {rewards && (
                   <section aria-labelledby="points-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
                     <h2 id="points-title" className="flex items-center gap-2 text-lg font-bold">
-                      <span aria-hidden="true">⭐</span> Your points
+                      <span aria-hidden="true">⭐</span> My points
                     </h2>
                     <dl className="mt-3 grid grid-cols-2 gap-2">
                       <div className="rounded-xl bg-lavender p-3">

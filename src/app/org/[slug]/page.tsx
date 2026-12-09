@@ -38,7 +38,7 @@ export default async function OrgOverviewPage({ params, searchParams }: Props) {
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Link href="/dashboard" className={orgOutline}>
-              Your dashboard
+              My dashboard
             </Link>
             {has.ownCourses && (
               <Link href="/courses" className={orgOutline}>

@@ -22,7 +22,7 @@ import { safeReturnPath } from "@/lib/paths";
 const ORG_START = "/organisations/new";
 
 export const metadata: Metadata = {
-  title: "Create your free account | Buggle Learn",
+  title: "Create my free account | Buggle Learn",
   description: "Create a free Buggle Learn account to start learning about AI.",
 };
 
@@ -49,7 +49,7 @@ export default async function SignUpPage({
     <AuthLayout
       returnTo={returnTo}
       eyebrow={forOrg ? "For organisations" : "Start learning"}
-      title={forOrg ? "Create your account, then your organisation" : "Create your free account"}
+      title={forOrg ? "Create my account, then my organisation" : "Create my free account"}
       intro={
         forOrg
           ? "First your own account. Then you'll name your organisation, choose a plan and add your people."
@@ -99,7 +99,7 @@ export default async function SignUpPage({
             <p className="-mb-1 text-center text-sm text-muted">or use your email</p>
           </>
         )}
-        <TextField id="name" label="Your name" hint="This is the name on your certificates. You can change it later." autoComplete="name" maxLength={80} required />
+        <TextField id="name" label="Name" hint="This is the name on your certificates. You can change it later." autoComplete="name" maxLength={80} required />
         <TextField id="email" label="Email" type="email" autoComplete="email" required />
         <TextField id="password" label="Password" hint="At least 8 characters." type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
         <TextField id="confirmPassword" label="Type your password again" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />

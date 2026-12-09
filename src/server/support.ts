@@ -128,7 +128,7 @@ export async function createTicket(
     heading: `Thanks${name ? `, ${name.split(" ")[0]}` : ""}. We've got your request.`,
     message: `Your request number is #${number}: "${subject}". We'll reply by email as soon as we can.${learner ? " You can also follow it in your account." : ""}`,
     quote: body,
-    ...(learner ? { action: { label: "See your request", url: `${origin}/support/requests/${number}` } } : {}),
+    ...(learner ? { action: { label: "See my request", url: `${origin}/support/requests/${number}` } } : {}),
     ...(inbox.length ? { replyTo: inbox[0] } : {}),
   });
   if (inbox.length)
