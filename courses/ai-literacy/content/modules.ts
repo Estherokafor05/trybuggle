@@ -134,7 +134,7 @@ export const modules: Module[] = [
       "Optional, for curious learners: how AI learns, why it can be unfair, and where a person must stay in control.",
     outcome: "A simple picture of how AI learns, why it can be unfair, and where people stay in control.",
     track: "systems",
-    status: "planned",
+    status: "next",
     handsOn: false,
     lessons: [
       { slug: "how-did-my-keyboard-learn", title: "How Did My Keyboard Learn My Words?", summary: "Training and testing, through the phone keyboard." },

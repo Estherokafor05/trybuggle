@@ -23,6 +23,57 @@ export const volunteerSort: Record<string, "fine" | "remove" | "never"> = {
   code: "never",
   health: "never",
 };
+/** Episode 3.2: the parts of the voice note that are reasons to stop and check. */
+export const mumSigns = ["phone", "money", "now", "talk", "later"];
+/** Episode 3.2: which would make a good family code word. */
+export const mumCodeWords: Record<string, "good" | "found"> = { dog: "found", street: "found", team: "found", joke: "good" };
+/** Episode 3.3: the parts of the post that are reasons to stop and check. */
+export const videoSigns = ["money", "limited", "today", "account"];
+/** Episode 3.4: the parts of the recruiter's messages that are red flags. */
+export const jobFlags = ["fee", "giftcard", "deadline", "secret"];
+/** Episode 3.4: what tells you very little about an offer, and what is a reason to check. */
+export const jobSort: Record<string, "little" | "check"> = {
+  spelling: "little",
+  logo: "little",
+  name: "little",
+  replies: "little",
+  pay: "check",
+  hurry: "check",
+};
+/** Episode 3.5: what all four first pictures have in common. */
+export const summerSame = ["parents", "children", "skin"];
+/** Episode 3.5: the details Maya adds to her request. */
+export const summerPromptParts = ["ages", "backgrounds", "groups", "disabilities"];
+/** Episode 3.5: fine to do, or don't do it. */
+export const summerHonest: Record<string, "ok" | "not"> = { photos: "ok", note: "ok", mayor: "not", voice: "not", hide: "not" };
+/** Episode 4.1: the messages to finish, and using a model versus training it. */
+export const kbPrompts = ["see", "thanks", "bring"];
+export const kbSort: Record<string, "using" | "training"> = { suggest: "using", millions: "training", earlier: "using", adjust: "training" };
+/** Episode 4.2: reasons that could explain an automated refusal. */
+export const loanReasons = ["missing", "error", "rule", "concern", "bias"];
+/** Episode 4.2: useful evidence about a business, or a measure that could mislead. */
+export const loanMeasures: Record<string, "fair" | "mislead"> = { premises: "mislead", shopfront: "mislead", bills: "fair", orders: "fair" };
+/** Episode 4.3: what each job needs. */
+export const toolKinds: Record<string, "rule" | "prediction" | "content"> = {
+  reminder: "rule",
+  spam: "prediction",
+  journey: "prediction",
+  letter: "content",
+  picture: "content",
+  lights: "rule",
+};
+/** Episode 4.3: the checks Rosa and Maya make before using AI on the feedback. */
+export const toolChecks = ["approved", "names", "themes", "serious"];
+/** Episode 4.4: the steps where the tool should stop and wait for Theo. */
+export const agentStops = ["book", "pay"];
+/** Episode 4.4: assistant, workflow or agent. */
+export const agentKinds: Record<string, "assistant" | "workflow" | "agent"> = {
+  invite: "assistant",
+  form: "workflow",
+  halls: "agent",
+  summary: "workflow",
+  reply: "assistant",
+};
 export const flyerSort: Record<string, "keep" | "change"> = { opening: "change", date: "keep", place: "keep", ending: "change" };
 
 const rules: Record<string, (s: ActivityState | undefined, all: All) => boolean> = {
@@ -96,6 +147,46 @@ const rules: Record<string, (s: ActivityState | undefined, all: All) => boolean>
   "list-takeout": (s) => (s?.stage ?? 0) >= 2,
   "list-settings": (s) => ["history", "training"].every((id) => s?.items?.includes(id)),
   "list-turn": (s) => m(s, "q") === "remove",
+  "mum-listen": (s) => mumSigns.every((id) => s?.items?.includes(id)) && !s?.items?.includes("hi"),
+  "mum-check": (s) => m(s, "q") === "saved",
+  "mum-copy": (s) => (s?.stage ?? 0) >= 3,
+  "mum-codeword": (s) => allMatch(s, mumCodeWords),
+  "mum-turn": (s) => m(s, "q") === "check",
+  "video-spot": (s) => videoSigns.every((id) => s?.items?.includes(id)) && !s?.items?.includes("camera"),
+  "video-source": (s) => m(s, "q") === "official",
+  "video-look": (s) => m(s, "q") === "notenough",
+  "video-search": (s) => (s?.stage ?? 0) >= 3,
+  "video-turn": (s) => m(s, "q") === "check",
+  "job-flags": (s) => jobFlags.every((id) => s?.items?.includes(id)) && !s?.items?.includes("match"),
+  "job-polish": (s) => allMatch(s, jobSort),
+  "job-check": (s) => m(s, "q") === "search",
+  "job-act": (s) => (s?.stage ?? 0) >= 3,
+  "job-turn": (s) => m(s, "q") === "check",
+  "summer-look": (s) => summerSame.every((id) => s?.items?.includes(id)) && (s?.items ?? []).every((id) => summerSame.includes(id)),
+  "summer-pattern": (s) => m(s, "q") === "pattern",
+  "summer-prompt": (s) => (s?.stage ?? 0) >= 1,
+  "summer-honest": (s) => allMatch(s, summerHonest),
+  "summer-turn": (s) => m(s, "q") === "again",
+  "kb-predict": (s) => kbPrompts.every((id) => !!m(s, id)),
+  "kb-train": (s) => (s?.stage ?? 0) >= 4,
+  "kb-test": (s) => m(s, "q") === "new",
+  "kb-sort": (s) => allMatch(s, kbSort),
+  "kb-turn": (s) => m(s, "q") === "rare",
+  "loan-reasons": (s) => loanReasons.every((id) => s?.items?.includes(id)) && !s?.items?.includes("proved"),
+  "loan-examples": (s) => (s?.stage ?? 0) >= 3,
+  "loan-measure": (s) => allMatch(s, loanMeasures),
+  "loan-groups": (s) => m(s, "q") === "groups",
+  "loan-turn": (s) => m(s, "q") === "ask",
+  "tool-sort": (s) => allMatch(s, toolKinds),
+  "tool-reminder": (s) => m(s, "q") === "schedule",
+  "tool-oneoff": (s) => m(s, "flag") === "ramp",
+  "tool-checks": (s) => toolChecks.every((id) => s?.items?.includes(id)) && (s?.items ?? []).every((id) => toolChecks.includes(id)),
+  "tool-turn": (s) => m(s, "q") === "needs",
+  "agent-stop": (s) => agentStops.every((id) => s?.items?.includes(id)) && (s?.items ?? []).every((id) => agentStops.includes(id)),
+  "agent-kinds": (s) => allMatch(s, agentKinds),
+  "agent-request": (s) => m(s, "q") === "clear",
+  "agent-permissions": (s) => ["search", "approval"].every((id) => s?.items?.includes(id)) && !["pay", "email"].some((id) => s?.items?.includes(id)),
+  "agent-turn": (s) => m(s, "q") === "list",
 };
 
 /** True once the learner has done what the step asks, not merely opened it. */

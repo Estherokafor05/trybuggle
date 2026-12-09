@@ -1,5 +1,7 @@
 # AGENTS.md : AI Literacy Learning Platform
 
+**Current Essentials release.** The welcome is public. Published lessons and final assessments require a free account and can be taken in any order. Each check shows its configured question count, pass mark and retry policy. The Essentials and its certificate are free. See the current release in `README.md` for access and pricing. Earlier decisions below describe previous versions.
+
 ## 1. Mission
 
 Build a reliable, accessible AI literacy learning platform for people with little or no technical background.

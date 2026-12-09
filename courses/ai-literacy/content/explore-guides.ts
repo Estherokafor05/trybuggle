@@ -763,4 +763,484 @@ export const exploreGuides: Record<string, ExploreGuide> = {
       },
     ],
   },
+  "mum-its-me": {
+    slug: "mum-its-me",
+    title: "The voice note",
+    reflections: [
+      "Someone I could talk to about checking urgent messages is…",
+      "The saved number I would use to reach them is…",
+    ],
+    steps: [
+      {
+        id: "mum-listen",
+        title: "What is it asking?",
+        goal: "Find every part of the voice note that is a reason to stop and check.",
+        reading: [
+          "On Tuesday evening, Maya\u2019s mum is making dinner when a voice note arrives from an unfamiliar number. \u201cHi Mum. It\u2019s me. My phone\u2019s broken. I\u2019ve borrowed someone\u2019s phone. I\u2019m stuck and need money to get home.\u201d An account number appears underneath. \u201cPlease send it now. I can\u2019t talk. I\u2019ll explain later.\u201d",
+          "Listen to what a message asks you to do, not just how it sounds. Send money now. Keep it quiet. Don\u2019t call back. Those are reasons to stop and check.",
+        ],
+        takeaway: "Money, hurry and secrecy are reasons to stop and check.",
+      },
+      {
+        id: "mum-check",
+        title: "Check another way",
+        goal: "Choose the safest way for Mum to check before she sends any money.",
+        reading: [
+          "Mum stops and opens her contacts. She calls the number she normally uses for Maya. Maya answers straight away: she\u2019s at the centre, looking for her keys.",
+          "Replying to the message, or calling the number it came from, only reaches whoever sent it. A number you already had before the message arrived reaches the real person.",
+        ],
+        takeaway: "Call back using a number you already know.",
+      },
+      {
+        id: "mum-copy",
+        title: "How can a voice be copied?",
+        goal: "Follow how a scammer could make a voice note that sounds like someone you know.",
+        reading: [
+          "The voice note was fake. AI can copy the sound of someone\u2019s voice using recordings of them speaking. A clip from a video online may give a scammer material to work with.",
+          "\u201cBut it even sounds like the way you say \u2018Mum\u2019,\u201d says Mum. \u201cI know,\u201d Maya says. \u201cCalling me was the right thing to do.\u201d",
+        ],
+        takeaway: "A familiar voice isn\u2019t proof on its own.",
+      },
+      {
+        id: "mum-codeword",
+        title: "A family code word",
+        goal: "Decide which would make a good family code word.",
+        reading: [
+          "The next time they speak as a family, they agree on a private code word: something they haven\u2019t shared online. If someone asks for urgent help, they can ask for that word as another check.",
+          "A code word doesn\u2019t replace calling back. They still call back using a number they already know.",
+        ],
+        takeaway: "Pick something private that isn\u2019t online, and still call back.",
+      },
+      {
+        id: "mum-turn",
+        title: "Your turn",
+        goal: "Decide what to do about an urgent message from \u201cyour manager\u201d, then plan who you would call.",
+        reading: [
+          "A message like this might sound like your child, your partner, a friend or even your manager. If you\u2019ve already sent money, contact your bank or payment service straight away using its official contact details, and tell them what happened.",
+          "Think of someone you could talk to about checking urgent messages, and which saved number you would use to reach them. Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Stop, check another way, then act.",
+      },
+    ],
+  },
+  "the-video-in-the-group-chat": {
+    slug: "the-video-in-the-group-chat",
+    title: "The presenter's video",
+    reflections: [
+      "Something surprising I’ve seen in a group chat is…",
+      "Before forwarding it, I could check…",
+    ],
+    steps: [
+      {
+        id: "video-spot",
+        title: "What is the post asking?",
+        goal: "Find every part of the post that is a reason to stop and check.",
+        reading: [
+          "On Wednesday morning, the centre’s group chat won’t stop buzzing. Someone has shared a video of a well-known TV presenter. “I don’t usually talk about money,” she says. “But this app doubled my savings in a month. Spaces are limited. Sign up today.”",
+          "The replies start appearing. “Is this real?” “I’ve seen her on television.” “Sending this to my brother.” Then Mr Bello, who runs the chess club, asks Maya: “Should I try it?”",
+        ],
+        takeaway: "Easy money and a rush to act are reasons to take your time.",
+      },
+      {
+        id: "video-source",
+        title: "Where did it come from?",
+        goal: "Choose how Maya should check the video.",
+        reading: [
+          "Maya replies, “Let’s check it first.” She looks at the account that posted the video. It has no clear connection to the presenter.",
+          "Then she finds the presenter’s official page herself. Near the top is a warning: “There’s a fake video of me promoting an investment app. Please don’t send money.”",
+        ],
+        takeaway: "Check the person’s official page yourself, not the link in the post.",
+      },
+      {
+        id: "video-look",
+        title: "Can you tell by looking?",
+        goal: "Decide what a normal-looking video tells you.",
+        reading: [
+          "The face looks familiar. The voice sounds familiar. But someone has made the presenter appear to say words she never said. This is often called a deepfake.",
+          "You might spot something odd in a fake video: the mouth might move strangely, or the voice might sound flat. But some fakes look and sound convincing. You need more than a careful look at the face.",
+        ],
+        takeaway: "Nothing odd doesn’t mean nothing wrong.",
+      },
+      {
+        id: "video-search",
+        title: "Search with a screenshot",
+        goal: "Follow the steps of a reverse image search.",
+        reading: [
+          "You can also try searching with a screenshot. This is called a reverse image search. It can help you find where a picture appeared before, perhaps in an older video with a completely different story.",
+          "It won’t always find an answer. If you still can’t confirm something, you can leave it unshared.",
+        ],
+        takeaway: "Can’t confirm it? You can leave it unshared.",
+      },
+      {
+        id: "video-turn",
+        title: "Your turn",
+        goal: "Decide what to do with a surprising post, then plan where you would check one.",
+        reading: [
+          "Before you pass on a surprising post, ask where it came from. Check the person’s official page and look for reliable reporting. And take your time when a video promises easy money and tells you to act quickly.",
+          "Think of something surprising you’ve seen in a group chat, and where you could check it before forwarding it. Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Check before you forward.",
+      },
+    ],
+  },
+  "the-perfect-job-offer": {
+    slug: "the-perfect-job-offer",
+    title: "Sam's offer",
+    reflections: [
+      "Someone I would ask to look at an exciting offer with me is…",
+      "One thing I would never pay or share before checking who’s behind an offer is…",
+    ],
+    steps: [
+      {
+        id: "job-flags",
+        title: "Spot the red flags",
+        goal: "Find every part of the recruiter’s messages that is a red flag.",
+        reading: [
+          "On Thursday evening, Maya’s nephew Sam spots a job that sounds ideal: an admin job, working from home, with flexible hours and good pay. He applies. Almost immediately, a message arrives from the company’s “AI recruiting assistant”, and a few minutes later there’s an offer letter with his name at the top.",
+          "Then another message arrives. “To reserve your place, please pay a refundable training and equipment fee. Buy a gift card and send us the code within twenty-four hours. Please keep the offer confidential while we finish your paperwork.”",
+        ],
+        takeaway: "Money by gift card, a deadline and secrecy are red flags.",
+      },
+      {
+        id: "job-polish",
+        title: "Professional isn’t proof",
+        goal: "Sort what tells you very little about an offer from what is a reason to check.",
+        reading: [
+          "“It looked so professional,” Sam says. AI can help scammers write smooth messages, answer questions quickly and produce convincing-looking documents.",
+          "Good spelling and a smart logo give you very little to go on. Look at the request instead: what is it asking you to do, and how quickly?",
+        ],
+        takeaway: "Judge an offer by what it asks, not how it looks.",
+      },
+      {
+        id: "job-check",
+        title: "Check the company",
+        goal: "Choose how Sam and Maya should check the company.",
+        reading: [
+          "Sam sends Maya a screenshot, and she calls him. He hasn’t paid anything yet. Together they search for the company themselves, away from the links in the message, looking for a genuine website and contact details they can check independently.",
+          "Then they search the company’s name alongside the words “job scam”. Other people have received the same offer.",
+        ],
+        takeaway: "Find the company yourself, away from the message’s links.",
+      },
+      {
+        id: "job-act",
+        title: "Save, report, block",
+        goal: "Work through what Sam does once he knows it’s a scam.",
+        reading: [
+          "Sam saves the messages, reports the advert to the job site and blocks the account. Saving the messages keeps a record if he needs it later. Reporting the advert helps the job site take it down before someone else pays.",
+          "If he had already paid, he would need to contact the payment provider straight away.",
+        ],
+        takeaway: "Save, report and block. If you’ve paid, act straight away.",
+      },
+      {
+        id: "job-turn",
+        title: "Your turn",
+        goal: "Decide what to do when an automated assistant asks for documents, then plan who you’d ask for a second opinion.",
+        reading: [
+          "You might meet a real automated assistant when applying for a job. Still check who’s behind it, especially before sharing identity documents, bank details or money.",
+          "Imagine an exciting offer lands in your messages today. Who would you ask to look at it with you before you acted? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Check who’s behind it before you pay or share.",
+      },
+    ],
+  },
+  "the-summer-flyer": {
+    slug: "the-summer-flyer",
+    title: "The summer flyer",
+    reflections: [
+      "Something I might make with AI is…",
+      "Before I share it, I would check…",
+    ],
+    steps: [
+      {
+        id: "summer-look",
+        title: "Look more closely",
+        goal: "Spot what all four AI pictures have in common.",
+        reading: [
+          "Rosa asks Maya to make a flyer for the centre’s summer programme. Maya asks an AI image tool for “families enjoying activities at a community centre”. Four colourful, cheerful pictures appear.",
+          "Then she looks more closely. Every picture shows almost the same family: two young parents, two children, similar skin tones. Through the office window, the hall is full of other people: a grandmother collecting her grandson, an older member setting up a table, a wheelchair user chatting with a volunteer.",
+        ],
+        takeaway: "Look at who a picture includes, and who it leaves out.",
+      },
+      {
+        id: "summer-pattern",
+        title: "Spot the pattern",
+        goal: "Work out why a chat tool keeps writing nurses as women.",
+        reading: [
+          "Maya’s friend Amina, who works in HR, explains: “AI learns patterns from examples. It can keep repeating some patterns and leave other people out.” This is one way bias can show up.",
+          "You can notice it in pictures and in writing. Ask for a story about a nurse, and the tool might keep making the nurse a woman. Ask for a manager, and it might keep choosing a man. Those patterns can slip into what you make unless you look for them.",
+        ],
+        takeaway: "Bias can slip in unless you look for it.",
+      },
+      {
+        id: "summer-prompt",
+        title: "Ask for what you need",
+        goal: "Add details to Maya’s request so the pictures include more people.",
+        reading: [
+          "Maya tries again. She describes different ages, backgrounds and family groups, including people with disabilities. The results are closer to what she needs.",
+          "Describing the people you mean helps, but it doesn’t do the checking for you. Maya still looks at each picture before she uses it.",
+        ],
+        takeaway: "Describe who should be included, then check each result.",
+      },
+      {
+        id: "summer-honest",
+        title: "Honest and fair",
+        goal: "Decide which choices about the flyer are fine and which to avoid.",
+        reading: [
+          "With permission from the people pictured, Maya uses some real open-day photos and adds one AI illustration. Following the centre’s rules, she adds a small note saying it was made with AI.",
+          "A volunteer suggests a picture of the mayor joining in, though the mayor hasn’t agreed to come. Maya says no: people would think she’d been there. Get permission before using someone’s likeness or copying their voice, and be honest about AI help.",
+        ],
+        takeaway: "Get permission, be open about AI help, and don’t mislead.",
+      },
+      {
+        id: "summer-turn",
+        title: "Your turn",
+        goal: "Decide what to do about a poster that shows only one kind of family, then plan something of your own.",
+        reading: [
+          "Before she goes home, Maya writes a checklist for the centre. Keep private details out. Check urgent requests. Look into surprising posts. Check offers before paying. And look carefully at what AI helps you create.",
+          "Think of something you might make with AI. Who needs to feel included, and what would you check before sharing it? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Look carefully at what AI helps you create.",
+      },
+    ],
+  },
+  "how-did-my-keyboard-learn": {
+    slug: "how-did-my-keyboard-learn",
+    title: "The keyboard suggestion",
+    reflections: [
+      "A suggestion my phone often makes is…",
+      "A time a suggestion got it wrong for me was…",
+    ],
+    steps: [
+      {
+        id: "kb-predict",
+        title: "How did it know?",
+        goal: "Guess the next word in a few messages, the way a keyboard does.",
+        reading: [
+          "On Saturday afternoon, Sam drops by the community centre. He has started a computing course, two evenings a week. Maya picks up her phone and types a message to Rosa: “See you at the…”. Her keyboard suggests “centre”. “That. How did it know?”",
+          "“It learned patterns from examples,” Sam says. A keyboard suggestion is a prediction about which word is likely to come next, based on patterns in lots of text it has seen before.",
+        ],
+        takeaway: "A suggestion is a prediction based on patterns learned from examples.",
+      },
+      {
+        id: "kb-train",
+        title: "How a keyboard is trained",
+        goal: "Step through how a keyboard learns to make better predictions.",
+        reading: [
+          "Before a keyboard can make suggestions, its makers train it using lots of text. During training, it makes predictions, checks them against the examples, and adjusts so it can make better predictions next time.",
+          "That process is called machine learning. The examples it learns from are called training data. The trained system that makes the predictions is called a model. Nobody writes out every possible sentence: that would take forever.",
+        ],
+        takeaway: "Machine learning means predicting, checking and adjusting, using training data, to make a model.",
+      },
+      {
+        id: "kb-test",
+        title: "A fair test",
+        goal: "Choose the fairest way to check whether a model has learned anything useful.",
+        reading: [
+          "“How do they know it’s learned anything useful?” Maya asks. “They test it with different examples,” says Sam. “Ones it didn’t practise on.”",
+          "Think of revising with practice questions. If the exam repeats exactly the same questions, you might pass by remembering the answers. New questions help show whether you can use what you learned. AI needs that kind of check too.",
+        ],
+        takeaway: "A model is tested with new examples it didn’t practise on.",
+      },
+      {
+        id: "kb-sort",
+        title: "Using or training?",
+        goal: "Sort everyday moments into using a model or training it.",
+        reading: [
+          "“But does every AI learn from me every time I use it?” Maya asks. “Not automatically.” Using a trained model and training it are different things. A chat tool can use what you said earlier in a conversation to answer your next question, but that doesn’t necessarily mean it has permanently learned it.",
+          "Some keyboards also personalise suggestions using your typing, depending on the keyboard and its settings. That might help with a name or phrase you use often.",
+        ],
+        takeaway: "Using a model is not the same as training it.",
+      },
+      {
+        id: "kb-turn",
+        title: "When patterns let you down",
+        goal: "Explain why a suggestion can be wrong, then think about your own phone.",
+        reading: [
+          "Maya types “Can Rosa bring the…” and the keyboard suggests “kids”. She needs the big tea urn. “Bring the kids” could be a more familiar pattern, and the keyboard hasn’t got enough information to know what she means. A suggestion can fit the words and still miss what you intended.",
+          "Even after testing, a model can make mistakes. It might struggle with an unfamiliar name, a different way of speaking, or a situation missing from its examples. Maya ignores “kids” and types “tea urn”. Take a suggestion when it helps, and correct it when it doesn’t.",
+        ],
+        takeaway: "Suggestions can save time, but check they say what you meant.",
+      },
+    ],
+  },
+  "why-was-she-turned-down": {
+    slug: "why-was-she-turned-down",
+    title: "Lena's loan",
+    reflections: [
+      "If a computer helped turn me down, I would want the organisation to explain…",
+      "One question I would ask about who a system gets wrong is…",
+    ],
+    steps: [
+      {
+        id: "loan-reasons",
+        title: "What could explain it?",
+        goal: "Choose every reason that could explain Lena’s refusal.",
+        reading: [
+          "Lena runs a small catering business. She applied for a loan for a bigger oven and was turned down almost immediately. All she was told was that she didn’t meet the criteria, and that an automated system assessed it. She has regular customers and a growing business, but neither she nor Maya knows what information the system used.",
+          "An automated decision tells you how an application was assessed, not whether it was assessed fairly. There could be missing information, an error in her records, a lending rule, or a genuine concern about repayments. There could also be bias.",
+        ],
+        takeaway: "“The system decided” isn’t the whole explanation.",
+      },
+      {
+        id: "loan-examples",
+        title: "What did it learn from?",
+        goal: "Follow how a lending system could learn from past records.",
+        reading: [
+          "A system like this might use a model trained on past loan records: details about applications, and what happened with repayments. The model looks for patterns that help it predict whether a new loan will be repaid.",
+          "But the examples matter. Imagine most of them came from businesses with shops. Lena works from her home kitchen, so the system might handle businesses like hers less reliably. That is one possible problem, though it doesn’t tell us why Lena was rejected.",
+        ],
+        takeaway: "A model is only as good as the examples it learned from.",
+      },
+      {
+        id: "loan-measure",
+        title: "Easy to measure",
+        goal: "Decide which information gives a fair picture of a business and which could mislead.",
+        reading: [
+          "Bias can mean a system repeatedly puts some people at an unfair disadvantage. It can start with gaps in the examples. It can also come from unfair patterns in the past, or from choosing information that gives a misleading picture.",
+          "Imagine judging how successful a business is mainly by how large its premises are. A small home kitchen could serve plenty of happy customers, while a large shop could be struggling. The thing that’s easy to measure may give the wrong impression.",
+        ],
+        takeaway: "The easiest thing to measure isn’t always the right one.",
+      },
+      {
+        id: "loan-groups",
+        title: "Who does it get wrong?",
+        goal: "Choose the question to ask about a system’s test results.",
+        reading: [
+          "“So testing the system means more than counting how often it gets things right?” Maya asks. “Yes,” says Sam. “You also need to ask who it gets things wrong for.”",
+          "A system could perform well overall while making far more mistakes for a smaller group. A single score can hide that, so good testing looks at how different groups of people are affected.",
+        ],
+        takeaway: "Ask who a system gets wrong, not just how often it’s right.",
+      },
+      {
+        id: "loan-turn",
+        title: "Your turn",
+        goal: "Choose the message Lena should send, then plan what you would ask.",
+        reading: [
+          "Lena contacts the lender: “Please explain the main reasons for the decision. Can I check the information you used? And is there a review process?” She takes her accounts and recent orders with her. We don’t know whether the decision will change, but she knows what to ask.",
+          "Think about an application for a job, a loan or a place on a course. If a computer helped turn you down, what would you want the organisation to explain? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Ask for the reasons, the information used and a review.",
+      },
+    ],
+  },
+  "which-tool-for-which-job": {
+    slug: "which-tool-for-which-job",
+    title: "Rosa's three jobs",
+    reflections: [
+      "Something I do regularly that a tool could help with is…",
+      "The part that still needs my judgement is…",
+    ],
+    steps: [
+      {
+        id: "tool-sort",
+        title: "Rule, prediction or new content?",
+        goal: "Sort six jobs by what each one needs.",
+        reading: [
+          "On Wednesday, Rosa arrives at Maya’s desk with three jobs: remind volunteers about Monday’s meeting, sort the feedback from the summer programme, and draft a thank-you letter for donors. “Could AI help?” Sam, on speaker, says to start with what each job needs.",
+          "Some jobs need a rule that someone has written: when the clock reaches nine on Monday, send the saved reminder. Some need a prediction learned from examples, like a spam filter or a journey planner. And some need new content, like a drafted letter or an illustration. One app can combine them.",
+        ],
+        takeaway: "Start with what the job needs, not with the tool.",
+      },
+      {
+        id: "tool-reminder",
+        title: "The reminder",
+        goal: "Choose the simplest way to handle Rosa’s meeting reminder.",
+        reading: [
+          "Rosa already knows the reminder message and when it should go. Nothing needs to be guessed, and nothing new needs to be written each week.",
+          "That makes it a job for a simple rule: a scheduled message. You don’t have to choose a tool just because it has AI in its name.",
+        ],
+        takeaway: "If you know the message and the time, a rule can do it.",
+      },
+      {
+        id: "tool-oneoff",
+        title: "The one that appears once",
+        goal: "Find the serious comment a summary of the main themes could miss.",
+        reading: [
+          "Two hundred people have written comments. Some mention the food, some the timetable, and others want more activities for children. An AI tool could help organise the comments and suggest the main themes.",
+          "But Maya remembers the checklist that missed the first-aid requirement. “What if it misses a complaint because only one person raised it?” That could matter, especially if it’s about access or safety.",
+        ],
+        takeaway: "Check the themes, and look for serious concerns even if they appear once.",
+      },
+      {
+        id: "tool-checks",
+        title: "Before you use it",
+        goal: "Choose the checks Rosa and Maya should make before using AI on the feedback.",
+        reading: [
+          "They decide to use an approved tool, remove personal details, and check the suggested themes against the comments. They’ll also look specifically for serious concerns, even if those appear only once.",
+          "For the thank-you letter, Rosa gives the writing tool the purpose, the tone and the facts it needs. She checks the claims, changes a few phrases and adds the recipients’ details in the centre’s own system.",
+        ],
+        takeaway: "Let the tool help, and decide who checks the result.",
+      },
+      {
+        id: "tool-turn",
+        title: "Your turn",
+        goal: "Decide what to suggest when someone wants AI for everything, then plan a job of your own.",
+        reading: [
+          "Ask what the job involves. Is there a clear rule? Are you estimating something from patterns? Are you creating a draft? Then ask what would happen if the result were wrong, and who needs to check it.",
+          "Think of something you do regularly. Which part could a tool help with, and which part needs your judgement? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Choose by the job, then decide who checks.",
+      },
+    ],
+  },
+  "the-assistant-that-booked-the-wrong-hall": {
+    slug: "the-assistant-that-booked-the-wrong-hall",
+    title: "Theo's booking",
+    reflections: [
+      "A task I might give an AI agent is…",
+      "I would want it to stop and ask me before it…",
+    ],
+    steps: [
+      {
+        id: "agent-stop",
+        title: "Where should it stop?",
+        goal: "Choose the steps where the tool should stop and wait for Theo.",
+        reading: [
+          "On Thursday, Sam’s classmate Theo is organising an end-of-course party. He asks an AI tool that can use websites and make bookings: “Find a hall for forty people on the twelfth, near the college. Book it and pay the deposit.” The tool has a payment method, and Theo has allowed it to proceed. He goes to make tea.",
+          "When he comes back, there’s a confirmation. Then he reads the address. The tool has booked a hall with the same name, near a different college, two hours away. “You hadn’t given it the address,” Sam says. “And it could pay before you checked.”",
+        ],
+        takeaway: "Let a tool search and compare. Have it stop before booking or paying.",
+      },
+      {
+        id: "agent-kinds",
+        title: "Assistant, workflow or agent?",
+        goal: "Sort five helpers into assistant, workflow or agent.",
+        reading: [
+          "An assistant can suggest or prepare something. You ask for an invitation, it writes a draft, and you decide what happens next. A workflow connects steps someone has set up in advance: when a booking form arrives, save the details and send a confirmation. Some workflows include AI along the way.",
+          "An agent has more freedom to choose its next step. It might search for halls, compare prices, open a booking page and fill in a form. If one hall is unavailable, it might try another, within the tools and permissions it has.",
+        ],
+        takeaway: "The more a tool chooses for itself, the more it matters where you check.",
+      },
+      {
+        id: "agent-request",
+        title: "A better request",
+        goal: "Choose the instruction Theo should give the tool next time.",
+        reading: [
+          "An agent’s flexibility can help, but a wrong assumption can carry through several steps. For Theo, the wrong location led to the wrong booking, and then to a payment. Getting the deposit back will depend on the booking terms.",
+          "Next time, Theo gives the exact college address, the full date, his budget and the access requirements. Then he adds: “Find three options. Show me the addresses, total costs and cancellation terms. Wait for my approval before booking or paying.”",
+        ],
+        takeaway: "Give exact details, and say where the tool must wait for you.",
+      },
+      {
+        id: "agent-permissions",
+        title: "Set the permissions",
+        goal: "Switch on only the permissions the tool needs to compare venues.",
+        reading: [
+          "Clear instructions help, but permissions matter too. If a tool only needs to compare venues, give it access for that job. It doesn’t need your payment method or your email account to do that.",
+          "Use approval controls where they are available, and check what a tool can actually do before you start. Settings and controls vary from tool to tool, so look before you hand over a task.",
+        ],
+        takeaway: "Give a tool only the access the job needs.",
+      },
+      {
+        id: "agent-turn",
+        title: "Your turn",
+        goal: "Decide what to do when a tool offers to delete files, then plan a task of your own.",
+        reading: [
+          "For an important action, look at the exact details. Who will receive the message? Which booking will be paid for? Which files will be deleted? Theo takes a sip of his now-cold tea: “Next time, I’m checking the address before celebrating.”",
+          "Think of a task you might give an AI agent. What could it do by itself, and where should it wait for you? Any notes you write here are private and stay on this device.",
+        ],
+        takeaway: "Before anything is sent, paid or deleted, look at it yourself.",
+      },
+    ],
+  },
 };

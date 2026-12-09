@@ -1,5 +1,7 @@
 # Product Requirements Document: AI Literacy Learning Platform
 
+**Current Essentials release.** The welcome is public. Published lessons and final assessments require a free account and can be taken in any order. Each check shows its configured question count, pass mark and retry policy. The Essentials and its certificate are free. See the current release in `README.md` for access and pricing. Earlier decisions below describe previous versions.
+
 **Status:** Approved learning decisions with remaining curriculum decisions identified below
 **Product:** Buggle Learn
 **Audience:** People new to AI, including nontechnical workers and students

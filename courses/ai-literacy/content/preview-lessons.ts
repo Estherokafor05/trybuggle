@@ -249,6 +249,78 @@ export const builtLessons: PreviewLesson[] = [
       "Understand that what you type into an online chat tool goes to the company that runs it, take personal details out before you paste, and keep passwords, codes and card details out altogether.",
     sources: [],
   },
+  {
+    slug: "mum-its-me",
+    title: "Mum, It's Me",
+    duration: "2 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can copy a familiar voice, spot requests to send money now, keep it quiet or not call back, and check by calling a number you already know before you act.",
+    sources: [],
+  },
+  {
+    slug: "the-video-in-the-group-chat",
+    title: "The Video in the Group Chat",
+    duration: "2 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can make a real person appear to say things they never said, check a surprising post at its source before acting on it or passing it on, and leave it unshared when you can’t confirm it.",
+    sources: [],
+  },
+  {
+    slug: "the-perfect-job-offer",
+    title: "The Perfect Job Offer",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Recognise that AI can make a scam look professional, spot requests to pay by gift card, meet a deadline or keep quiet, and check a company yourself before paying or sharing documents.",
+    sources: [],
+  },
+  {
+    slug: "the-summer-flyer",
+    title: "The Summer Flyer",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Notice who AI-made pictures and writing include and leave out, ask for what you need and check each result, get permission before using someone’s likeness or voice, and be honest about AI help.",
+    sources: [],
+  },
+  {
+    slug: "how-did-my-keyboard-learn",
+    title: "How Did My Keyboard Learn My Words?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Understand that AI learns patterns from examples called training data, that a trained model is tested on examples it didn’t practise on, that using a model is different from training it, and that suggestions can still miss what you meant.",
+    sources: [],
+  },
+  {
+    slug: "why-was-she-turned-down",
+    title: "Why Was She Turned Down?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Understand that an automated decision doesn’t show whether it was fair, recognise how gaps in examples, unfair past patterns and misleading information can lead to bias, and know what to ask when a system helps turn you down.",
+    sources: [],
+  },
+  {
+    slug: "which-tool-for-which-job",
+    title: "Which Tool for Which Job?",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Tell apart jobs that need a written rule, a prediction from patterns or new content, choose the simplest tool for the job, and decide what a person checks before relying on the result.",
+    sources: [],
+  },
+  {
+    slug: "the-assistant-that-booked-the-wrong-hall",
+    title: "The Assistant That Booked the Wrong Hall",
+    duration: "3 minutes to watch",
+    preview: true,
+    objective:
+      "Tell apart assistants, workflows and agents, give an agent clear instructions and only the access it needs, and check the exact details yourself before anything is sent, paid or deleted.",
+    sources: [],
+  },
 ];
 export const previewLessons = builtLessons.filter((lesson) => lesson.preview);
 export function getPreviewLesson(slug: string): PreviewLesson | undefined {

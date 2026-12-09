@@ -182,7 +182,7 @@ Navigation must remain simple and consistent.
 
 Confirmed launch decision:
 
-- Google sign-up/sign-in only.
+- Email and password, with Google when configured.
 
 Unauthenticated visitors should be able to understand the platform's offering.
 
@@ -232,7 +232,7 @@ Primary CTA:
 
 Secondary CTA:
 
-"Preview a lesson"
+"Watch the welcome"
 
 The landing page must not imply that the platform guarantees employment or professional accreditation.
 
@@ -267,7 +267,7 @@ Each module card should show:
 - Learning outcomes.
 - Estimated duration.
 - Progress.
-- Whether a free account is needed (no paid access exists).
+- Whether the visitor needs to log in to start.
 - Available, locked, or completed state.
 
 Do not imply that a module awards a certificate unless it does.
@@ -334,11 +334,9 @@ Avoid dense walls of text.
 
 Confirmed rules:
 
-- 10 questions per knowledge check.
-- Minimum passing score: 70%.
-- Knowledge checks are mandatory.
-- Passing is required for progression.
-- After a failed assessment, learners review feedback and relevant material, then retry that assessment only. They do not restart lessons or modules, and completed progress is preserved. No fixed retry limit.
+- Show the number of questions and answers needed to pass for the current check.
+- Use the configured retry limit. The default allows unlimited tries.
+- Passing counts towards Essentials completion. Learners can visit the lessons in any order.
 
 Recommended interface:
 
@@ -395,14 +393,7 @@ Do not generate a certificate solely because the frontend reports completion.
 
 ### 6.9 Free Learning Access
 
-Everything on Buggle Learn is free: every module, lesson, assessment and certificate.
-
-Design requirements:
-
-- Never show prices, payment steps, upgrade prompts or subscription offers.
-- Do not label content as paid, premium or locked behind payment.
-- Where sign-in is needed, describe it as a free account for saving progress and earning certificates.
-- Preserve earned progress.
+The Essentials and its certificate are free with an account. Show visitors when a link requires login. The welcome and module overviews are public. See `/pricing` for paid courses and plans.
 
 ## 7. Component Library
 

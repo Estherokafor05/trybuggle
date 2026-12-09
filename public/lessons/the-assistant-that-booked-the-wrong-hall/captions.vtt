@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.140 --> 00:00:05.020
+On Thursday, Sam’s classmate Theo is organising an end-of-course party.
+
+00:00:05.560 --> 00:00:09.160
+He’s trying an AI tool that can use websites and make bookings.
+
+00:00:09.700 --> 00:00:16.360
+Theo types, “Find a hall for forty people on the twelfth, near the college. Book it and pay the deposit.”
+
+00:00:16.920 --> 00:00:21.180
+The tool has access to a payment method, and Theo has allowed it to proceed.
+
+00:00:21.680 --> 00:00:22.700
+He goes to make tea.
+
+00:00:23.220 --> 00:00:25.280
+When he comes back, there’s a confirmation.
+
+00:00:25.280 --> 00:00:26.500
+“That was easy.”
+
+00:00:27.100 --> 00:00:28.480
+Then he reads the address.
+
+00:00:28.900 --> 00:00:30.940
+“That’s… two hours away.”
+
+00:00:31.520 --> 00:00:37.120
+The tool has booked a hall with the same name as the one Theo had in mind, near a different college.
+
+00:00:37.600 --> 00:00:41.840
+Pause here. Where would you have wanted the tool to stop and ask Theo?
+
+00:00:42.380 --> 00:00:44.060
+Make your choice, then carry on.
+
+00:00:44.600 --> 00:00:46.220
+Theo shows Sam the booking.
+
+00:00:46.700 --> 00:00:48.680
+“I thought it knew which college I meant.”
+
+00:00:49.140 --> 00:00:53.540
+“You hadn’t given it the address,” Sam says. “And it could pay before you checked.”
+
+00:00:54.100 --> 00:00:58.280
+To understand what happened, it helps to look at three ways a tool can help.
+
+00:00:58.860 --> 00:01:01.480
+An assistant can suggest or prepare something.
+
+00:01:02.000 --> 00:01:06.700
+You ask for an invitation, it writes a draft, and you decide what happens next.
+
+00:01:07.220 --> 00:01:10.460
+A workflow connects steps someone has set up in advance.
+
+00:01:10.980 --> 00:01:14.800
+When a booking form arrives, save the details and send a confirmation.
+
+00:01:15.360 --> 00:01:17.880
+Some workflows include AI along the way.
+
+00:01:18.380 --> 00:01:21.280
+An agent has more freedom to choose its next step.
+
+00:01:21.700 --> 00:01:26.640
+It might search for halls, compare prices, open a booking page and fill in a form.
+
+00:01:27.080 --> 00:01:29.740
+If one hall is unavailable, it might try another.
+
+00:01:30.220 --> 00:01:33.960
+“It can look at what happened and decide what to do next?” Theo asks.
+
+00:01:34.340 --> 00:01:37.020
+“Yes. Within the tools and permissions it has.”
+
+00:01:37.580 --> 00:01:39.140
+That flexibility can help.
+
+00:01:39.540 --> 00:01:43.120
+It also means a wrong assumption can carry through several steps.
+
+00:01:43.580 --> 00:01:47.800
+Here, the wrong location led to the wrong booking, and then to a payment.
+
+00:01:48.180 --> 00:01:51.000
+Theo contacts the venue to ask about cancellation.
+
+00:01:51.540 --> 00:01:54.340
+Getting the deposit back will depend on the booking terms.
+
+00:01:54.840 --> 00:02:00.960
+Next time, he gives the exact college address, the full date, his budget and the access requirements.
+
+00:02:01.400 --> 00:02:10.440
+Then he adds, “Find three options. Show me the addresses, total costs and cancellation terms. Wait for my approval before booking or paying.”
+
+00:02:11.000 --> 00:02:14.140
+Clear instructions help, but permissions matter too.
+
+00:02:14.600 --> 00:02:18.640
+If a tool only needs to compare venues, give it access for that job.
+
+00:02:19.100 --> 00:02:24.080
+Use approval controls where available, and check what it can actually do before starting.
+
+00:02:24.520 --> 00:02:27.540
+For an important action, look at the exact details.
+
+00:02:27.960 --> 00:02:32.980
+Who will receive the message? Which booking will be paid for? Which files will be deleted?
+
+00:02:33.460 --> 00:02:35.940
+Theo takes a sip of his now-cold tea.
+
+00:02:36.180 --> 00:02:39.420
+“Next time, I’m checking the address before celebrating.”
+
+00:02:40.000 --> 00:02:43.860
+Your turn. Think of a task you might give an AI agent.
+
+00:02:44.360 --> 00:02:47.820
+What could it do by itself, and where should it wait for you?
