@@ -23,11 +23,11 @@ export async function buyGiftAction(form: FormData) {
   try {
     const out = await startGiftCheckout(
       user,
-      { what: form.get("what"), course: form.get("course"), forName: form.get("forName"), message: form.get("message"), code: form.get("code") },
+      { what: form.get("what"), course: form.get("course"), forName: form.get("forName"), message: form.get("message"), code: form.get("code"), count: form.get("count") },
       await siteOrigin(),
     );
     if ("error" in out) redirect(fail(out.error, "buy"));
-    await track("gift.checkout_started", { user: user.id, details: { what: String(form.get("what") ?? ""), course: String(form.get("course") ?? "") || null } });
+    await track("gift.checkout_started", { user: user.id, details: { what: String(form.get("what") ?? ""), course: String(form.get("course") ?? "") || null, count: Number(form.get("count") ?? 1) || 1 } });
     url = out.url;
   } catch (error) {
     unstable_rethrow(error);

@@ -1,7 +1,8 @@
 // Buying for someone else.
 //
 // - A learner buys a course (kept for good) or a month or a year of all-access
-//   as a gift. They get a gift code to send to their friend.
+//   as a gift. They get a gift code to send to their friend. They can buy up
+//   to 500 codes in one payment, one for each person in a team or class.
 // - An organisation buys places on a course for colleagues, with or without a
 //   plan. Each place is a gift code: give it straight to a member, or send the
 //   code to a colleague.
@@ -23,6 +24,8 @@ type Fail = { error: string };
 type Tx = TransactionSql;
 
 export const MAX_TEAM_PLACES = 500;
+/** The most gift codes one payment can buy. */
+export const MAX_GIFT_CODES = 500;
 const ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
 export const GIFT_NAMES: Record<GiftWhat, string> = {
@@ -107,11 +110,13 @@ async function giftsWithoutStripe(input: {
 /** A learner buys a gift for a friend. On a test site, the gift is made without paying. */
 export async function startGiftCheckout(
   buyer: { id: string; email: string },
-  input: { what: unknown; course?: unknown; forName?: unknown; message?: unknown; code?: unknown },
+  input: { what: unknown; course?: unknown; forName?: unknown; message?: unknown; code?: unknown; count?: unknown },
   origin: string,
 ): Promise<Fail | { url: string }> {
   const what = parseWhat(input.what);
   if (!what) return { error: "Choose what to give." };
+  const count = input.count === undefined || input.count === null || input.count === "" ? 1 : Number(input.count);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_GIFT_CODES) return { error: `Choose between 1 and ${MAX_GIFT_CODES} gift codes.` };
   const course = what === "course" ? await deepDiveCourse(String(input.course ?? "")) : null;
   if (what === "course" && !course) return { error: "Choose a course to give." };
   const forName = tidy(input.forName, 60);
@@ -120,14 +125,16 @@ export async function startGiftCheckout(
   const price = priceFor(await learnerPrices(), what);
   if (!price.active && !testing) return { error: "Gifts open when buying opens." };
   await db()`INSERT INTO learners(id) VALUES(${buyer.id}) ON CONFLICT DO NOTHING`;
-  const done = `${origin}/gift?notice=gift-ready#your-gifts`;
+  const done = `${origin}/gift?notice=${count > 1 ? "gifts-ready" : "gift-ready"}#your-gifts`;
   if (testing) {
-    await giftsWithoutStripe({ kind: "gift", learner: buyer.id, orgId: null, what, course, forName, message, count: 1, discount: "test", currency: price.currency });
+    await giftsWithoutStripe({ kind: "gift", learner: buyer.id, orgId: null, what, course, forName, message, count, discount: "test", currency: price.currency });
     return { url: done };
   }
   const q = await quote(price, what === "course" ? "course" : "all_access", { learner: buyer.id }, input.code);
   if ("error" in q) return q;
   if (q.total === 0) {
+    // A code that makes a gift free gives one gift, not hundreds.
+    if (count > 1) return { error: "That code makes a gift free, so it works for one gift code at a time. Set how many to 1." };
     await giftsWithoutStripe({ kind: "gift", learner: buyer.id, orgId: null, what, course, forName, message, count: 1, discount: discountNote(q), currency: q.currency });
     if (q.code) await countCodeUse(q.code);
     return { url: done };
@@ -139,6 +146,7 @@ export async function startGiftCheckout(
     course_id: course?.id ?? "",
     for_name: forName ?? "",
     message: message ?? "",
+    count: String(count),
     discount: discountNote(q) ?? "",
   };
   const session = await stripe().checkout.sessions.create({
@@ -147,13 +155,16 @@ export async function startGiftCheckout(
     customer_email: buyer.email,
     line_items: [
       {
-        quantity: 1,
+        quantity: count,
         price_data: {
           currency: price.currency,
           unit_amount: price.amount,
           product_data: {
             name: `Gift: ${what === "course" ? `Buggle Learn: ${course!.title}` : `Buggle Learn all-access, ${what === "all_month" ? "1 month" : "1 year"}`}`,
-            description: "You'll get a gift code to send. Whoever types it in on Buggle Learn gets the gift.",
+            description:
+              count > 1
+                ? "You'll get one gift code for each person. Whoever types a code in on Buggle Learn gets the gift."
+                : "You'll get a gift code to send. Whoever types it in on Buggle Learn gets the gift.",
           },
         },
       },
@@ -240,7 +251,10 @@ export async function handleGiftEvent(event: Stripe.Event): Promise<boolean> {
     if (what === "course" && !course) return true;
     const orgId = meta.kind === "team_courses" ? meta.org_id || null : null;
     if (meta.kind === "team_courses" && !orgId) return true;
-    const count = meta.kind === "team_courses" ? Math.min(Math.max(Number(meta.places) || 1, 1), MAX_TEAM_PLACES) : 1;
+    const count =
+      meta.kind === "team_courses"
+        ? Math.min(Math.max(Number(meta.places) || 1, 1), MAX_TEAM_PLACES)
+        : Math.min(Math.max(Number(meta.count) || 1, 1), MAX_GIFT_CODES);
     const intent = typeof session.payment_intent === "string" ? session.payment_intent : (session.payment_intent?.id ?? null);
     await sql`INSERT INTO learners(id) VALUES(${learner}) ON CONFLICT DO NOTHING`;
     await sql.begin(async (tx) => {
@@ -358,7 +372,7 @@ const iso = (d: unknown) => (d ? new Date(d as Date).toISOString() : null);
 /** Gifts a learner has bought for friends, with their codes. */
 export async function myGifts(learner: string) {
   const rows = await db()`SELECT g.id, g.code, g.what, g.course_title, g.for_name, g.message, g.status, g.claimed_at, g.created_at, g.purchase_id,
-      p.status AS paid_status, p.amount_paid, p.stripe_payment_intent
+      p.status AS paid_status, p.amount_paid, p.stripe_payment_intent, p.quantity
     FROM gifts g LEFT JOIN purchases p ON p.id = g.purchase_id
     WHERE g.bought_by = ${learner} AND g.org_id IS NULL ORDER BY g.created_at DESC`;
   return rows.map((r) => ({
@@ -372,7 +386,52 @@ export async function myGifts(learner: string) {
     claimedAt: iso(r.claimed_at),
     at: iso(r.created_at)!,
     purchaseId: (r.purchase_id as string | null) ?? null,
+    /** How many codes the payment bought: more than 1 for a team or class. */
+    quantity: (r.quantity as number | null) ?? 1,
     refundable: r.status === "ready" && r.paid_status === "paid" && (r.amount_paid as number) > 0 && Boolean(r.stripe_payment_intent),
+  }));
+}
+
+export type BoughtGift = Awaited<ReturnType<typeof myGifts>>[number];
+
+/**
+ * A learner's gifts, one entry per payment: a single gift, or a batch of codes
+ * bought together for a team or class. A batch can be refunded only while none
+ * of its codes has been used.
+ */
+export function giftBatches(gifts: BoughtGift[]) {
+  const batches = new Map<string, { key: string; codes: BoughtGift[] }>();
+  for (const g of gifts) {
+    const key = g.quantity > 1 && g.purchaseId ? g.purchaseId : g.id;
+    const b = batches.get(key);
+    if (b) b.codes.push(g);
+    else batches.set(key, { key, codes: [g] });
+  }
+  return [...batches.values()].map(({ key, codes }) => ({
+    key,
+    purchaseId: codes[0].purchaseId,
+    title: codes[0].title,
+    forName: codes[0].forName,
+    message: codes[0].message,
+    at: codes[0].at,
+    batch: codes.length > 1,
+    codes,
+    used: codes.filter((c) => c.status === "claimed").length,
+    refundable: codes.every((c) => c.refundable),
+  }));
+}
+
+/** A batch of codes from one payment, for the buyer to download. Null if it isn't theirs. */
+export async function batchCodes(learner: string, purchaseId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(purchaseId)) return null;
+  const rows = await db()`SELECT g.code, g.what, g.course_title, g.status, g.claimed_at FROM gifts g
+    WHERE g.purchase_id = ${purchaseId} AND g.bought_by = ${learner} AND g.org_id IS NULL ORDER BY g.created_at, g.code`;
+  if (!rows.length) return null;
+  return rows.map((r) => ({
+    code: showCode(r.code as string),
+    title: r.what === "course" ? ((r.course_title as string) ?? "A course") : GIFT_NAMES[r.what as GiftWhat],
+    status: r.status as "ready" | "claimed" | "refunded",
+    claimedAt: iso(r.claimed_at),
   }));
 }
 
