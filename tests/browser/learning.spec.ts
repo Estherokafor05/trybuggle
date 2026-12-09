@@ -2796,6 +2796,33 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   await context.close();
 });
 
+test("learners stay signed in while they use the site, for 7 days from their last visit", async ({ browser }) => {
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const context = await browser.newContext();
+  try {
+    const id = await signIn(context);
+    const day = 24 * 60 * 60 * 1000;
+    const cookie = async () => (await context.cookies()).find((c) => c.name.endsWith("better-auth.session_token"))!;
+    // A new sign-in lasts 7 days.
+    expect((await cookie()).expires * 1000 - Date.now()).toBeGreaterThan(6.9 * day);
+
+    // Two days later the sign-in has 5 days left. Opening any page renews it to 7 days again.
+    await sql`UPDATE auth_session SET "expiresAt" = now() + interval '5 days', "updatedAt" = now() - interval '2 days' WHERE "userId" = ${id}`;
+    const page = await context.newPage();
+    const renewed = page.waitForResponse((r) => r.url().endsWith("/api/auth/get-session") && r.status() === 200);
+    await page.goto("/dashboard");
+    const response = await renewed;
+    await expect(page.getByRole("heading", { name: /Welcome/, level: 1 })).toBeVisible();
+    expect((await response.headerValue("set-cookie")) ?? "").toMatch(/session_token=.*Max-Age=604800/);
+    const token = decodeURIComponent((await cookie()).value).split(".")[0];
+    const [s] = await sql`SELECT "expiresAt" FROM auth_session WHERE token = ${token}`;
+    expect(new Date(s.expiresAt).getTime() - Date.now()).toBeGreaterThan(6.9 * day);
+  } finally {
+    await context.close();
+    await sql.end();
+  }
+});
+
 test("password boxes have an eye button to show and hide the password", async ({ page }) => {
   await page.goto("/sign-in");
   const box = page.getByLabel("Password", { exact: true });
