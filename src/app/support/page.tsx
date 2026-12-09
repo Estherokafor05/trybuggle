@@ -51,7 +51,7 @@ export default async function SupportPage({ searchParams }: Props) {
             {chat && <ChatButton websiteId={chat} email={user?.email} name={user?.name} className={outline} />}
             {user && (
               <Link href="/support/requests" className={outline}>
-                Your requests{active ? ` (${active} open)` : ""}
+                My requests{active ? ` (${active} open)` : ""}
               </Link>
             )}
           </div>
@@ -65,7 +65,7 @@ export default async function SupportPage({ searchParams }: Props) {
           <h2 id="contact-title" className="text-2xl font-bold">
             Still need help?
           </h2>
-          <p className="mt-1 leading-relaxed text-ink">Send us a request. We&apos;ll reply by email as soon as we can{user ? ", and you can follow it under Your requests" : ""}.</p>
+          <p className="mt-1 leading-relaxed text-ink">Send us a request. We&apos;ll reply by email as soon as we can{user ? ", and you can follow it under My requests" : ""}.</p>
           {q.error && <FormMessage tone="error">{q.error}</FormMessage>}
           {sent ? (
             <div className="mt-5">
@@ -88,11 +88,11 @@ export default async function SupportPage({ searchParams }: Props) {
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="grid content-start gap-1 text-sm font-semibold">
-                    Your name <span className="font-normal text-muted">(optional)</span>
+                    Name <span className="font-normal text-muted">(optional)</span>
                     <input name="name" maxLength={80} autoComplete="name" className={input} />
                   </label>
                   <label className="grid content-start gap-1 text-sm font-semibold">
-                    Your email
+                    Email
                     <input name="email" type="email" required maxLength={254} autoComplete="email" className={input} />
                   </label>
                 </div>
@@ -130,7 +130,7 @@ export default async function SupportPage({ searchParams }: Props) {
                 <input name="subject" required minLength={3} maxLength={120} placeholder="For example: I can't open Chapter 2" className={input} />
               </label>
               <label className="grid gap-1 text-sm font-semibold">
-                Your message
+                Message
                 <textarea name="body" required minLength={10} maxLength={5000} rows={6} className={`${input} py-2`} />
                 <span className="font-normal text-muted">
                   Tell us what happened and what you expected. Please don&apos;t send passwords or card numbers: we&apos;ll never ask for them.

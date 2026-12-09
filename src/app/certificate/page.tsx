@@ -14,7 +14,7 @@ import {
 } from "@/server/certificates";
 import { siteOrigin } from "@/server/site";
 
-export const metadata: Metadata = { title: "Your Essentials certificate | Buggle Learn" };
+export const metadata: Metadata = { title: "My Essentials certificate | Buggle Learn" };
 
 // The free Essentials certificate: earned after every Essentials module.
 export default async function EssentialsCertificatePage() {
@@ -34,7 +34,7 @@ export default async function EssentialsCertificatePage() {
       <SiteHeader />
       <main className="mx-auto max-w-[860px] px-4 pb-10 pt-3 sm:px-6 sm:py-12">
         <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy underline-offset-4 hover:underline">
-          <span aria-hidden="true">←</span> Your dashboard
+          <span aria-hidden="true">←</span> My dashboard
         </Link>
         <header className="mt-2 rounded-[1.75rem] bg-hero-lavender p-5 sm:rounded-[2rem] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Free certificate</p>

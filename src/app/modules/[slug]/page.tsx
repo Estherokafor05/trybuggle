@@ -222,14 +222,14 @@ export default async function ModulePage({
                       href="/certificate"
                       className="after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand"
                     >
-                      Your Essentials certificate
+                      My Essentials certificate
                     </Link>
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted">
                     Complete every module in the Essentials to earn your free certificate. Download it, share a check link and add it to LinkedIn.
                   </p>
                   <span aria-hidden="true" className="mt-auto pt-4 text-sm font-semibold text-navy">
-                    See your progress →
+                    See my progress →
                   </span>
                 </li>
               </ol>

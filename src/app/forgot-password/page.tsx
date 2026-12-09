@@ -6,7 +6,7 @@ import { FormMessage, primaryButton, textLink, TextField } from "@/components/au
 import { authMessage } from "@/lib/auth-messages";
 import { safeReturnPath } from "@/lib/paths";
 
-export const metadata: Metadata = { title: "Reset your password | Buggle Learn" };
+export const metadata: Metadata = { title: "Reset my password | Buggle Learn" };
 
 export default async function ForgotPasswordPage({
   searchParams,

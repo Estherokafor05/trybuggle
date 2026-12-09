@@ -11,7 +11,7 @@ const en = {
   "nav.dashboard": "Dashboard",
   "nav.myLearning": "My learning",
   "nav.deepDive": "Deep Dive",
-  "nav.account": "Your account",
+  "nav.account": "My account",
   "nav.logIn": "Log in",
   "nav.signUp": "Sign up",
   "nav.menu": "Menu",

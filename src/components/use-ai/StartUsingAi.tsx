@@ -52,7 +52,7 @@ export function StartUsingAi({ initial }: { initial: Situation | null }) {
             aria-labelledby="plan-title"
             className="mt-6 scroll-mt-28 rounded-[1.75rem] border border-line bg-white p-5 outline-none sm:p-7"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-teal">Your free starter plan</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-teal">My free starter plan</p>
             <h2 id="plan-title" className="mt-2 text-2xl font-bold">
               {plan.heading}
             </h2>

@@ -8,7 +8,7 @@ export function Requirements({ requirements }: { requirements: Requirement[] }) 
     <section aria-labelledby="requirements-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="requirements-title" className="text-lg font-bold">
-          Your module checklist
+          My module checklist
         </h2>
         <p className="text-sm font-semibold text-muted">
           {done} of {requirements.length} done

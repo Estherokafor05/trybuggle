@@ -44,7 +44,7 @@ const TOPICS: HelpTopic[] = [
       {
         q: "I forgot my password.",
         a: "On the log-in page choose \"Forgot your password?\" and we'll email you a link to set a new one. If you signed up with Google, log in with Google instead.",
-        link: { label: "Reset your password", href: "/forgot-password" },
+        link: { label: "Reset my password", href: "/forgot-password" },
       },
       {
         q: "How do I change my name, photo, language or dark mode?",
@@ -88,7 +88,7 @@ const TOPICS: HelpTopic[] = [
       {
         q: "How do I invite a friend?",
         a: "Copy your invite link from your dashboard or Settings and send it to a friend. When they sign up with it, confirm their email and pass their first knowledge check, you get points. Up to 10 friends earn points each month.",
-        link: { label: "Get your invite link", href: "/account" },
+        link: { label: "Get my invite link", href: "/account" },
       },
     ],
   },

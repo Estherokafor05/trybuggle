@@ -43,7 +43,7 @@ const outlineButton =
   "inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy hover:bg-lavender";
 const card = "scroll-mt-24 rounded-3xl border border-line bg-white p-5 sm:p-6";
 
-export const metadata: Metadata = { title: "Your account | Buggle Learn" };
+export const metadata: Metadata = { title: "My account | Buggle Learn" };
 
 const SECTIONS = [
   { id: "profile", label: "Profile", icon: "M10 10a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4ZM4 16.5c.8-2.8 3.2-4.3 6-4.3s5.2 1.5 6 4.3" },
@@ -53,7 +53,7 @@ const SECTIONS = [
   { id: "emails", label: "Emails", icon: "M3 5.5h14v9H3zM3.5 6l6.5 5 6.5-5" },
   { id: "purchases", label: "Purchases", icon: "M3 6.5h14v9H3zM3 9h14M6 13h3" },
   { id: "help", label: "Help and support", icon: "M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM7.9 7.8a2.2 2.2 0 0 1 4.2.9c0 1.5-2.1 1.8-2.1 3.1M10 14.2h.01" },
-  { id: "data", label: "Your data", icon: "M4 5.5C4 4.1 6.7 3 10 3s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Zm0 0v9C4 15.9 6.7 17 10 17s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" },
+  { id: "data", label: "My data", icon: "M4 5.5C4 4.1 6.7 3 10 3s6 1.1 6 2.5S13.3 8 10 8 4 6.9 4 5.5Zm0 0v9C4 15.9 6.7 17 10 17s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" },
   { id: "leave", label: "Sign out or delete", icon: "M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M13 13.5 16.5 10 13 6.5M16.5 10H8" },
 ];
 
@@ -134,14 +134,14 @@ export default async function AccountPage({
       <AccountRefresh name={name ?? ""} image={image} />
       <main className="mx-auto max-w-[1080px] px-4 pb-12 pt-6 sm:px-6 sm:pt-10">
         <Link href="/dashboard" className={`${outlineButton} mb-4`}>
-          <span aria-hidden="true">←</span> Your dashboard
+          <span aria-hidden="true">←</span> My dashboard
         </Link>
         <header className="relative flex flex-wrap items-center gap-5 overflow-hidden rounded-[2rem] bg-hero-lavender p-6 sm:p-9">
           <Sparkles />
           <Avatar name={name} image={image} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Settings</p>
-            <h1 className="mt-1 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.08]">Your account</h1>
+            <h1 className="mt-1 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.08]">My account</h1>
             <dl className="ph-mask mt-2 grid gap-0.5 text-ink">
               {name && (
                 <div>
@@ -199,7 +199,7 @@ export default async function AccountPage({
               <form action={updateNameAction} className="mt-6 grid gap-4 border-t border-line/70 pt-5">
                 <TextField
                   id="name"
-                  label="Your name"
+                  label="Name"
                   hint="New certificates use this name. At the top of the page, we show your first name and the first letter of your last name."
                   defaultValue={name}
                   autoComplete="name"
@@ -420,7 +420,7 @@ export default async function AccountPage({
                   { href: "/support#contact", label: "Send us a request", note: "We reply by email" },
                   {
                     href: "/support/requests",
-                    label: "Your requests",
+                    label: "My requests",
                     note: tickets.length ? `${openTickets} open, ${tickets.length - openTickets} solved` : "None yet",
                   },
                 ].map((l) => (
@@ -434,14 +434,14 @@ export default async function AccountPage({
               </ul>
             </Section>
 
-            <Section id="data" title="Your data" intro="What we keep for your account.">
+            <Section id="data" title="My data" intro="What we keep for your account.">
               <ul className="mt-3 list-disc space-y-1 pl-5 leading-relaxed">
-                <li>Your knowledge check and final assessment answers and results</li>
+                <li>Knowledge check and final assessment answers and results</li>
                 <li>Where you are in each lesson</li>
-                <li>Your answers to &ldquo;Was this lesson helpful?&rdquo; and any comments you added</li>
-                <li>Your certificates and the name shown on them</li>
-                <li>Your profile photo, if you add one</li>
-                <li>Your forum posts. If you delete your account, your name and words are removed from the forum; other people&apos;s replies stay.</li>
+                <li>Answers to &ldquo;Was this lesson helpful?&rdquo; and any comments you added</li>
+                <li>Certificates and the name shown on them</li>
+                <li>Profile photo, if you add one</li>
+                <li>Forum posts. If you delete your account, your name and words are removed from the forum; other people&apos;s replies stay.</li>
               </ul>
               <p className="mt-3 text-sm leading-relaxed text-muted">
                 Read more in our{" "}
@@ -465,7 +465,7 @@ export default async function AccountPage({
               <details id="delete" className="mt-3 scroll-mt-24 rounded-2xl border-2 border-red-200 p-4" open={Boolean(confirm)}>
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">Delete your account</summary>
                 <p className="mt-2 leading-relaxed">
-                  This permanently deletes everything listed under Your data, straight away, and signs you out. Your certificates will stop working, and an
+                  This permanently deletes everything listed under My data, straight away, and signs you out. Your certificates will stop working, and an
                   all-access subscription is cancelled so you&apos;re not charged again. It cannot be undone. You can always start again later with a new account.
                 </p>
                 <form action={deleteAccountAction} className="mt-4">

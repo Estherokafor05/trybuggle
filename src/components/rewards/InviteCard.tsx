@@ -20,7 +20,7 @@ export function InviteCard({ invites, origin, compact = false }: { invites: Invi
         leaderboard.{POINTS_COURSES_OPEN ? " Points can open courses." : ""}
       </p>
       <div className="mt-3">
-        <CopyCode code={link} label="Your invite link" />
+        <CopyCode code={link} label="My invite link" />
       </div>
       {invites.joined > 0 && (
         <p className="mt-3 text-sm text-ink">

@@ -181,7 +181,7 @@ export default async function Home() {
                   href="/dashboard"
                   className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4"
                 >
-                  Your dashboard
+                  My dashboard
                 </Link>
               )}
               <Link

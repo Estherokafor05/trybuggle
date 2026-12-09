@@ -829,9 +829,9 @@ test("Module 1 final assessment: open from the start, then the module is complet
   await page.goto("/modules/ai-foundations/certificate");
   await expect(page.getByRole("heading", { name: "Module 1 complete", level: 1 })).toBeVisible();
   await expect(page.getByText("6 of 6 done")).toBeVisible();
-  await expect(page.getByRole("link", { name: /See your Essentials certificate/ })).toHaveAttribute("href", "/certificate");
+  await expect(page.getByRole("link", { name: /See my Essentials certificate/ })).toHaveAttribute("href", "/certificate");
   await expect(page.getByRole("link", { name: "Start Module 2" })).toHaveAttribute("href", "/modules/talking-to-ai/lessons/a-new-helper");
-  await expect(page.getByLabel("Name on your certificate")).toHaveCount(0);
+  await expect(page.getByLabel("Name on my certificate")).toHaveCount(0);
 
   // One module is not the whole Essentials.
   await page.goto("/certificate");
@@ -866,8 +866,8 @@ test("signing out from the bottom of account settings ends the session on phone 
       await expect(page.getByText("Signed in as Test L.")).toBeVisible();
     }
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toHaveCount(0);
-    await page.getByRole("banner").getByRole("link", { name: "Your account" }).first().click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: "My account" }).first().click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
     // It is the last section of the page.
     const lastHeading = await page.locator("main h2").last().textContent();
     expect(lastHeading).toBe("Sign out or delete");
@@ -957,7 +957,7 @@ test("Episode 2.1: Module 2 page, every guide step, a 5-question check and acces
     await expect(page.getByRole("heading", { name: "Talking to AI", level: 1 })).toBeVisible();
     await page.getByRole("link", { name: /Start Lesson 2\.1/ }).click();
     await expect(page.getByRole("heading", { name: "A New Helper", level: 1 })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Your path through Module 2" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "My path through Module 2" })).toBeVisible();
     await expect(page.locator("video")).toHaveAttribute("src", /a-new-helper\/story/);
 
     await page.getByRole("button", { name: /^Read & Explore/ }).click();
@@ -1196,7 +1196,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   // The module page offers the final assessment and points to the Essentials certificate.
   await page.goto("/modules/talking-to-ai");
   await expect(page.getByText("Then · 6 questions")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Your Essentials certificate" })).toHaveAttribute("href", "/certificate");
+  await expect(page.getByRole("link", { name: "My Essentials certificate" })).toHaveAttribute("href", "/certificate");
 
   // Fail with 4 of 6, then pass with 5 of 6.
   await page.goto("/modules/talking-to-ai/final-assessment");
@@ -1235,7 +1235,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await expect(page.getByText("4 of 4 modules complete")).toBeVisible();
   // Every Essentials module is built, so there's no "still being made" note.
   await expect(page.getByText(/still being made/)).toHaveCount(0);
-  const nameField = page.getByLabel("Name on your certificate");
+  const nameField = page.getByLabel("Name on my certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
   await page.getByRole("button", { name: "Create my certificate" }).click();
@@ -1245,7 +1245,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   const code = (await page.locator("dd.font-mono").textContent())!;
   expect(code).toMatch(/^BL-E-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   const verifyUrl = `${base}/verify/${code}`;
-  await expect(page.getByLabel("Link to check your certificate")).toHaveValue(verifyUrl);
+  await expect(page.getByLabel("Link to check my certificate")).toHaveValue(verifyUrl);
   const add = new URL((await page.getByRole("link", { name: /Add to LinkedIn profile/ }).getAttribute("href"))!);
   expect(add.origin + add.pathname).toBe("https://www.linkedin.com/profile/add");
   expect(Object.fromEntries(add.searchParams)).toMatchObject({
@@ -1272,7 +1272,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
 
   // Edit the name: the ID stays the same, and creating again never makes a second one.
   await page.getByRole("button", { name: "Edit name" }).click();
-  await page.getByLabel("Name on your certificate").fill("Ada T. Learner");
+  await page.getByLabel("Name on my certificate").fill("Ada T. Learner");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText(/Name updated/)).toBeVisible();
   await expect(page.getByText("Ada T. Learner", { exact: true })).toBeVisible();
@@ -1371,8 +1371,8 @@ test("a signed-in learner can delete their account and everything stored for it"
     const page = await context.newPage();
     await page.goto("/");
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("link", { name: "Your account" }).click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "My account" }).click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.waitForTimeout(600);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1575,8 +1575,8 @@ test("the dashboard shows where the learner is, time to the next certificate and
     // Settings are one tap away, and lead back.
     await page.getByText(ORGS_OPEN ? "More courses, organisations and settings" : "More courses, gifts and settings", { exact: true }).click();
     await page.getByRole("link", { name: /Open settings/ }).click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
-    await page.getByRole("link", { name: /Your dashboard/ }).first().click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: /My dashboard/ }).first().click();
     await expect(page).toHaveURL(`${base}/dashboard`);
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("link", { name: "My learning" }).first()).toHaveAttribute("aria-current", "page");
@@ -1641,7 +1641,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   await submitWrongCheck(ben);
   const benPage = await ben.newPage();
   await benPage.goto(threadUrl);
-  await benPage.getByRole("textbox", { name: "Your answer" }).fill("Yes! It learns from examples. <b>not bold</b> See https://example.com/spam for more.");
+  await benPage.getByRole("textbox", { name: "My answer" }).fill("Yes! It learns from examples. <b>not bold</b> See https://example.com/spam for more.");
   await benPage.getByRole("button", { name: "Post answer" }).click();
   await expect(benPage.getByRole("heading", { name: "1 answer" })).toBeVisible();
   await expect(benPage.locator("p", { hasText: "<b>not bold</b>" })).toBeVisible();
@@ -1652,7 +1652,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
 
   await page.reload();
   await page.getByText("Add a comment").click();
-  await page.getByLabel("Your comment").fill("Thanks Ben, that makes sense.");
+  await page.getByLabel("My comment").fill("Thanks Ben, that makes sense.");
   await page.getByRole("button", { name: "Post comment" }).click();
   await expect(page.locator("p", { hasText: "Thanks Ben, that makes sense." })).toBeVisible();
   await page.getByRole("button", { name: /Mark as the answer that helped/ }).click();
@@ -1674,8 +1674,8 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   // Ben replies to Ada's comment; the reply starts with her name.
   await benPage.goto(threadUrl);
   await benPage.locator("summary", { hasText: "Reply to Test L." }).click();
-  await expect(benPage.getByLabel("Your reply to Test L.")).toHaveValue("@Test L. ");
-  await benPage.getByLabel("Your reply to Test L.").fill("@Test L. Glad it helped!");
+  await expect(benPage.getByLabel("My reply to Test L.")).toHaveValue("@Test L. ");
+  await benPage.getByLabel("My reply to Test L.").fill("@Test L. Glad it helped!");
   await benPage.getByRole("button", { name: "Post reply" }).click();
   await expect(benPage.locator("p", { hasText: "@Test L. Glad it helped!" })).toBeVisible();
 
@@ -1693,7 +1693,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   await look.goto(threadUrl);
   await expect(look.getByText("Thanks Ben, that makes sense.")).toBeVisible();
   await expect(look.getByRole("link", { name: "create a free account" })).toBeVisible();
-  await expect(look.getByRole("textbox", { name: "Your answer" })).toHaveCount(0);
+  await expect(look.getByRole("textbox", { name: "My answer" })).toHaveCount(0);
   for (const c of [visitor, ada, ben]) await c.close();
 });
 
@@ -2157,7 +2157,7 @@ test("lesson builder: two ways to learn, with steps and the new blocks, taken on
     await addAfter(3, /^Spot the mistakes/);
     const spot = page.getByRole("listitem", { name: "Block 4: Spot the mistakes" });
     await spot.getByLabel(/^Instruction/).fill("This message has a mistake. Tap it.");
-    await spot.getByLabel(/^Text with mistakes/).fill("Your account is locked. [Reply with your PIN to unlock it.|Banks never ask for your PIN.] Thank you.");
+    await spot.getByLabel(/^Text with mistakes/).fill("My account is locked. [Reply with your PIN to unlock it.|Banks never ask for your PIN.] Thank you.");
     await spot.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
@@ -2301,7 +2301,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await page.goto("/dashboard");
     const phone = viewport.width < 1024;
     if (phone) await page.getByRole("button", { name: "Menu" }).click();
-    const accountLink = page.getByRole("banner").getByRole("link", { name: /Your account/ }).filter({ visible: true });
+    const accountLink = page.getByRole("banner").getByRole("link", { name: /My account/ }).filter({ visible: true });
     if (!phone) {
       await expect(accountLink).toContainText("Test L.");
       await expect(accountLink.getByText("TL", { exact: true })).toBeVisible();
@@ -2313,7 +2313,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: "Your initials, Test learner" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "My initials, Test learner" })).toBeVisible();
     const canvasPng = await page.evaluate(async () => {
       const c = document.createElement("canvas");
       c.width = 900;
@@ -2328,14 +2328,14 @@ test("the header shows the learner's short name and photo; photos can be added a
     await expect(page.getByRole("img", { name: "Your new photo, not saved yet" })).toBeVisible();
     await page.getByRole("button", { name: "Save photo" }).click();
     await expect(page.getByText("Your photo has been saved.")).toBeVisible();
-    const photo = page.getByRole("img", { name: "Your profile photo" });
+    const photo = page.getByRole("img", { name: "My profile photo" });
     await expect(photo).toBeVisible();
     const src = (await photo.getAttribute("src"))!;
     expect(src).toMatch(/^\/api\/avatars\/[0-9a-f-]{36}$/);
     const served = await context.request.get(base + src);
     expect(served.headers()["content-type"]).toBe("image/jpeg");
     expect((await served.body()).length).toBeLessThan(60_000);
-    if (!phone) await expect(page.getByRole("link", { name: "Your account: Test L." }).locator(`img[src="${src}"]`)).toBeVisible();
+    if (!phone) await expect(page.getByRole("link", { name: "My account: Test L." }).locator(`img[src="${src}"]`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -2353,7 +2353,7 @@ test("rewards: points and badges for passing checks, a leaderboard, and hiding f
   const page = await context.newPage();
 
   await page.goto("/dashboard");
-  const points = page.getByRole("region", { name: "Your points" });
+  const points = page.getByRole("region", { name: "My points" });
   await expect(points.getByText("This week")).toBeVisible();
   await expect(points.locator("dd").first()).toHaveText("15");
   await points.getByRole("link", { name: "See the leaderboard" }).click();
@@ -2480,7 +2480,7 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
 
     // Finished: a certificate for this course.
     await expect(page.getByText(/finished every unit in this course/)).toBeVisible();
-    await page.getByRole("link", { name: /Get your certificate/ }).click();
+    await page.getByRole("link", { name: /Get my certificate/ }).click();
     await expect(page.getByRole("heading", { name: "What is AI", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: /Create my certificate|Create certificate/ }).click();
     await expect(page.getByText(/BL-D-/).first()).toBeVisible();
@@ -2548,7 +2548,7 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
     await page.getByLabel(/A short message/).fill("Happy birthday!");
     await page.getByRole("button", { name: "Make a test gift (no payment)" }).click();
     await expect(page.getByText(/Your gift is ready/)).toBeVisible();
-    const gifts = page.getByRole("region", { name: "Your gifts" });
+    const gifts = page.getByRole("region", { name: "My gifts" });
     await expect(gifts.getByText("AI for Gift Tests")).toBeVisible();
     await expect(gifts.getByText("Not used yet")).toBeVisible();
     const code = (await gifts.locator("code").first().textContent())!;
@@ -2651,7 +2651,7 @@ test("invites and points: a learner shares their link, a friend signs up with it
     await page.goto("/account");
     const card = page.getByRole("region", { name: /Invite a friend, earn 50 points/ });
     await expect(card).toBeVisible();
-    const link = (await card.getByLabel("Your invite link").textContent())!;
+    const link = (await card.getByLabel("My invite link").textContent())!;
     expect(link).toMatch(/\/invite\/[2-9a-hjkmnp-z]{8}$/);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -2665,7 +2665,7 @@ test("invites and points: a learner shares their link, a friend signs up with it
     await expect(fpage).toHaveURL(/\/sign-up$/);
     await expect(fpage.getByText(/Test invited you to Buggle Learn/)).toBeVisible();
     await fpage.getByLabel("I am 15 or over").check();
-    await fpage.getByLabel("Your name").fill("Femi Friend");
+    await fpage.getByLabel("Name", { exact: true }).fill("Femi Friend");
     await fpage.getByLabel("Email").fill(friendEmail);
     await fpage.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await fpage.getByLabel("Type your password again").fill(PASSWORD);
@@ -2721,10 +2721,10 @@ test("support: search the help centre, send a request as a guest and as a learne
     await expect(page.getByText("Can I get a refund?")).toBeVisible();
     await expect(page.getByText("How do I delete my account?")).toHaveCount(0);
     await page.getByLabel("Search the help centre").fill("");
-    await page.getByLabel("Your email").fill(guestEmail);
+    await page.getByLabel("Email", { exact: true }).fill(guestEmail);
     await page.getByLabel("What is it about?").selectOption("account");
     await page.getByLabel("Subject").fill("Can't log in");
-    await page.getByLabel("Your message").fill("I never got the confirmation email.");
+    await page.getByLabel(/^Message/).fill("I never got the confirmation email.");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(page.getByText(/Your request number is #\d+/)).toBeVisible();
     const [saved] = await sql`SELECT category, learner_id FROM support_tickets WHERE email = ${guestEmail}`;
@@ -2738,7 +2738,7 @@ test("support: search the help centre, send a request as a guest and as a learne
     await lpage.goto("/support?about=payments#contact");
     await expect(lpage.getByLabel("What is it about?")).toHaveValue("payments");
     await lpage.getByLabel("Subject").fill("Chapter 2 is locked");
-    await lpage.getByLabel("Your message").fill("I bought the course but Chapter 2 is still locked.");
+    await lpage.getByLabel(/^Message/).fill("I bought the course but Chapter 2 is still locked.");
     await lpage.getByRole("button", { name: "Send request" }).click();
     await expect(lpage).toHaveURL(/\/support\/requests\/\d+\?notice=sent/);
     await expect(lpage.getByRole("heading", { name: "Chapter 2 is locked", level: 1 })).toBeVisible();
@@ -2752,7 +2752,7 @@ test("support: search the help centre, send a request as a guest and as a learne
     await lpage.reload();
     await expect(lpage.getByText("It is open now. Sorry!")).toBeVisible();
     await expect(lpage.getByText(/Esther, Buggle Learn/)).toBeVisible();
-    await lpage.getByLabel("Your message").fill("Thank you, it works.");
+    await lpage.getByRole("textbox", { name: "Message", exact: true }).fill("Thank you, it works.");
     await lpage.getByRole("button", { name: "Send reply" }).click();
     await expect(lpage.getByText("Reply sent.")).toBeVisible();
     await lpage.getByRole("button", { name: /My problem is solved/ }).click();
@@ -2789,7 +2789,7 @@ test("welcome: the next step changes with the person, and the whole journey show
   const lpage = await context.newPage();
   await lpage.goto("/welcome");
   await expect(lpage.getByRole("heading", { name: /Your first lesson is ready|Welcome back/ })).toBeVisible();
-  await expect(lpage.getByRole("heading", { name: "Your journey" })).toBeVisible();
+  await expect(lpage.getByRole("heading", { name: "My journey" })).toBeVisible();
   const nav = lpage.getByRole("navigation", { name: "Main navigation" }).first();
   await expect(nav.getByRole("link", { name: "My learning" })).toHaveAttribute("href", "/dashboard");
   await expect(nav.getByRole("link", { name: "Deep Dive" })).toHaveAttribute("href", "/deep-dive");
@@ -2882,7 +2882,7 @@ test("before organisations open, they're hidden everywhere and teams are pointed
 
   // Sign-up is for yourself only.
   await page.goto("/sign-up?callbackUrl=%2Forganisations%2Fnew");
-  await expect(page.getByRole("heading", { name: "Create your free account" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create my free account" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Who is this account for?" })).toHaveCount(0);
 
   // Prices and help send teams to gift codes.
@@ -2922,12 +2922,12 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   const who = page.getByRole("navigation", { name: "Who is this account for?" });
   await expect(who.getByRole("link", { name: "For myself" })).toHaveAttribute("aria-current", "page");
   await who.getByRole("link", { name: "For my organisation" }).click();
-  await expect(page.getByRole("heading", { name: "Create your account, then your organisation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create my account, then my organisation" })).toBeVisible();
   await expect(who.getByRole("link", { name: "For my organisation" })).toHaveAttribute("aria-current", "page");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const email = `qa-org-owner-${randomUUID()}@example.com`;
   await page.getByLabel("I am 15 or over").check();
-  await page.getByLabel("Your name").fill("Ola Owner");
+  await page.getByLabel("Name", { exact: true }).fill("Ola Owner");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Type your password again").fill(PASSWORD);

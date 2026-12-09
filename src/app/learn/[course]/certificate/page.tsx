@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { courseCertificateStatus } from "@/server/certificates";
 import { siteOrigin } from "@/server/site";
 
-export const metadata: Metadata = { title: "Your certificate | Buggle Learn" };
+export const metadata: Metadata = { title: "My certificate | Buggle Learn" };
 
 export default async function CourseCertificatePage({ params }: { params: Promise<{ course: string }> }) {
   const { course: slug } = await params;

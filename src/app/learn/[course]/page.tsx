@@ -97,7 +97,7 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
             <span className="min-w-0 flex-1">🎉 You&apos;ve finished every {unit} in this course. Well done.</span>
             {course.deepDive && (
               <Link href={`/learn/${course.slug}/certificate`} className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white hover:bg-brand-deep">
-                🎓 Get your certificate
+                🎓 Get my certificate
               </Link>
             )}
           </div>
