@@ -6,12 +6,27 @@ import { AUTH_HOSTS, fallbackOrigin } from "@/lib/site-hosts";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { Pool } from "pg";
 import { cache } from "react";
 import { googleAuthConfigured } from "@/lib/auth-configured";
 import { sendAccountEmail } from "@/server/email";
 import { GUEST_COOKIE, guestIdFromCookieHeader } from "@/server/guest";
+import { INVITE_COOKIE, recordInvite } from "@/server/points";
+import { touchLastSeen, track } from "@/server/activity";
 import { legacyGoogleLearnerId, moveLearnerData, type Sql } from "@/server/identity";
+import { origin } from "@/server/request-origin";
+
+/** How someone signed in, in plain words, from the Better Auth endpoint that ran. */
+function signInMethod(path: string | undefined) {
+  if (!path) return "Unknown";
+  if (path.includes("callback") || path.includes("social")) return "Google";
+  if (path.includes("verify-email")) return "Email confirmation link";
+  if (path.includes("sign-in/email")) return "Email and password";
+  if (path.includes("sign-up")) return "Sign-up";
+  if (path.includes("reset-password")) return "Password reset";
+  return path.slice(0, 40);
+}
 
 let pool: Pool | undefined;
 function database() {
@@ -47,6 +62,15 @@ async function adoptLegacyGoogleProgress(userId: string, googleAccountIds: strin
   });
 }
 
+/** One cookie's value from a Cookie header. */
+function cookieValue(header: string | null | undefined, name: string) {
+  for (const part of (header ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(value.join("="));
+  }
+  return null;
+}
+
 export const auth = betterAuth({
   appName: "Buggle Learn",
   database: database(),
@@ -56,7 +80,13 @@ export const auth = betterAuth({
     fallback: fallbackOrigin(),
   },
   user: { modelName: "auth_user" },
-  session: { modelName: "auth_session" },
+  session: {
+    modelName: "auth_session",
+    // Learners stay signed in while they use Buggle Learn, and are signed out
+    // after 7 days without using it. The sign-in is renewed at most once a day.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+  },
   account: {
     modelName: "auth_account",
     accountLinking: {
@@ -115,17 +145,31 @@ export const auth = betterAuth({
     user: {
       create: {
         // Every account is also a learner, so saved progress has somewhere to go.
-        async after(user) {
+        async after(user, context) {
           await inTransaction((sql) =>
             sql.query("INSERT INTO learners(id) VALUES($1) ON CONFLICT DO NOTHING", [user.id]).then(() => undefined),
           );
+          await track("account.created", { user: user.id, details: { method: signInMethod(context?.path) } });
+          // Signed up through a friend's invite link: remember who invited them.
+          const invite = cookieValue(context?.request?.headers.get("cookie") ?? context?.headers?.get("cookie"), INVITE_COOKIE);
+          if (invite) {
+            const invited = await recordInvite(user.id, invite).catch((error) => {
+              console.error("Could not record the invite", error);
+              return false;
+            });
+            if (invited) await track("invite.joined", { user: user.id });
+            context?.setCookie(INVITE_COOKIE, "", { path: "/", maxAge: 0 });
+          }
         },
       },
     },
     account: {
       create: {
         // Linking or signing up with Google brings over progress from the old sign-in.
-        async after(account) {
+        async after(account, context) {
+          // A Google account linked from Settings (sign-up with Google is logged as account.created).
+          if (account.providerId === "google" && context?.path?.includes("callback") && !context.path.includes("sign-up"))
+            await track("google.linked", { user: account.userId });
           if (account.providerId === "google")
             await adoptLegacyGoogleProgress(account.userId, [account.accountId]).catch((error) =>
               console.error("Could not bring over earlier progress", error),
@@ -136,6 +180,7 @@ export const auth = betterAuth({
     session: {
       create: {
         async after(session, context) {
+          await track("signin", { user: session.userId, details: { method: signInMethod(context?.path) } });
           const accounts = (await context?.context.internalAdapter.findAccounts(session.userId)) ?? [];
           await adoptLegacyGoogleProgress(
             session.userId,
@@ -163,8 +208,17 @@ export const currentSession = cache(async (): Promise<LearnerSession | null> => 
   // Read the request first, so pages that check the session are always rendered per visitor.
   const requestHeaders = await headers();
   if (!process.env.DATABASE_URL) return null;
-  const session = await auth.api.getSession({ headers: requestHeaders }).catch(() => null);
+  // Pages can't renew the sign-in cookie, so they leave renewing to the browser
+  // (src/components/KeepSignedIn.tsx), which keeps the cookie and the database in step.
+  const session = await auth.api.getSession({ headers: requestHeaders, query: { disableRefresh: true } }).catch(() => null);
   if (!session?.user) return null;
   const { id, name, email, emailVerified, image } = session.user;
+  // When and where this learner was last seen; written after the page is sent.
+  const where = await origin();
+  try {
+    after(() => touchLastSeen(id, where));
+  } catch {
+    // Not inside a request.
+  }
   return { user: { id, name, email, emailVerified, image: image ?? null } };
 });

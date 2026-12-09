@@ -1,5 +1,6 @@
 // The help centre: common questions, in plain words. Keep answers true to
 // how Buggle Learn works today, and update them when something changes.
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
 export type HelpTopic = {
   id: string;
@@ -8,7 +9,7 @@ export type HelpTopic = {
   questions: { q: string; a: string; link?: { label: string; href: string } }[];
 };
 
-export const HELP: HelpTopic[] = [
+const TOPICS: HelpTopic[] = [
   {
     id: "start",
     title: "Getting started",
@@ -43,7 +44,7 @@ export const HELP: HelpTopic[] = [
       {
         q: "I forgot my password.",
         a: "On the log-in page choose \"Forgot your password?\" and we'll email you a link to set a new one. If you signed up with Google, log in with Google instead.",
-        link: { label: "Reset your password", href: "/forgot-password" },
+        link: { label: "Reset my password", href: "/forgot-password" },
       },
       {
         q: "How do I change my name, photo, language or dark mode?",
@@ -81,8 +82,13 @@ export const HELP: HelpTopic[] = [
       },
       {
         q: "How do points and the leaderboard work?",
-        a: "You earn points for passing checks, finishing units and helping in the forum. Points are only for fun and ranking; they don't change your results. You can hide yourself from the leaderboard in Settings.",
+        a: `You earn points for passing checks, finishing units, helping in the forum and inviting friends. Points rank you on the leaderboard and never change your results.${POINTS_COURSES_OPEN ? " Some Deep Dive courses can be opened with points: spending them doesn't change your place on the leaderboard." : ""} You can hide yourself from the leaderboard in Settings.`,
         link: { label: "See the leaderboard", href: "/leaderboard" },
+      },
+      {
+        q: "How do I invite a friend?",
+        a: "Copy your invite link from your dashboard or Settings and send it to a friend. When they sign up with it, confirm their email and pass their first knowledge check, you get points. Up to 10 friends earn points each month.",
+        link: { label: "Get my invite link", href: "/account" },
       },
     ],
   },
@@ -130,6 +136,11 @@ export const HELP: HelpTopic[] = [
         a: "Log in (or sign up free), go to the gifts page, and type the code under \"Got a gift code?\". Each code works once.",
         link: { label: "Use a gift code", href: "/gift#redeem" },
       },
+      {
+        q: "Can I buy for my team, staff or class?",
+        a: "Yes. On the gifts page, choose a course and how many codes you need, up to 500, and pay once. You get one code for each person to send. Each code works once, and you can see which codes have been used.",
+        link: { label: "Buy codes for a team", href: "/gift#buy" },
+      },
     ],
   },
   {
@@ -170,3 +181,6 @@ export const HELP: HelpTopic[] = [
     ],
   },
 ];
+
+/** The help centre's topics. Organisations aren't open yet, so their questions stay hidden until they are. */
+export const HELP: HelpTopic[] = ORGANISATIONS_OPEN ? TOPICS : TOPICS.filter((t) => t.id !== "organisations");

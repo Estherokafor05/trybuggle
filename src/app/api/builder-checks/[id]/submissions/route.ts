@@ -1,3 +1,4 @@
+import { trackCheck } from "@/server/activity";
 import { assessmentLearner } from "@/server/guest";
 import { submitBuilderCheck } from "@/server/builder-learn";
 import { privateHeaders, sameOrigin, smallJSON } from "@/server/request";
@@ -18,6 +19,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const out = await submitBuilderCheck(id, learner.id, body);
     if (out.failure)
       return Response.json({ error: out.failure.error, locked: out.failure.locked }, { status: out.failure.status, headers: privateHeaders });
+    trackCheck(learner.id, "Course knowledge check", id, out.data);
     return Response.json(out.data, { headers: privateHeaders });
   } catch {
     return Response.json(

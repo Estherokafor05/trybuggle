@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { StatusPill, when } from "@/components/support/parts";
 import { CATEGORIES, myTickets } from "@/server/support";
 
-export const metadata: Metadata = { title: "Your support requests | Buggle Learn" };
+export const metadata: Metadata = { title: "My support requests | Buggle Learn" };
 export const dynamic = "force-dynamic";
 
 export default async function MyRequestsPage() {
@@ -22,7 +22,7 @@ export default async function MyRequestsPage() {
         <Link href="/support" className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-navy hover:bg-lavender">
           <span aria-hidden="true">←</span> Help and support
         </Link>
-        <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] font-bold">Your support requests</h1>
+        <h1 className="text-[clamp(1.8rem,4vw,2.5rem)] font-bold">My support requests</h1>
         {tickets.length ? (
           <ul className="mt-6 grid gap-3">
             {tickets.map((t) => (

@@ -2,11 +2,21 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { createHmac, randomUUID } from "node:crypto";
 import postgres from "postgres";
+import { localBase, localDatabaseUrl } from "./local-only";
 import { assessmentBank, moduleAssessmentBank } from "../../courses/ai-literacy/assessments";
 import { modules } from "../../courses/ai-literacy/content/modules";
 
 process.loadEnvFile(".env.local");
-const base = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
+const base = localBase();
+/**
+ * Organisations are hidden until NEXT_PUBLIC_ORGANISATIONS=open (src/lib/features.ts).
+ * Run the app and these tests with the same setting: tests that need
+ * organisations run only when they're open, and the hidden checks only when not.
+ */
+const ORGS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "open";
+/** Opening courses with points is hidden until NEXT_PUBLIC_POINTS_COURSES=open (src/lib/features.ts). */
+const POINTS_COURSES = process.env.NEXT_PUBLIC_POINTS_COURSES === "open";
+const needsOrgs = () => test.skip(!ORGS_OPEN, "Organisations are hidden in this build (NEXT_PUBLIC_ORGANISATIONS is not open)");
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
 const lesson = (slug = "what-counts-as-ai") =>
@@ -31,7 +41,7 @@ async function signIn(context: import("@playwright/test").BrowserContext, id?: s
     });
     expect(signUp.status()).toBe(200);
     id = (await signUp.json()).user.id as string;
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       await sql`UPDATE auth_user SET "emailVerified" = true WHERE id = ${id}`;
     } finally {
@@ -89,7 +99,7 @@ async function trackGuest(context: import("@playwright/test").BrowserContext) {
 }
 test.afterAll(async () => {
   if (!users.length) return;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql.begin(async (tx) => {
       await tx`DELETE FROM forum_reports WHERE reporter_id IN ${tx(users)}`;
@@ -819,15 +829,15 @@ test("Module 1 final assessment: open from the start, then the module is complet
   await page.goto("/modules/ai-foundations/certificate");
   await expect(page.getByRole("heading", { name: "Module 1 complete", level: 1 })).toBeVisible();
   await expect(page.getByText("6 of 6 done")).toBeVisible();
-  await expect(page.getByRole("link", { name: /See your Essentials certificate/ })).toHaveAttribute("href", "/certificate");
+  await expect(page.getByRole("link", { name: /See my Essentials certificate/ })).toHaveAttribute("href", "/certificate");
   await expect(page.getByRole("link", { name: "Start Module 2" })).toHaveAttribute("href", "/modules/talking-to-ai/lessons/a-new-helper");
-  await expect(page.getByLabel("Name on your certificate")).toHaveCount(0);
+  await expect(page.getByLabel("Name on my certificate")).toHaveCount(0);
 
   // One module is not the whole Essentials.
   await page.goto("/certificate");
   await expect(page.getByRole("heading", { name: "AI Literacy Essentials", level: 1 })).toBeVisible();
   await expect(page.getByText("You're on your way.")).toBeVisible();
-  await expect(page.getByText("1 of 2 modules complete")).toBeVisible();
+  await expect(page.getByText("1 of 4 modules complete")).toBeVisible();
   const early = await context.request.post(base + "/api/me/certificates/essentials", {
     headers: { Origin: base },
     data: { name: "Test learner" },
@@ -856,8 +866,8 @@ test("signing out from the bottom of account settings ends the session on phone 
       await expect(page.getByText("Signed in as Test L.")).toBeVisible();
     }
     await expect(page.getByRole("banner").getByRole("button", { name: "Sign out" })).toHaveCount(0);
-    await page.getByRole("banner").getByRole("link", { name: "Your account" }).first().click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
+    await page.getByRole("banner").getByRole("link", { name: "My account" }).first().click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
     // It is the last section of the page.
     const lastHeading = await page.locator("main h2").last().textContent();
     expect(lastHeading).toBe("Sign out or delete");
@@ -894,7 +904,7 @@ test("learning needs an account; results earned as a guest earlier move in at si
   const guestUuid = randomUUID();
   const guest = `guest:${guestUuid}`;
   users.push(guest);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     await sql`INSERT INTO learners(id) VALUES(${guest})`;
     for (const slug of ["what-counts-as-ai", "ai-in-your-day", "before-chatgpt", "ai-or-software", "what-ai-can-do"]) {
@@ -947,7 +957,7 @@ test("Episode 2.1: Module 2 page, every guide step, a 5-question check and acces
     await expect(page.getByRole("heading", { name: "Talking to AI", level: 1 })).toBeVisible();
     await page.getByRole("link", { name: /Start Lesson 2\.1/ }).click();
     await expect(page.getByRole("heading", { name: "A New Helper", level: 1 })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Your path through Module 2" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "My path through Module 2" })).toBeVisible();
     await expect(page.locator("video")).toHaveAttribute("src", /a-new-helper\/story/);
 
     await page.getByRole("button", { name: /^Read & Explore/ }).click();
@@ -1186,7 +1196,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   // The module page offers the final assessment and points to the Essentials certificate.
   await page.goto("/modules/talking-to-ai");
   await expect(page.getByText("Then · 6 questions")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Your Essentials certificate" })).toHaveAttribute("href", "/certificate");
+  await expect(page.getByRole("link", { name: "My Essentials certificate" })).toHaveAttribute("href", "/certificate");
 
   // Fail with 4 of 6, then pass with 5 of 6.
   await page.goto("/modules/talking-to-ai/final-assessment");
@@ -1215,14 +1225,17 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await expect(page.getByText("6 of 6 done")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 2 complete", level: 1 })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Module 3: Staying Safe with AI" })).toBeVisible();
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 has its first episode now (3.1), so it's open.
+  await expect(page.getByRole("link", { name: "Start Module 3" })).toBeVisible();
 
   // Every open module complete: the Essentials certificate. Modules still being
   // made are skipped on test sites only.
+  await passUpTo(context, "every-open-module", "");
   await page.goto("/certificate");
-  await expect(page.getByText("2 of 2 modules complete")).toBeVisible();
-  await expect(page.getByText(/Test site:.*2 modules are still being made/)).toBeVisible();
-  const nameField = page.getByLabel("Name on your certificate");
+  await expect(page.getByText("4 of 4 modules complete")).toBeVisible();
+  // Every Essentials module is built, so there's no "still being made" note.
+  await expect(page.getByText(/still being made/)).toHaveCount(0);
+  const nameField = page.getByLabel("Name on my certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
   await page.getByRole("button", { name: "Create my certificate" }).click();
@@ -1232,7 +1245,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   const code = (await page.locator("dd.font-mono").textContent())!;
   expect(code).toMatch(/^BL-E-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
   const verifyUrl = `${base}/verify/${code}`;
-  await expect(page.getByLabel("Link to check your certificate")).toHaveValue(verifyUrl);
+  await expect(page.getByLabel("Link to check my certificate")).toHaveValue(verifyUrl);
   const add = new URL((await page.getByRole("link", { name: /Add to LinkedIn profile/ }).getAttribute("href"))!);
   expect(add.origin + add.pathname).toBe("https://www.linkedin.com/profile/add");
   expect(Object.fromEntries(add.searchParams)).toMatchObject({
@@ -1259,7 +1272,7 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
 
   // Edit the name: the ID stays the same, and creating again never makes a second one.
   await page.getByRole("button", { name: "Edit name" }).click();
-  await page.getByLabel("Name on your certificate").fill("Ada T. Learner");
+  await page.getByLabel("Name on my certificate").fill("Ada T. Learner");
   await page.getByRole("button", { name: "Save name" }).click();
   await expect(page.getByText(/Name updated/)).toBeVisible();
   await expect(page.getByText("Ada T. Learner", { exact: true })).toBeVisible();
@@ -1358,8 +1371,8 @@ test("a signed-in learner can delete their account and everything stored for it"
     const page = await context.newPage();
     await page.goto("/");
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("link", { name: "Your account" }).click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "My account" }).click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.waitForTimeout(600);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -1369,7 +1382,7 @@ test("a signed-in learner can delete their account and everything stored for it"
     await page.getByLabel(/will be deleted for good/).check();
     await page.getByRole("button", { name: "Delete my account" }).click();
     await expect(page.getByRole("heading", { name: "Your account has been deleted" })).toBeVisible();
-    const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+    const sql = postgres(localDatabaseUrl(), { max: 1 });
     try {
       const [{ n }] = await sql`SELECT (SELECT count(*) FROM learners WHERE id=${id}) + (SELECT count(*) FROM assessment_attempts WHERE learner_id=${id}) AS n`;
       expect(Number(n)).toBe(0);
@@ -1427,9 +1440,8 @@ test("sign-in and unbuilt modules speak to where the learner is", async ({ page,
   await signIn(context);
   await passUpTo(context, "talking-to-ai", "final-assessment");
   await page.goto("/modules/talking-to-ai");
-  await expect(page.getByRole("link", { name: /Next module · Staying Safe with AI \(coming soon\)/ })).toBeVisible();
-  await page.goto("/modules/staying-safe-with-ai");
-  await expect(page.getByText(/This module is being made/)).toBeVisible();
+  // Module 3 is open now that Episode 3.1 is built; Module 4 is still being made.
+  await expect(page.getByRole("link", { name: /^Next module · Staying Safe with AI$/ })).toBeVisible();
   await page.goto("/modules/talking-to-ai/lessons/the-grant-that-didnt-exist");
   await expect(page.getByText(/You've reached the end of the module/)).toBeVisible();
 });
@@ -1500,7 +1512,7 @@ test("Episode 2.1's film asks its approved question at 1:15", async ({ page, con
 
 test("AI for Testers page shows the programme and saves early-access sign-ups", async ({ browser }) => {
   const email = `qa-waitlist-${randomUUID()}@example.com`;
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
       const context = await browser.newContext({ viewport });
@@ -1546,7 +1558,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByRole("heading", { name: "Welcome, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Start learning" })).toHaveAttribute("href", lesson());
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
-    await expect(page.getByText("0 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 of 23", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
     await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
 
@@ -1554,17 +1566,17 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await page.reload();
     await expect(page.getByRole("heading", { name: "Welcome back, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", lesson("before-chatgpt"));
-    await expect(page.getByText("2 of 12", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 of 23", { exact: true })).toBeVisible();
     await expect(page.getByText("Lesson 2 knowledge check")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Module 1 progress" })).toHaveAttribute("aria-valuetext", "2 of 6 done");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // Settings are one tap away, and lead back.
-    await page.getByText("More courses, organisations and settings", { exact: true }).click();
+    await page.getByText(ORGS_OPEN ? "More courses, organisations and settings" : "More courses, gifts and settings", { exact: true }).click();
     await page.getByRole("link", { name: /Open settings/ }).click();
-    await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
-    await page.getByRole("link", { name: /Your dashboard/ }).first().click();
+    await expect(page.getByRole("heading", { name: "My account", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: /My dashboard/ }).first().click();
     await expect(page).toHaveURL(`${base}/dashboard`);
     if (viewport.width < 768) await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("link", { name: "My learning" }).first()).toHaveAttribute("aria-current", "page");
@@ -1629,7 +1641,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   await submitWrongCheck(ben);
   const benPage = await ben.newPage();
   await benPage.goto(threadUrl);
-  await benPage.getByRole("textbox", { name: "Your answer" }).fill("Yes! It learns from examples. <b>not bold</b> See https://example.com/spam for more.");
+  await benPage.getByRole("textbox", { name: "My answer" }).fill("Yes! It learns from examples. <b>not bold</b> See https://example.com/spam for more.");
   await benPage.getByRole("button", { name: "Post answer" }).click();
   await expect(benPage.getByRole("heading", { name: "1 answer" })).toBeVisible();
   await expect(benPage.locator("p", { hasText: "<b>not bold</b>" })).toBeVisible();
@@ -1640,7 +1652,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
 
   await page.reload();
   await page.getByText("Add a comment").click();
-  await page.getByLabel("Your comment").fill("Thanks Ben, that makes sense.");
+  await page.getByLabel("My comment").fill("Thanks Ben, that makes sense.");
   await page.getByRole("button", { name: "Post comment" }).click();
   await expect(page.locator("p", { hasText: "Thanks Ben, that makes sense." })).toBeVisible();
   await page.getByRole("button", { name: /Mark as the answer that helped/ }).click();
@@ -1662,8 +1674,8 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   // Ben replies to Ada's comment; the reply starts with her name.
   await benPage.goto(threadUrl);
   await benPage.locator("summary", { hasText: "Reply to Test L." }).click();
-  await expect(benPage.getByLabel("Your reply to Test L.")).toHaveValue("@Test L. ");
-  await benPage.getByLabel("Your reply to Test L.").fill("@Test L. Glad it helped!");
+  await expect(benPage.getByLabel("My reply to Test L.")).toHaveValue("@Test L. ");
+  await benPage.getByLabel("My reply to Test L.").fill("@Test L. Glad it helped!");
   await benPage.getByRole("button", { name: "Post reply" }).click();
   await expect(benPage.locator("p", { hasText: "@Test L. Glad it helped!" })).toBeVisible();
 
@@ -1681,7 +1693,7 @@ test("forum: read without an account, ask from a lesson, answer, comment, mark h
   await look.goto(threadUrl);
   await expect(look.getByText("Thanks Ben, that makes sense.")).toBeVisible();
   await expect(look.getByRole("link", { name: "create a free account" })).toBeVisible();
-  await expect(look.getByRole("textbox", { name: "Your answer" })).toHaveCount(0);
+  await expect(look.getByRole("textbox", { name: "My answer" })).toHaveCount(0);
   for (const c of [visitor, ada, ben]) await c.close();
 });
 
@@ -1704,8 +1716,9 @@ test("learners can choose their language in settings; languages not ready yet ar
 });
 
 test("organisations: create, test plan, invite, join, team progress, logo, join link and leaving", async ({ browser }) => {
+  needsOrgs();
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Org ${randomUUID().slice(0, 6)}`;
   await sql`UPDATE org_plans SET price_per_seat_year = 2400, currency = 'usd', active = true WHERE code = 'content'`;
   try {
@@ -1758,7 +1771,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     // The owner sees Ben's progress after he passes Lesson 1.
     await passUpTo(ben, "ai-foundations", "ai-in-your-day");
     await page.goto(`/org/${slug}`);
-    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 12 steps");
+    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 23 steps");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // A join link, and a logo that members see on their dashboard.
@@ -1771,6 +1784,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     await page.getByRole("button", { name: "Save settings" }).click();
     await expect(page.getByText("Settings saved.")).toBeVisible();
     await benPage.goto("/dashboard");
+    await benPage.getByText("More courses, organisations and settings", { exact: true }).click();
     await expect(benPage.getByRole("img", { name: `${name} logo` })).toBeVisible();
 
     // Ben leaves.
@@ -1789,8 +1803,9 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
 });
 
 test("lesson builder: an organisation builds a course with blocks and a check, and a member takes it in order", async ({ browser }) => {
+  needsOrgs();
   test.setTimeout(150_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Builders ${randomUUID().slice(0, 6)}`;
   const slug = `qa-builders-${randomUUID().slice(0, 8)}`;
   try {
@@ -1804,6 +1819,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
 
     // The owner starts a course from the organisation's Courses tab.
     const page = await owner.newPage();
+    const addBlock = (kind: RegExp) => page.getByRole("form", { name: "Add a block" }).getByRole("button", { name: kind }).click();
     await page.goto(`/org/${slug}`);
     await page.getByRole("navigation", { name: "Organisation" }).getByRole("link", { name: "Courses" }).click();
     await page.getByLabel("Course title").fill("Safe AI at work");
@@ -1813,7 +1829,12 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeHidden();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByText("The organisation dashboard works best on a computer.")).toBeVisible();
+    // The builder itself isn't shown on phones: just a message to move to a computer.
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeVisible();
+    await expect(page.getByLabel("Course title")).toBeHidden();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.getByRole("heading", { name: "Move to a computer" })).toBeHidden();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // Publishing an empty course is refused, and nothing typed is lost.
     await page.getByLabel("What learners will get from it").fill("How we use AI safely here.");
@@ -1827,30 +1848,31 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     await page.getByRole("button", { name: "+ Add lesson" }).click();
     await expect(page.getByText(/Lesson added/)).toBeVisible();
     await page.getByLabel("Minutes to complete").fill("5");
+    // New lessons have two ways to learn; this one is on one page.
+    await expect(page.getByLabel(/^Two ways to learn/)).toBeChecked();
+    await page.getByLabel(/^One page/).check();
     await page.getByRole("button", { name: "Save lesson details" }).click();
     await expect(page.getByText("Lesson saved.")).toBeVisible();
 
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Text/);
     const text = page.getByRole("listitem", { name: "Block 1: Text" });
     await text.getByLabel("Heading (optional)").fill("Keep it private");
     await text.getByLabel(/^Text/).fill("Never paste customer names into a chatbot.\n\n<b>Not bold</b>, just text.");
     await text.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("video");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Video/);
     const video = page.getByRole("listitem", { name: "Block 2: Video" });
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://example.com/clip");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(video.getByRole("alert")).toContainText("Use a YouTube or Vimeo link.");
-    await expect(video.getByLabel(/YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
-    await video.getByLabel(/YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
+    await expect(video.getByLabel(/^YouTube or Vimeo link/)).toHaveValue("https://example.com/clip");
+    await video.getByLabel(/^YouTube or Vimeo link/).fill("https://youtu.be/dQw4w9WgXcQ");
     await video.getByLabel(/Video title/).fill("Two-minute explainer");
     await video.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
 
-    await page.getByLabel("Add a block").selectOption("image");
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await addBlock(/^Image/);
     const image = page.getByRole("listitem", { name: "Block 3: Image" });
     const png = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -1887,12 +1909,101 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     // A second lesson with no check, then publish.
     await page.getByRole("link", { name: "Back to editing" }).click();
     await page.getByRole("link", { name: "← Back to the course" }).click();
+    // It keeps two ways to learn, with only Read and explore filled in.
     await page.getByLabel("New lesson title").fill("Who to ask");
     await page.getByRole("button", { name: "+ Add lesson" }).click();
-    await page.getByRole("button", { name: "+ Add block" }).click();
+    await page.getByRole("tab", { name: /^Read and explore/ }).click();
+    await page.getByRole("form", { name: "Add to Read and explore" }).getByRole("button", { name: /^Text/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
     await page.getByRole("listitem", { name: "Block 1: Text" }).getByLabel(/^Text/).fill("Ask your manager first.");
     await page.getByRole("button", { name: "Save block" }).click();
     await expect(page.getByText("Block saved.")).toBeVisible();
+    await page.getByRole("link", { name: "← Back to the course" }).click();
+
+    // A third lesson with the new blocks: parts, a narrated story, explain it,
+    // a quick question, sort it and audio. Uploads go to the database here.
+    await page.getByLabel("New lesson title").fill("Try it out");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await page.getByLabel(/^One page/).check();
+    await page.getByRole("button", { name: "Save lesson details" }).click();
+    await expect(page.getByText("Lesson saved.")).toBeVisible();
+    await page.getByRole("button", { name: "Add Watch, Learn, Try it and Reflect" }).click();
+    await expect(page.getByText(/Parts added/)).toBeVisible();
+    await expect(page.getByRole("listitem", { name: /^Block \d+: Lesson part$/ })).toHaveCount(4);
+    const addAfter = async (n: number, kind: RegExp) => {
+      const block = page.getByRole("listitem", { name: new RegExp(`^Block ${n}: `) });
+      await block.getByText("+ Add a block here").click();
+      await block.getByRole("form", { name: `Add a block after block ${n}` }).getByRole("button", { name: kind }).click();
+      await expect(page.getByText("Block added.")).toBeVisible();
+    };
+    const mp3 = { name: "voice.mp3", mimeType: "audio/mpeg", buffer: Buffer.from([0x49, 0x44, 0x33, 4, 0, 0, 0, 0, 0, 0]) };
+
+    await addAfter(1, /^Narrated story/);
+    const story = page.getByRole("listitem", { name: "Block 2: Narrated story" });
+    await story.getByLabel("Story title").fill("Maya's first question");
+    const scene1 = story.getByRole("listitem", { name: "Scene 1" });
+    await scene1.getByLabel("Choose a file for Scene 1 picture").setInputFiles({ name: "maya.png", mimeType: "image/png", buffer: png });
+    await expect(scene1.getByRole("img")).toBeVisible();
+    await scene1.getByLabel("Describe the picture").fill("Maya at her laptop");
+    await scene1.getByLabel("Choose a file for Scene 1 voice").setInputFiles(mp3);
+    await expect(scene1.locator("audio")).toHaveCount(1);
+    await scene1.getByLabel(/^Script/).fill("Maya types her first question.");
+    await story.getByRole("button", { name: "+ Add a scene" }).click();
+    await story.getByRole("listitem", { name: "Scene 2" }).getByLabel(/^Script/).fill("The answer surprises her.");
+    await story.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(3, /^Explain it/);
+    const explain = page.getByRole("listitem", { name: "Block 4: Explain it" });
+    await explain.getByLabel(/^Key idea/).fill("AI finds patterns in lots of examples.");
+    await explain.getByLabel(/^Explanation/).fill("It learns what usually comes next.");
+    // Changes save as you type.
+    await expect(explain.getByText("All changes saved")).toBeVisible();
+
+    await addAfter(5, /^Quick question/);
+    const q = page.getByRole("listitem", { name: "Block 6: Quick question" });
+    await q.getByLabel("Question", { exact: true }).fill("Which of these uses AI?");
+    await q.getByLabel("Answer 1", { exact: true }).fill("A light switch");
+    await q.getByLabel("Answer 2", { exact: true }).fill("A spam filter");
+    await q.getByLabel("Answer 2 is the right one").check();
+    await q.getByLabel(/^Why that/).fill("It learns from emails people mark as spam.");
+    await q.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(6, /^Sort it/);
+    const sort = page.getByRole("listitem", { name: "Block 7: Sort it" });
+    await sort.getByLabel("What to sort").fill("Which of these use AI?");
+    await sort.getByLabel("First group", { exact: true }).fill("AI");
+    await sort.getByLabel(/^Cards that belong in the first group/).fill("Spam filter\nFace unlock");
+    await sort.getByLabel("Second group", { exact: true }).fill("Not AI");
+    await sort.getByLabel(/^Cards that belong in the second group/).fill("Calculator");
+    await sort.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addBlock(/^Audio/);
+    const audio = page.getByRole("listitem", { name: "Block 9: Audio" });
+    await audio.getByLabel("Choose a file for Recording").setInputFiles(mp3);
+    await audio.getByLabel(/^Transcript/).fill("Welcome to the lesson.");
+    await expect(audio.getByText("All changes saved")).toBeVisible();
+    // Errors are shown on the block, and nothing typed is lost.
+    await expect(page.getByRole("listitem", { name: "Block 3: Lesson part" }).getByLabel(/^Part name/)).toHaveValue("Learn");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // A wide screen shows the live preview next to the blocks.
+    await page.setViewportSize({ width: 1600, height: 1000 });
+    await page.reload();
+    const preview = page.getByRole("complementary", { name: /Live preview/ });
+    await expect(preview.getByRole("heading", { name: "AI finds patterns in lots of examples." })).toBeVisible();
+    await expect(preview.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Drag the audio block above the block before it.
+    await page.getByRole("listitem", { name: "Block 8: Lesson part" }).scrollIntoViewIfNeeded();
+    await page.getByRole("listitem", { name: "Block 9: Audio" }).locator("span[title='Drag to move']").dragTo(page.getByRole("listitem", { name: "Block 8: Lesson part" }), {
+      targetPosition: { x: 40, y: 8 },
+    });
+    await expect(page.getByText("New order saved.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("listitem", { name: "Block 8: Audio" })).toBeVisible();
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("link", { name: "← Back to the course" }).click();
     await page.getByLabel(/Published: learners can see it/).check();
     await page.getByRole("button", { name: "Save course" }).click();
@@ -1916,7 +2027,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     await m.getByRole("link", { name: /Open course/ }).click();
     await expect(m.getByRole("heading", { name: "Safe AI at work" })).toBeVisible();
-    await expect(m.getByText("Finish the lesson before first")).toBeVisible();
+    await expect(m.getByText("Finish the lesson before first").first()).toBeVisible();
     expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
     expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await m.getByRole("link", { name: /Start the course/ }).click();
@@ -1933,14 +2044,246 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
     expect((await new AxeBuilder({ page: m }).exclude("iframe").analyze()).violations).toEqual([]);
     expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await m.getByRole("link", { name: /Next lesson: Who to ask/ }).click();
+    // Only Read and explore has anything, so there's no choice to make.
+    await expect(m.getByRole("heading", { name: "Read and explore", level: 2 })).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Watch & Listen/ })).toHaveCount(0);
     await expect(m.getByText("Ask your manager first.")).toBeVisible();
     await m.getByRole("button", { name: "Mark as done" }).click();
+
+    // The third lesson: its parts, the story, and practice with feedback.
+    await expect(m.getByRole("heading", { name: "Try it out", level: 1 })).toBeVisible();
+    await expect(m.getByRole("navigation", { name: "In this lesson" }).getByRole("link")).toHaveCount(4);
+    await expect(m.getByRole("heading", { name: "Learn", level: 2 })).toBeVisible();
+    await expect(m.getByRole("img", { name: "Maya at her laptop" })).toBeVisible();
+    await expect(m.getByText("Maya types her first question.").first()).toBeVisible();
+    await expect(m.getByText("Scene 1 of 2")).toBeVisible();
+    await m.getByRole("button", { name: "Next scene" }).click();
+    await expect(m.getByText("Scene 2 of 2")).toBeVisible();
+    await expect(m.getByText("The answer surprises her.").first()).toBeVisible();
+    // Scene 2 has no recording; the audio block has one.
+    await expect(m.locator("audio")).toHaveCount(1);
+    const quick = m.getByRole("region", { name: "Which of these uses AI?" });
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText("Choose an answer first.")).toBeVisible();
+    await quick.getByLabel("A light switch").check();
+    await quick.getByRole("button", { name: "Check my answer" }).click();
+    await expect(quick.getByText('Not quite. The answer is "A spam filter".')).toBeVisible();
+    await expect(quick.getByText("It learns from emails people mark as spam.")).toBeVisible();
+    const sorting = m.getByRole("region", { name: "Which of these use AI?" });
+    for (const [card, group] of [["Spam filter", "AI"], ["Face unlock", "AI"], ["Calculator", "Not AI"]])
+      await sorting.getByRole("group", { name: card }).getByText(group, { exact: true }).click();
+    await sorting.getByRole("button", { name: "Check my answers" }).click();
+    await expect(sorting.getByText("3 of 3 right. Well done.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await m.getByRole("button", { name: "Mark as done" }).click();
     await expect(m.getByText(/finished every lesson in this course/)).toBeVisible();
-    await expect(m.getByText("2 of 2 lessons done")).toBeVisible();
+    await expect(m.getByText("3 of 3 lessons done")).toBeVisible();
 
     // Members can't open the builder.
     await m.goto(`/org/${slug}/courses`);
     await expect(m).toHaveURL(`${base}/org/${slug}`);
+    await owner.close();
+    await member.close();
+  } finally {
+    await sql`DELETE FROM courses WHERE organization_id IN (SELECT id::text FROM organisations WHERE slug = ${slug})`;
+    await sql`DELETE FROM organisations WHERE slug = ${slug}`;
+    await sql.end();
+  }
+});
+
+test("lesson builder: two ways to learn, with steps and the new blocks, taken on a phone", async ({ browser }) => {
+  needsOrgs();
+  test.setTimeout(150_000);
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const name = `QA Two Ways ${randomUUID().slice(0, 6)}`;
+  const slug = `qa-two-ways-${randomUUID().slice(0, 8)}`;
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  try {
+    const owner = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ownerId = await signIn(owner);
+    const member = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const memberId = await signIn(member);
+    const [org] = await sql`INSERT INTO organisations(slug, name, plan, seats, status, created_by)
+      VALUES(${slug}, ${name}, 'platform', 3, 'test', ${ownerId}) RETURNING id`;
+    await sql`INSERT INTO organisation_members(org_id, user_id, role) VALUES(${org.id}, ${ownerId}, 'owner'), (${org.id}, ${memberId}, 'member')`;
+
+    const page = await owner.newPage();
+    await page.goto(`/org/${slug}`);
+    await page.getByRole("navigation", { name: "Organisation" }).getByRole("link", { name: "Courses" }).click();
+    await page.getByLabel("Course title").fill("Scams and AI");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByText(/Course created/)).toBeVisible();
+    await page.getByLabel("New lesson title").fill("Is it really your bank?");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await expect(page.getByText(/Lesson added/)).toBeVisible();
+
+    // Three tabs; empty ones are hidden from learners.
+    const tabs = page.getByRole("tablist", { name: "Parts of the lesson" });
+    await expect(tabs.getByRole("tab")).toHaveText([/Watch and listen/, /Read and explore/, /Knowledge check/]);
+    await expect(tabs.getByRole("tab", { name: /Watch and listen/ })).toContainText("Empty: hidden from learners");
+
+    // Watch and listen: a narrated story.
+    await page.getByRole("form", { name: "Add to Watch and listen" }).getByRole("button", { name: /^Narrated story/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
+    const story = page.getByRole("listitem", { name: "Block 1: Narrated story" });
+    await story.getByLabel("Story title").fill("Amaka's text message");
+    await story.getByRole("listitem", { name: "Scene 1" }).getByLabel(/^Script/).fill("Amaka gets a text that says it's from her bank.");
+    await story.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+    await expect(tabs.getByRole("tab", { name: /Watch and listen/ })).toContainText("1 block");
+
+    // Read and explore: four steps, then a new block in each.
+    await tabs.getByRole("tab", { name: /Read and explore/ }).click();
+    await page.getByRole("button", { name: "Add four steps" }).click();
+    await expect(page.getByText(/Four steps added/)).toBeVisible();
+    await expect(page.getByRole("listitem", { name: /^Block \d+: Step$/ })).toHaveCount(4);
+    await expect(tabs.getByRole("tab", { name: /Read and explore/ })).toContainText("4 steps");
+    const addAfter = async (n: number, kind: RegExp) => {
+      const block = page.getByRole("listitem", { name: new RegExp(`^Block ${n}: `) });
+      await block.getByText("+ Add a block here").click();
+      await block.getByRole("form", { name: `Add a block after block ${n}` }).getByRole("button", { name: kind }).click();
+      await expect(page.getByText("Block added.")).toBeVisible();
+    };
+
+    await addAfter(1, /^AI reply/);
+    const ai = page.getByRole("listitem", { name: "Block 2: AI reply" });
+    await ai.getByLabel("What they ask").fill("Is this text from my bank real?");
+    await ai.getByLabel(/^The AI tool's reply/).fill("I can't tell from here. Call your bank on the number on your card.");
+    await ai.getByLabel(/^What to notice/).fill("It doesn't guess. It sends you to a source you trust.");
+    await ai.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(3, /^Spot the mistakes/);
+    const spot = page.getByRole("listitem", { name: "Block 4: Spot the mistakes" });
+    await spot.getByLabel(/^Instruction/).fill("This message has a mistake. Tap it.");
+    await spot.getByLabel(/^Text with mistakes/).fill("My account is locked. [Reply with your PIN to unlock it.|Banks never ask for your PIN.] Thank you.");
+    await spot.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(5, /^Put it in order/);
+    const order = page.getByRole("listitem", { name: "Block 6: Put it in order" });
+    await order.getByLabel(/^Instruction/).fill("Put these steps in order.");
+    await order.getByLabel(/^Cards, in the right order/).fill("Stop\nCheck who sent it\nAsk someone you trust");
+    await order.getByLabel(/^Explanation/).fill("Stop first, then check, then ask.");
+    await order.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+
+    await addAfter(7, /^Explore a picture/);
+    const pic = page.getByRole("listitem", { name: "Block 8: Explore a picture" });
+    await pic.getByLabel(/^Instruction/).fill("Tap each number to see a warning sign.");
+    await pic.getByLabel(/^Describe the picture/).fill("A text message on a phone screen");
+    await pic.getByLabel("Choose a file for Picture").setInputFiles({ name: "phone.png", mimeType: "image/png", buffer: png });
+    await pic.locator(".cursor-crosshair").click({ position: { x: 60, y: 40 } });
+    const point = pic.getByRole("listitem", { name: "Point 1" });
+    await expect(point.getByLabel("Name")).toBeFocused();
+    await point.getByLabel("Name").fill("Sender");
+    await point.getByLabel("What learners find out").fill("Banks text from a short number, not a mobile number.");
+    await pic.getByRole("button", { name: "Save block" }).click();
+    await expect(page.getByText("Block saved.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // A block can move to the other tab.
+    await addAfter(8, /^Tip or note/);
+    await page.getByRole("listitem", { name: "Block 9: Tip or note" }).getByRole("button", { name: /Move to Watch and listen/ }).click();
+    await expect(page.getByText("Block moved to Watch and listen.")).toBeVisible();
+    await tabs.getByRole("tab", { name: /Watch and listen/ }).click();
+    await page.getByRole("listitem", { name: "Block 2: Tip or note" }).getByRole("button", { name: "Remove block 2" }).click();
+    await expect(page.getByText("Block removed.")).toBeVisible();
+
+    // The knowledge check is the third tab, and the tabs work from the keyboard.
+    await tabs.getByRole("tab", { name: /Watch and listen/ }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tabs.getByRole("tab", { name: /Knowledge check/ })).toHaveAttribute("aria-selected", "true");
+    const check = page.locator("#check");
+    await check.getByLabel("Question", { exact: true }).fill("A text asks for your PIN. What do you do?");
+    await check.getByLabel("Answer 1", { exact: true }).fill("Call the bank on the number on your card");
+    await check.getByLabel("Answer 2", { exact: true }).fill("Reply quickly");
+    await check.getByLabel("Answer 1 is the right one").check();
+    await check.getByLabel(/^Explanation/).fill("Check through a number you already trust.");
+    await check.getByRole("button", { name: "Save all questions" }).click();
+    await expect(page.getByText("Knowledge check saved.")).toBeVisible();
+
+    // The preview shows the two ways too.
+    await page.getByRole("link", { name: "Preview this lesson" }).click();
+    await expect(page.getByRole("heading", { name: "Watch or read: both cover the same ideas" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("link", { name: "Back to editing" }).click();
+    await page.getByRole("link", { name: "← Back to the course" }).click();
+    await page.getByLabel(/Published: learners can see it/).check();
+    await page.getByRole("button", { name: "Save course" }).click();
+    await expect(page.getByText(/Course published/)).toBeVisible();
+    const courseLink = (await page.getByRole("link", { name: "Open as a learner" }).getAttribute("href"))!;
+
+    // A member takes it on a phone.
+    const m = await member.newPage();
+    await m.goto(courseLink);
+    await m.getByRole("link", { name: /Start the course/ }).click();
+    await expect(m.getByRole("heading", { name: "Is it really your bank?", level: 1 })).toBeVisible();
+    await expect(m.getByText("Step 1 · Learn it")).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Watch & Listen/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toContainText("Interactive guide · 4 short steps");
+    await expect(m.getByText("Amaka gets a text that says it's from her bank.").first()).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Prefer reading? Switch to Read & Explore" }).click();
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toHaveAttribute("aria-pressed", "true");
+
+    // Step 1: the AI reply types itself out.
+    await expect(m.getByRole("heading", { name: "The big idea", level: 3 })).toBeVisible();
+    await expect(m.getByText("Asking AI assistant")).toBeVisible();
+    await expect(m.getByRole("button", { name: "↻ Play the reply again" })).toBeVisible({ timeout: 10_000 });
+    await expect(m.getByText("Call your bank on the number on your card.", { exact: false }).last()).toBeVisible();
+    await expect(m.getByText("It doesn't guess. It sends you to a source you trust.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 2: spot the mistake.
+    await expect(m.getByRole("heading", { name: "See it in action", level: 3 })).toBeFocused();
+    await m.getByRole("button", { name: "Reply with your PIN to unlock it." }).click();
+    await m.getByRole("button", { name: "Thank you." }).click();
+    await m.getByRole("button", { name: "Thank you." }).press("Enter");
+    await m.getByRole("button", { name: "Check what I found" }).click();
+    await expect(m.getByText("You found 1 of 1 mistake.")).toBeVisible();
+    await expect(m.getByText("Banks never ask for your PIN.")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 3: put it in order. The cards start mixed up.
+    await expect(m.getByRole("heading", { name: "Try it yourself", level: 3 })).toBeVisible();
+    await m.getByRole("button", { name: "Check the order" }).click();
+    await expect(m.getByText(/of 3 in the right place/)).toBeVisible();
+    await m.getByRole("button", { name: "Show me the right order" }).click();
+    await m.getByRole("button", { name: "Check the order" }).click();
+    await expect(m.getByText("All in the right order. Well done.")).toBeVisible();
+    await expect(m.getByText("Stop first, then check, then ask.")).toBeVisible();
+    // ↓ moves a card, and focus stays with it.
+    await m.getByRole("button", { name: 'Move "Stop" down' }).click();
+    await expect(m.getByRole("button", { name: 'Move "Stop" down' })).toBeFocused();
+    await expect(m.getByRole("listitem").filter({ hasText: "Stop" }).locator("span").first()).toHaveText("2");
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    await m.getByRole("button", { name: "Continue" }).click();
+
+    // Step 4: explore the picture.
+    await expect(m.getByRole("heading", { name: "Think about it", level: 3 })).toBeVisible();
+    await expect(m.getByText("0 of 1 points explored")).toBeVisible();
+    await m.getByRole("button", { name: "Point 1: Sender" }).click();
+    await expect(m.getByText("Banks text from a short number, not a mobile number.").first()).toBeVisible();
+    await expect(m.getByText("1 of 1 points explored")).toBeVisible();
+    expect((await new AxeBuilder({ page: m }).analyze()).violations).toEqual([]);
+    expect(await m.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+    // The browser remembers the place.
+    await m.reload();
+    await expect(m.getByRole("heading", { name: "Think about it", level: 3 })).toBeVisible();
+    await expect(m.getByRole("button", { name: /^Read & Explore/ })).toHaveAttribute("aria-pressed", "true");
+
+    // Then Step 2: the knowledge check.
+    await m.getByRole("link", { name: "Take the knowledge check" }).click();
+    await expect(m.getByText("Step 2 · Check it")).toBeVisible();
+    await m.getByRole("button", { name: "Open the knowledge check" }).click();
+    await m.getByLabel("Call the bank on the number on your card").check();
+    await m.getByRole("button", { name: "Submit knowledge check" }).click();
+    await expect(m.getByText("Knowledge check passed", { exact: true })).toBeVisible();
     await owner.close();
     await member.close();
   } finally {
@@ -1958,7 +2301,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await page.goto("/dashboard");
     const phone = viewport.width < 1024;
     if (phone) await page.getByRole("button", { name: "Menu" }).click();
-    const accountLink = page.getByRole("banner").getByRole("link", { name: /Your account/ }).filter({ visible: true });
+    const accountLink = page.getByRole("banner").getByRole("link", { name: /My account/ }).filter({ visible: true });
     if (!phone) {
       await expect(accountLink).toContainText("Test L.");
       await expect(accountLink.getByText("TL", { exact: true })).toBeVisible();
@@ -1970,7 +2313,7 @@ test("the header shows the learner's short name and photo; photos can be added a
     await expect(page.getByRole("navigation", { name: "Settings sections" }).getByRole("link", { name: "Help and support" })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Help" })).toBeVisible();
     await expect(page.getByRole("banner").getByRole("link", { name: "Help" })).toHaveCount(0);
-    await expect(page.getByRole("img", { name: "Your initials, Test learner" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "My initials, Test learner" })).toBeVisible();
     const canvasPng = await page.evaluate(async () => {
       const c = document.createElement("canvas");
       c.width = 900;
@@ -1985,14 +2328,14 @@ test("the header shows the learner's short name and photo; photos can be added a
     await expect(page.getByRole("img", { name: "Your new photo, not saved yet" })).toBeVisible();
     await page.getByRole("button", { name: "Save photo" }).click();
     await expect(page.getByText("Your photo has been saved.")).toBeVisible();
-    const photo = page.getByRole("img", { name: "Your profile photo" });
+    const photo = page.getByRole("img", { name: "My profile photo" });
     await expect(photo).toBeVisible();
     const src = (await photo.getAttribute("src"))!;
     expect(src).toMatch(/^\/api\/avatars\/[0-9a-f-]{36}$/);
     const served = await context.request.get(base + src);
     expect(served.headers()["content-type"]).toBe("image/jpeg");
     expect((await served.body()).length).toBeLessThan(60_000);
-    if (!phone) await expect(page.getByRole("link", { name: "Your account: Test L." }).locator(`img[src="${src}"]`)).toBeVisible();
+    if (!phone) await expect(page.getByRole("link", { name: "My account: Test L." }).locator(`img[src="${src}"]`)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -2010,7 +2353,7 @@ test("rewards: points and badges for passing checks, a leaderboard, and hiding f
   const page = await context.newPage();
 
   await page.goto("/dashboard");
-  const points = page.getByRole("region", { name: "Your points" });
+  const points = page.getByRole("region", { name: "My points" });
   await expect(points.getByText("This week")).toBeVisible();
   await expect(points.locator("dd").first()).toHaveText("15");
   await points.getByRole("link", { name: "See the leaderboard" }).click();
@@ -2046,7 +2389,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   await signIn(context);
   const page = await context.newPage();
-  const pages = ["/", "/welcome", "/curriculum", "/modules/ai-foundations", "/forum", "/organisations", "/dashboard", "/account", "/leaderboard", "/courses", "/verify", "/nothing-here"];
+  const pages = ["/", "/welcome", "/curriculum", "/modules/ai-foundations", "/forum", ...(ORGS_OPEN ? ["/organisations"] : []), "/dashboard", "/account", "/leaderboard", "/courses", "/verify", "/nothing-here"];
   for (const path of pages) {
     await page.goto(path);
     await page.waitForTimeout(700);
@@ -2074,7 +2417,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
 
 test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `what-is-ai-${randomUUID().slice(0, 6)}`;
   const previous = await sql`SELECT id FROM courses WHERE is_foundation`;
   await sql`UPDATE courses SET is_foundation = false WHERE is_foundation`;
@@ -2137,7 +2480,7 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
 
     // Finished: a certificate for this course.
     await expect(page.getByText(/finished every unit in this course/)).toBeVisible();
-    await page.getByRole("link", { name: /Get your certificate/ }).click();
+    await page.getByRole("link", { name: /Get my certificate/ }).click();
     await expect(page.getByRole("heading", { name: "What is AI", level: 1 })).toBeVisible();
     await page.getByRole("button", { name: /Create my certificate|Create certificate/ }).click();
     await expect(page.getByText(/BL-D-/).first()).toBeVisible();
@@ -2152,7 +2495,7 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
 });
 
 test("prices: the public page shows what's free and what's paid, and Settings lists purchases", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -2162,7 +2505,8 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await sql`UPDATE learner_prices SET amount = CASE code WHEN 'course' THEN 2900 WHEN 'all_month' THEN 999 ELSE 7900 END, active = true`;
     await page.reload();
     await expect(page.getByText("$29.00", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Places on a course:.*\(\$29\.00\)/)).toBeVisible();
+    if (ORGS_OPEN) await expect(page.getByText(/Places on a course:.*\(\$29\.00\)/)).toBeVisible();
+    else await expect(page.getByText(/Each code gives one person a course to keep for\s+good, at \$29\.00 per person/)).toBeVisible();
     await expect(page.getByText("$9.99")).toBeVisible();
     await expect(page.getByText("$79.00")).toBeVisible();
     await expect(page.getByText(/20% off your first purchase/)).toBeVisible();
@@ -2185,7 +2529,7 @@ test("prices: the public page shows what's free and what's paid, and Settings li
 
 test("gifts: a learner gives a course and a friend opens it with the code; an organisation gives a place to a member", async ({ browser }) => {
   test.setTimeout(120_000);
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `ai-gift-${randomUUID().slice(0, 6)}`;
   const orgName = `QA Gift Org ${randomUUID().slice(0, 6)}`;
   const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status)
@@ -2204,7 +2548,7 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
     await page.getByLabel(/A short message/).fill("Happy birthday!");
     await page.getByRole("button", { name: "Make a test gift (no payment)" }).click();
     await expect(page.getByText(/Your gift is ready/)).toBeVisible();
-    const gifts = page.getByRole("region", { name: "Your gifts" });
+    const gifts = page.getByRole("region", { name: "My gifts" });
     await expect(gifts.getByText("AI for Gift Tests")).toBeVisible();
     await expect(gifts.getByText("Not used yet")).toBeVisible();
     const code = (await gifts.locator("code").first().textContent())!;
@@ -2232,6 +2576,32 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
     await page.goto("/pricing");
     await expect(page.getByRole("link", { name: "Give a gift" })).toBeVisible();
 
+    // A team lead buys a code for each person in one go, and downloads them.
+    await page.goto(`/gift?course=${slug}#buy`);
+    await page.getByLabel(/Who is it for/).fill("Sales team");
+    await page.getByLabel("How many gift codes?").fill("5");
+    await page.getByRole("button", { name: "Make a test gift (no payment)" }).click();
+    await expect(page.getByText(/Your gift codes are ready/)).toBeVisible();
+    await expect(gifts.getByText("5 × AI for Gift Tests")).toBeVisible();
+    await expect(gifts.getByText("0 of 5 used")).toBeVisible();
+    const download = page.waitForEvent("download");
+    await gifts.getByRole("link", { name: "Download all codes (spreadsheet)" }).click();
+    const sheet = await (await download).path();
+    const rows = (await import("node:fs")).readFileSync(sheet, "utf8").trim().split(/\r?\n/);
+    expect(rows).toHaveLength(6);
+    expect(rows[1]).toMatch(/^"[2-9A-HJKMNP-Z]{4}(-[2-9A-HJKMNP-Z]{4}){3}","AI for Gift Tests","Not used yet"/);
+    await gifts.getByText("Show the codes").click();
+    await expect(gifts.locator("details code")).toHaveCount(5);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Someone else can't download them.
+    const purchase = (await gifts.getByRole("link", { name: "Download all codes (spreadsheet)" }).getAttribute("href"))!;
+    expect((await friend.request.get(base + purchase)).status()).toBe(404);
+
+    if (!ORGS_OPEN) {
+      for (const ctx of [buyer, friend]) await ctx.close();
+      return;
+    }
     // An organisation (no plan needed) buys a test place and gives it to a member.
     const owner = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await signIn(owner);
@@ -2264,8 +2634,79 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
 });
 
 
+test("invites and points: a learner shares their link, a friend signs up with it, and (when open) points open a course", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const slug = `ai-points-${randomUUID().slice(0, 6)}`;
+  const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status, points_to_open)
+    VALUES(${slug}, 'AI for Point Spenders', 'A course to open with points.', 'builder', 'deep_dive', 0, 7, 'published', 20) RETURNING id`;
+  const friendEmail = `qa-invited-${randomUUID()}@example.com`;
+  try {
+    // The invite card is on the dashboard and in Settings, not on the home page.
+    const ada = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const adaId = await signIn(ada);
+    const page = await ada.newPage();
+    await page.goto("/");
+    await expect(page.getByText(/Invite a friend, earn/)).toHaveCount(0);
+    await page.goto("/account");
+    const card = page.getByRole("region", { name: /Invite a friend, earn 50 points/ });
+    await expect(card).toBeVisible();
+    const link = (await card.getByLabel("My invite link").textContent())!;
+    expect(link).toMatch(/\/invite\/[2-9a-hjkmnp-z]{8}$/);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("region", { name: /Invite a friend/ })).toBeVisible();
+
+    // A friend opens the link and signs up; Ada is shown as the one who invited them.
+    const friend = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const fpage = await friend.newPage();
+    await fpage.goto(link.slice(link.indexOf("/invite/")));
+    await expect(fpage).toHaveURL(/\/sign-up$/);
+    await expect(fpage.getByText(/Test invited you to Buggle Learn/)).toBeVisible();
+    await fpage.getByLabel("I am 15 or over").check();
+    await fpage.getByLabel("Name", { exact: true }).fill("Femi Friend");
+    await fpage.getByLabel("Email").fill(friendEmail);
+    await fpage.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await fpage.getByLabel("Type your password again").fill(PASSWORD);
+    await fpage.getByRole("button", { name: "Create my account" }).click();
+    await expect(fpage).toHaveURL(/\/sign-up\/check-email/);
+    const [ref] = await sql`SELECT r.inviter_id FROM referrals r JOIN auth_user u ON u.id = r.invitee_id WHERE u.email = ${friendEmail}`;
+    expect(ref.inviter_id).toBe(adaId);
+    await page.goto("/account");
+    await expect(page.getByText(/1 friend has joined with your link/)).toBeVisible();
+
+    // Ada earns points by learning, then opens a course with them from the leaderboard.
+    await passUpTo(ada, "ai-foundations", "before-chatgpt");
+    await page.goto("/leaderboard");
+    if (!POINTS_COURSES) {
+      // Not open yet: no way to spend points, even on a course an admin has priced in points.
+      await expect(page.getByRole("region", { name: "Use your points" })).toHaveCount(0);
+      await expect(page.getByText(/some courses can be opened with them/)).toHaveCount(0);
+      await page.goto(`/learn/${slug}`);
+      await expect(page.getByText(/open it with \d+ points/)).toHaveCount(0);
+      for (const ctx of [ada, friend]) await ctx.close();
+      return;
+    }
+    const use = page.getByRole("region", { name: "Use your points" });
+    await expect(use.getByText("AI for Point Spenders", { exact: true })).toBeVisible();
+    await use.getByRole("button", { name: /Open with 20 points/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/learn/${slug}\\?notice=opened-with-points`));
+    await expect(page.getByText(/Opened with your points/)).toBeVisible();
+    const [own] = await sql`SELECT source FROM course_entitlements WHERE learner_id = ${adaId} AND course_id = ${c.id}`;
+    expect(own.source).toBe("points");
+    for (const ctx of [ada, friend]) await ctx.close();
+  } finally {
+    await sql`DELETE FROM point_spends WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM course_entitlements WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM courses WHERE id = ${c.id}`;
+    await sql`DELETE FROM auth_user WHERE email = ${friendEmail}`;
+    await sql.end();
+  }
+});
+
 test("support: search the help centre, send a request as a guest and as a learner, reply and mark it solved", async ({ browser }) => {
-  const sql = postgres(process.env.DATABASE_URL!, { max: 1 });
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
   const guestEmail = `qa-support-${randomUUID()}@example.com`;
   try {
     // Anyone can search the help centre and send a request.
@@ -2280,10 +2721,10 @@ test("support: search the help centre, send a request as a guest and as a learne
     await expect(page.getByText("Can I get a refund?")).toBeVisible();
     await expect(page.getByText("How do I delete my account?")).toHaveCount(0);
     await page.getByLabel("Search the help centre").fill("");
-    await page.getByLabel("Your email").fill(guestEmail);
+    await page.getByLabel("Email", { exact: true }).fill(guestEmail);
     await page.getByLabel("What is it about?").selectOption("account");
     await page.getByLabel("Subject").fill("Can't log in");
-    await page.getByLabel("Your message").fill("I never got the confirmation email.");
+    await page.getByLabel(/^Message/).fill("I never got the confirmation email.");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(page.getByText(/Your request number is #\d+/)).toBeVisible();
     const [saved] = await sql`SELECT category, learner_id FROM support_tickets WHERE email = ${guestEmail}`;
@@ -2297,7 +2738,7 @@ test("support: search the help centre, send a request as a guest and as a learne
     await lpage.goto("/support?about=payments#contact");
     await expect(lpage.getByLabel("What is it about?")).toHaveValue("payments");
     await lpage.getByLabel("Subject").fill("Chapter 2 is locked");
-    await lpage.getByLabel("Your message").fill("I bought the course but Chapter 2 is still locked.");
+    await lpage.getByLabel(/^Message/).fill("I bought the course but Chapter 2 is still locked.");
     await lpage.getByRole("button", { name: "Send request" }).click();
     await expect(lpage).toHaveURL(/\/support\/requests\/\d+\?notice=sent/);
     await expect(lpage.getByRole("heading", { name: "Chapter 2 is locked", level: 1 })).toBeVisible();
@@ -2311,7 +2752,7 @@ test("support: search the help centre, send a request as a guest and as a learne
     await lpage.reload();
     await expect(lpage.getByText("It is open now. Sorry!")).toBeVisible();
     await expect(lpage.getByText(/Esther, Buggle Learn/)).toBeVisible();
-    await lpage.getByLabel("Your message").fill("Thank you, it works.");
+    await lpage.getByRole("textbox", { name: "Message", exact: true }).fill("Thank you, it works.");
     await lpage.getByRole("button", { name: "Send reply" }).click();
     await expect(lpage.getByText("Reply sent.")).toBeVisible();
     await lpage.getByRole("button", { name: /My problem is solved/ }).click();
@@ -2348,7 +2789,7 @@ test("welcome: the next step changes with the person, and the whole journey show
   const lpage = await context.newPage();
   await lpage.goto("/welcome");
   await expect(lpage.getByRole("heading", { name: /Your first lesson is ready|Welcome back/ })).toBeVisible();
-  await expect(lpage.getByRole("heading", { name: "Your journey" })).toBeVisible();
+  await expect(lpage.getByRole("heading", { name: "My journey" })).toBeVisible();
   const nav = lpage.getByRole("navigation", { name: "Main navigation" }).first();
   await expect(nav.getByRole("link", { name: "My learning" })).toHaveAttribute("href", "/dashboard");
   await expect(nav.getByRole("link", { name: "Deep Dive" })).toHaveAttribute("href", "/deep-dive");
@@ -2429,7 +2870,38 @@ test("the terms of use are one click from every page", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("before organisations open, they're hidden everywhere and teams are pointed to gift codes", async ({ browser }) => {
+  test.skip(ORGS_OPEN, "Organisations are open in this build");
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("navigation", { name: "Who Buggle Learn is for" })).toHaveCount(0);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /organisations/i })).toHaveCount(0);
+  for (const path of ["/organisations", "/organisations/new", "/org/any-team", "/org/any-team/billing", "/join/abc"])
+    expect((await page.goto(path))!.status(), path).toBe(404);
+
+  // Sign-up is for yourself only.
+  await page.goto("/sign-up?callbackUrl=%2Forganisations%2Fnew");
+  await expect(page.getByRole("heading", { name: "Create my free account" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Who is this account for?" })).toHaveCount(0);
+
+  // Prices and help send teams to gift codes.
+  await page.goto("/pricing");
+  await expect(page.getByRole("heading", { name: /For teams and classes/ })).toBeVisible();
+  await expect(page.getByText(/plans for organisations|See organisation plans/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Buy codes for a team" }).click();
+  await expect(page).toHaveURL(/\/gift#buy$/);
+  await page.goto("/support");
+  await expect(page.getByText("How do organisations work?")).toHaveCount(0);
+  await expect(page.getByText("Can I buy for my team, staff or class?")).toBeVisible();
+  const map = await (await page.request.get(base + "/sitemap.xml")).text();
+  expect(map).not.toContain("/organisations");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await context.close();
+});
+
 test("organisations are easy to find: the switch at the top, and a choice on sign-up", async ({ browser }) => {
+  needsOrgs();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/");
@@ -2450,12 +2922,12 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   const who = page.getByRole("navigation", { name: "Who is this account for?" });
   await expect(who.getByRole("link", { name: "For myself" })).toHaveAttribute("aria-current", "page");
   await who.getByRole("link", { name: "For my organisation" }).click();
-  await expect(page.getByRole("heading", { name: "Create your account, then your organisation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create my account, then my organisation" })).toBeVisible();
   await expect(who.getByRole("link", { name: "For my organisation" })).toHaveAttribute("aria-current", "page");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   const email = `qa-org-owner-${randomUUID()}@example.com`;
   await page.getByLabel("I am 15 or over").check();
-  await page.getByLabel("Your name").fill("Ola Owner");
+  await page.getByLabel("Name", { exact: true }).fill("Ola Owner");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Type your password again").fill(PASSWORD);
@@ -2465,4 +2937,46 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   await page.goto("/organisations/new");
   await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
   await context.close();
+});
+
+test("learners stay signed in while they use the site, for 7 days from their last visit", async ({ browser }) => {
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const context = await browser.newContext();
+  try {
+    const id = await signIn(context);
+    const day = 24 * 60 * 60 * 1000;
+    const cookie = async () => (await context.cookies()).find((c) => c.name.endsWith("better-auth.session_token"))!;
+    // A new sign-in lasts 7 days.
+    expect((await cookie()).expires * 1000 - Date.now()).toBeGreaterThan(6.9 * day);
+
+    // Two days later the sign-in has 5 days left. Opening any page renews it to 7 days again.
+    await sql`UPDATE auth_session SET "expiresAt" = now() + interval '5 days', "updatedAt" = now() - interval '2 days' WHERE "userId" = ${id}`;
+    const page = await context.newPage();
+    const renewed = page.waitForResponse((r) => r.url().endsWith("/api/auth/get-session") && r.status() === 200);
+    await page.goto("/dashboard");
+    const response = await renewed;
+    await expect(page.getByRole("heading", { name: /Welcome/, level: 1 })).toBeVisible();
+    expect((await response.headerValue("set-cookie")) ?? "").toMatch(/session_token=.*Max-Age=604800/);
+    const token = decodeURIComponent((await cookie()).value).split(".")[0];
+    const [s] = await sql`SELECT "expiresAt" FROM auth_session WHERE token = ${token}`;
+    expect(new Date(s.expiresAt).getTime() - Date.now()).toBeGreaterThan(6.9 * day);
+  } finally {
+    await context.close();
+    await sql.end();
+  }
+});
+
+test("password boxes have an eye button to show and hide the password", async ({ page }) => {
+  await page.goto("/sign-in");
+  const box = page.getByLabel("Password", { exact: true });
+  await box.fill("my-secret-words");
+  await expect(box).toHaveAttribute("type", "password");
+  const eye = page.getByRole("button", { name: "Show password" });
+  await eye.click();
+  await expect(box).toHaveAttribute("type", "text");
+  await expect(page.getByRole("button", { name: "Hide password" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(box).toHaveAttribute("type", "password");
+  await expect(box).toHaveValue("my-secret-words");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

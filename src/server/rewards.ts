@@ -1,12 +1,13 @@
-// Points, badges, streaks and leaderboards. Points are just for fun: they never
-// change scores, passes or certificates.
+// Points, badges, streaks and leaderboards. Points never change scores, passes
+// or certificates. They can open Deep Dive courses (src/server/points.ts), which
+// lowers the points a learner can spend, never their leaderboard total.
 //
 // Points are worked out from what learners have actually done (checks passed,
 // forum posts, helpful marks), not stored separately. So when a post is hidden
 // by a moderator, deleted, or a helpful mark is taken back, its points go too.
 import { db } from "./database";
 
-import { POINTS } from "@/lib/points";
+import { INVITES_PER_MONTH, POINTS } from "@/lib/points";
 
 export { POINTS };
 /** Forum posts that earn points each day (UTC), so points can't be farmed. */
@@ -20,6 +21,7 @@ export const EARN = [
   { what: "Answer or comment in the forum", points: `${POINTS.answer}` },
   { what: "Someone marks your post as helpful", points: `${POINTS.helpful}` },
   { what: "Your answer is chosen as the one that helped", points: `${POINTS.accepted}` },
+  { what: "A friend you invited confirms their email and passes a knowledge check", points: `${POINTS.invite}` },
 ];
 
 type Sql = ReturnType<typeof db>;
@@ -46,6 +48,20 @@ const events = (sql: Sql) => sql`
   builder_checks AS (
     SELECT learner_id, min(created_at) FILTER (WHERE passed) AS at, (array_agg(passed ORDER BY created_at))[1] AS first_try
     FROM builder_attempts GROUP BY learner_id, assessment_id HAVING bool_or(passed)
+  ),
+  -- A friend counts once they have confirmed their email and passed a knowledge check.
+  invites AS (
+    SELECT r.inviter_id AS learner_id, q.at,
+      row_number() OVER (PARTITION BY r.inviter_id, date_trunc('month', q.at AT TIME ZONE 'UTC') ORDER BY q.at) AS n
+    FROM referrals r
+    JOIN auth_user u ON u.id = r.invitee_id AND u."emailVerified"
+    JOIN LATERAL (
+      SELECT min(x.at) AS at FROM (
+        SELECT min(created_at) AS at FROM assessment_attempts WHERE learner_id = r.invitee_id AND passed
+        UNION ALL SELECT min(created_at) FROM builder_attempts WHERE learner_id = r.invitee_id AND passed
+        UNION ALL SELECT min(created_at) FROM module_assessment_attempts WHERE learner_id = r.invitee_id AND passed
+      ) x
+    ) q ON q.at IS NOT NULL
   )
   SELECT learner_id, kind, CASE kind WHEN 'question' THEN ${POINTS.question}::int ELSE ${POINTS.answer}::int END AS points, at
     FROM capped WHERE n <= ${FORUM_DAILY_LIMIT}
@@ -70,7 +86,9 @@ const events = (sql: Sql) => sql`
   SELECT learner_id, 'module', ${POINTS.module}::int, min(created_at) FILTER (WHERE passed)
     FROM module_assessment_attempts GROUP BY learner_id, module_slug HAVING bool_or(passed)
   UNION ALL
-  SELECT learner_id, 'lesson_done', ${POINTS.lessonDone}::int, completed_at FROM builder_completions`;
+  SELECT learner_id, 'lesson_done', ${POINTS.lessonDone}::int, completed_at FROM builder_completions
+  UNION ALL
+  SELECT learner_id, 'invite', ${POINTS.invite}::int, at FROM invites WHERE n <= ${INVITES_PER_MONTH}`;
 
 export type Period = "week" | "all";
 const since = (sql: Sql, period: Period) => (period === "week" ? sql`at >= date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'` : sql`true`);

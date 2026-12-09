@@ -1,3 +1,4 @@
+import { track } from "@/server/activity";
 import { cleanName, courseCertificateStatus, issueCourseCertificate, renameCourseCertificate } from "@/server/certificates";
 import { learnerId, privateHeaders, sameOrigin, smallJSON } from "@/server/request";
 
@@ -41,6 +42,7 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const result = await issueCourseCertificate(user, slug, input.name);
     if ("error" in result) return Response.json({ error: result.error }, { status: result.error === "Not found" ? 404 : 403, headers: privateHeaders });
+    await track("certificate.earned", { user, target: slug, details: { title: `Course certificate: ${slug}`, name: input.name } });
     return Response.json({ certificate: result.certificate }, { headers: privateHeaders });
   } catch {
     return unavailable();
@@ -56,6 +58,7 @@ export async function PATCH(request: Request, { params }: Context) {
   try {
     const certificate = await renameCourseCertificate(user, slug, input.name);
     if (!certificate) return Response.json({ error: "No certificate to update" }, { status: 404, headers: privateHeaders });
+    await track("certificate.renamed", { user, target: slug, details: { name: input.name } });
     return Response.json({ certificate }, { headers: privateHeaders });
   } catch {
     return unavailable();

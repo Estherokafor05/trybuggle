@@ -1,3 +1,4 @@
+import { track } from "@/server/activity";
 import {
   cleanName,
   ESSENTIALS,
@@ -76,6 +77,7 @@ export async function POST(request: Request, { params }: Context) {
   try {
     const result = await issueEssentialsCertificate(user, input.name);
     if ("error" in result) return Response.json({ error: result.error }, { status: 403, headers: privateHeaders });
+    await track("certificate.earned", { user, target: "essentials", details: { title: "Essentials certificate", name: input.name } });
     return Response.json({ certificate: result.certificate }, { headers: privateHeaders });
   } catch {
     return unavailable();
@@ -96,6 +98,7 @@ export async function PATCH(request: Request, { params }: Context) {
         ? await renameEssentialsCertificate(user, input.name)
         : await renameCertificate(user, slug, input.name);
     if (!certificate) return Response.json({ error: "No certificate to update" }, { status: 404, headers: privateHeaders });
+    await track("certificate.renamed", { user, target: slug, details: { name: input.name } });
     return Response.json({ certificate }, { headers: privateHeaders });
   } catch {
     return unavailable();

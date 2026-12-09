@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentSession } from "@/auth";
+import { track } from "@/server/activity";
 import {
   acceptAnswer,
   createPost,
@@ -61,6 +62,7 @@ export async function createThreadAction(form: FormData) {
     });
     redirect(`/forum/new?${keep}`);
   }
+  await track("forum.thread_started", { user: user.id, target: result.id, details: { title: text(form, "title").slice(0, 120), section } });
   redirect(threadUrl(result.id, "notice=posted"));
 }
 
@@ -69,6 +71,7 @@ export async function replyAction(form: FormData) {
   const user = await learner(threadUrl(threadId));
   const result = await createPost(user, threadId, { body: form.get("body"), parentId: form.get("parent") });
   if ("error" in result) redirect(withError(threadUrl(threadId), result.error));
+  await track("forum.replied", { user: user.id, target: threadId });
   redirect(threadUrl(threadId, "notice=replied", `post-${result.id}`));
 }
 
@@ -81,6 +84,7 @@ export async function editAction(form: FormData) {
       ? await editThread(user, id, { title: form.get("title"), body: form.get("body") })
       : await editPost(user, id, form.get("body"));
   if ("error" in result) redirect(withError(threadUrl(threadId), result.error));
+  await track("forum.edited", { user: user.id, target: threadId, details: { what: kindOf(form) } });
   redirect(threadUrl(threadId, "notice=edited", kindOf(form) === "post" ? `post-${id}` : ""));
 }
 
@@ -88,6 +92,7 @@ export async function deleteAction(form: FormData) {
   const threadId = text(form, "thread");
   const user = await learner(threadUrl(threadId));
   await deleteOwn(user, kindOf(form), text(form, "id"));
+  await track("forum.deleted", { user: user.id, target: threadId, details: { what: kindOf(form) } });
   redirect(threadUrl(threadId, "notice=deleted"));
 }
 
@@ -97,6 +102,7 @@ export async function helpfulAction(form: FormData) {
   const user = await learner(threadUrl(threadId));
   const result = await toggleHelpful(user, kindOf(form), id);
   if ("error" in result) redirect(withError(threadUrl(threadId), result.error!));
+  await track("forum.helpful", { user: user.id, target: threadId, details: { what: kindOf(form) } });
   redirect(threadUrl(threadId, "", kindOf(form) === "post" ? `post-${id}` : ""));
 }
 
@@ -106,6 +112,7 @@ export async function acceptAction(form: FormData) {
   const user = await learner(threadUrl(threadId));
   const result = await acceptAnswer(user, threadId, id);
   if ("error" in result) redirect(withError(threadUrl(threadId), result.error!));
+  await track("forum.answer_accepted", { user: user.id, target: threadId });
   redirect(threadUrl(threadId, "", `post-${id}`));
 }
 
@@ -114,5 +121,6 @@ export async function reportAction(form: FormData) {
   const user = await learner(threadUrl(threadId));
   const result = await report(user, kindOf(form), text(form, "id"), text(form, "reason"), form.get("note"));
   if ("error" in result) redirect(withError(threadUrl(threadId), result.error!));
+  await track("forum.reported", { user: user.id, target: threadId, details: { what: kindOf(form), reason: text(form, "reason") } });
   redirect(threadUrl(threadId, "notice=reported"));
 }

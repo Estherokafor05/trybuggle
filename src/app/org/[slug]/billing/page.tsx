@@ -54,7 +54,7 @@ export default async function OrgBillingPage({ params, searchParams }: Props) {
     >
       <section aria-labelledby="current-title" className={orgCard}>
         <h2 id="current-title" className="text-lg font-bold">
-          Your plan
+          Our plan
         </h2>
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           <div>

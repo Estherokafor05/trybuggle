@@ -5,7 +5,7 @@ import { OrgShell, orgButton, orgCard } from "@/components/org/OrgShell";
 import { listBuilderCourses } from "@/server/builder";
 import { loadOrgBuilder } from "@/server/org-page";
 
-export const metadata: Metadata = { title: "Your courses | Buggle Learn" };
+export const metadata: Metadata = { title: "Our courses | Buggle Learn" };
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ notice?: string }> };
 
 export default async function OrgCoursesPage({ params, searchParams }: Props) {

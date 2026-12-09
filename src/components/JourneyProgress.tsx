@@ -23,12 +23,12 @@ export function JourneyProgress({
 
   return (
     <nav
-      aria-label={`Your path through Module ${order}`}
+      aria-label={`My path through Module ${order}`}
       className="rounded-3xl border border-line/80 bg-white px-4 py-4 sm:px-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <p className="text-sm font-semibold text-navy">
-          Your path through Module {order}
+          My path through Module {order}
         </p>
         {index >= 0 && (
           <p className="text-xs text-muted">

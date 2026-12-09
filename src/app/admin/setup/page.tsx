@@ -18,9 +18,20 @@ export default async function AdminSetupPage({ searchParams }: { searchParams: P
         <p className="mt-4 leading-relaxed">The database can&apos;t be reached right now. Please try again shortly.</p>
       </AdminCard>
     );
-  // Once an admin exists, or without the set-up key, this page doesn't exist
-  // for anyone: new admins join by invite.
-  if (count > 0 || !setupKeyConfigured()) notFound();
+  // Once an admin exists, this page doesn't exist for anyone: new admins join by invite.
+  if (count > 0) notFound();
+  // With no admins at all, say how to switch set-up on, rather than "Page not
+  // found", so a site that has lost its admins isn't locked out silently.
+  if (!setupKeyConfigured())
+    return (
+      <AdminCard title="Set-up isn't switched on">
+        <p className="mt-4 leading-relaxed">
+          There are no admins yet. To create the first one, add a setting called{" "}
+          <span className="font-mono font-semibold">ADMIN_SETUP_KEY</span> in Vercel (at least 20 characters), redeploy, then
+          come back here.
+        </p>
+      </AdminCard>
+    );
   return (
     <AdminCard
       title="Set up the first admin"

@@ -6,6 +6,8 @@ import { notFound, redirect } from "next/navigation";
 import { adminAuth, currentAdmin, type AdminSession } from "@/admin-auth";
 import { course } from "@course";
 import { db } from "./database";
+import { deviceName, origin } from "./request-origin";
+export { deviceName };
 
 export const INVITE_DAYS = 7;
 
@@ -32,9 +34,23 @@ export async function requireAdmin({ setup = false } = {}): Promise<AdminSession
   return admin;
 }
 
-/** Records a change for the activity page. */
+async function record(adminId: string | null, email: string, action: string, target: string | null, details: object) {
+  const where = await origin();
+  await db()`INSERT INTO admin_audit(admin_id, admin_email, action, target, details, ip, country, region, city, device)
+    VALUES(${adminId}, ${email.slice(0, 254)}, ${action}, ${target}, ${db().json(details as never)},
+      ${where.ip}, ${where.country}, ${where.region}, ${where.city}, ${where.device})`;
+}
+
+/** Records what an admin did, when and where, for the Activity page. The log can't be changed or deleted. */
 export async function audit(admin: AdminSession, action: string, target: string | null, details: object = {}) {
-  await db()`INSERT INTO admin_audit(admin_id, admin_email, action, target, details) VALUES(${admin.user.id}, ${admin.user.email}, ${action}, ${target}, ${db().json(details as never)})`;
+  await record(admin.user.id, admin.user.email, action, target, details);
+}
+
+/** Records something before anyone is signed in, such as a failed sign-in, under the email that was typed. */
+export async function auditAttempt(email: string, action: string, details: object = {}) {
+  const typed = email.normalize("NFKC").trim().toLowerCase() || "(no email)";
+  const [known] = await db()`SELECT id FROM "admin_user" WHERE lower(email) = ${typed}`;
+  await record((known?.id as string) ?? null, typed, action, null, details);
 }
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -78,7 +94,7 @@ export async function acceptInvite(token: string, name: string, password: string
     // An earlier, unfinished account for this email (never set up the app) is replaced.
     await sql`DELETE FROM "admin_user" WHERE lower("email") = ${(claimed.email as string).toLowerCase()} AND NOT coalesce("twoFactorEnabled", false)`;
     const user = await createAdminAccount(claimed.email as string, name, password);
-    await sql`INSERT INTO admin_audit(admin_id, admin_email, action, target, details) VALUES(${user.id}, ${user.email}, 'admin.joined', ${user.email}, ${sql.json({ invitedBy: claimed.invited_by ?? "set-up script" })})`;
+    await record(user.id, user.email, "admin.joined", user.email, { invitedBy: claimed.invited_by ?? "set-up script" });
     return { email: user.email } as const;
   } catch (error) {
     await sql`UPDATE admin_invites SET accepted_at = NULL WHERE id = ${claimed.id}`;
@@ -117,8 +133,10 @@ export async function adminCount() {
 export async function createFirstAdmin(key: string, rawEmail: string, name: string, password: string) {
   const expected = Buffer.from(process.env.ADMIN_SETUP_KEY ?? "");
   const given = Buffer.from(key);
-  if (!setupKeyConfigured() || expected.length !== given.length || !timingSafeEqual(expected, given))
+  if (!setupKeyConfigured() || expected.length !== given.length || !timingSafeEqual(expected, given)) {
+    await auditAttempt(rawEmail, "admin.setup_wrong_key").catch(() => undefined);
     return { error: "That set-up key isn't right." } as const;
+  }
   const email = cleanEmail(rawEmail);
   if (!emailShape.test(email) || email.length > 254) return { error: "Enter a valid email address." } as const;
   if (!name.trim() || name.trim().length > 80) return { error: "Enter your name (80 characters or fewer)." } as const;
@@ -134,7 +152,7 @@ export async function createFirstAdmin(key: string, rawEmail: string, name: stri
   if (!claim) return closed;
   try {
     const user = await createAdminAccount(email, name, password);
-    await sql`INSERT INTO admin_audit(admin_id, admin_email, action, target) VALUES(${user.id}, ${user.email}, 'admin.first_set_up', ${user.email})`;
+    await record(user.id, user.email, "admin.first_set_up", user.email, {});
     return { email: user.email } as const;
   } catch (error) {
     await sql`DELETE FROM admin_setup WHERE id = 'first'`;
@@ -407,13 +425,70 @@ export async function updateCheckSettings(id: string, settings: CheckSettingsInp
   };
 }
 
-export async function activity(limit = 100) {
-  const rows = await db()`SELECT admin_email, action, target, details, created_at FROM admin_audit ORDER BY created_at DESC, id DESC LIMIT ${limit}`;
-  return rows.map((r) => ({
+export const ACTIVITY_KINDS = {
+  all: "Everything",
+  signins: "Sign-ins",
+  failed: "Failed attempts",
+  team: "Admin team",
+  changes: "Changes",
+} as const;
+export type ActivityKind = keyof typeof ACTIVITY_KINDS;
+const FAILED = ["signin.failed", "signin.code_failed", "signin.not_set_up", "admin.setup_wrong_key"];
+export const ACTIVITY_PAGE = 50;
+
+export type ActivityEntry = {
+  id: string;
+  admin: string;
+  action: string;
+  target: string | null;
+  details: Record<string, unknown>;
+  at: string;
+  ip: string | null;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  device: string | null;
+};
+
+/** The activity log, newest first, filtered by kind and a search (email, action, target, IP or place). */
+export async function activity({ kind = "all", q = "", page = 1, limit = ACTIVITY_PAGE }: { kind?: ActivityKind; q?: string; page?: number; limit?: number } = {}) {
+  const sql = db();
+  const search = q.trim().toLowerCase().slice(0, 100);
+  const like = `%${search.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+  const kindFilter =
+    kind === "signins"
+      ? sql`(action LIKE 'signin.%' OR action = 'signout' OR action LIKE 'admin.setup%')`
+      : kind === "failed"
+        ? sql`action = ANY(${FAILED})`
+        : kind === "team"
+          ? sql`action LIKE 'admin.%'`
+          : kind === "changes"
+            ? sql`NOT (action LIKE 'signin.%' OR action = 'signout' OR action LIKE 'admin.%')`
+            : sql`true`;
+  const rows = await sql`SELECT id, admin_email, action, target, details, created_at, ip, country, region, city, device FROM admin_audit
+    WHERE ${kindFilter}
+      AND (${search} = '' OR lower(admin_email) LIKE ${like} OR action LIKE ${like} OR lower(coalesce(target, '')) LIKE ${like}
+           OR coalesce(ip, '') LIKE ${like} OR lower(coalesce(city, '')) LIKE ${like} OR lower(coalesce(country, '')) LIKE ${like})
+    ORDER BY created_at DESC, id DESC
+    LIMIT ${limit + 1} OFFSET ${(Math.max(1, page) - 1) * limit}`;
+  const entries: ActivityEntry[] = rows.slice(0, limit).map((r) => ({
+    id: String(r.id),
     admin: r.admin_email as string,
     action: r.action as string,
     target: (r.target as string) ?? null,
-    details: r.details as Record<string, unknown>,
+    details: (r.details as Record<string, unknown>) ?? {},
     at: new Date(r.created_at as Date).toISOString(),
+    ip: (r.ip as string) ?? null,
+    country: (r.country as string) ?? null,
+    region: (r.region as string) ?? null,
+    city: (r.city as string) ?? null,
+    device: (r.device as string) ?? null,
   }));
+  return { entries, hasMore: rows.length > limit };
+}
+
+/** How many failed sign-in attempts in the last 24 hours. */
+export async function recentFailures() {
+  const [row] = await db()`SELECT count(*)::int AS n FROM admin_audit WHERE action = ANY(${FAILED}) AND created_at > now() - interval '24 hours'`;
+  return row.n as number;
 }

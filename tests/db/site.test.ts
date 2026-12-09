@@ -7,9 +7,10 @@ test("the live domain, test sites and this computer are trusted", () => {
   const env = {};
   assert.equal(originFor("www.bugglelearn.com", env), "https://www.bugglelearn.com");
   assert.equal(originFor("bugglelearn.com", env), "https://bugglelearn.com");
+  assert.equal(originFor("beta.bugglelearn.com", env), "https://beta.bugglelearn.com");
   assert.equal(originFor("trybuggle-git-lms-platform-estherokafor05s-projects.vercel.app", env), "https://trybuggle-git-lms-platform-estherokafor05s-projects.vercel.app");
   assert.equal(originFor("localhost:3000", env), "http://localhost:3000");
-  assert.ok(AUTH_HOSTS.includes("www.bugglelearn.com") && AUTH_HOSTS.includes("bugglelearn.com"));
+  assert.ok(AUTH_HOSTS.includes("www.bugglelearn.com") && AUTH_HOSTS.includes("bugglelearn.com") && AUTH_HOSTS.includes("beta.bugglelearn.com"));
 });
 
 test("anything else falls back: the live site on production, the test site elsewhere", () => {

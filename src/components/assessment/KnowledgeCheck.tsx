@@ -29,7 +29,7 @@ export function KnowledgeCheck({
   signedIn,
   endpoint = `/api/assessments/${slug}`,
   kicker = "Step 2 · Check it",
-  title = "Your knowledge check",
+  title = "Knowledge check",
   intro = "Check what you’ve learned and review the answers afterwards.",
   noun = "knowledge check",
   afterPass,
@@ -215,7 +215,7 @@ export function KnowledgeCheck({
                     <p className={`mt-2 font-semibold ${f.correct ? "text-teal" : "text-navy"}`}>
                       {f.correct ? "✓ Right" : "✗ Wrong"}
                     </p>
-                    <p className="mt-2">Your answer: {f.answer}</p>
+                    <p className="mt-2">My answer: {f.answer}</p>
                     {!f.correct && (
                       <p className="mt-2">Expected answer: {f.expected}</p>
                     )}

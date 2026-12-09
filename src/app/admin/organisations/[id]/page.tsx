@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminOrgAction } from "@/app/admin/actions";
 import { AdminHeading, AdminNotice, AdminShell } from "@/components/admin/AdminShell";
-import { button, card, input, outline, shortDate } from "@/components/admin/format";
+import { ago, button, card, input, outline, shortDate } from "@/components/admin/format";
 import { adminMessage, adminNotices } from "@/lib/admin-messages";
 import { requireAdmin } from "@/server/admin";
 import { organisationInsight } from "@/server/admin-insight";
 import { isActive, planIncludes } from "@/server/organisations";
 import { money } from "@/server/pricing";
+import { learnerHref, Timeline, When } from "@/components/admin/ActivityParts";
+import { actionLabel, place } from "@/components/admin/activity-labels";
+import { organisationActivity } from "@/server/activity";
 
 export const metadata: Metadata = { title: "Organisation" };
 
@@ -24,6 +27,7 @@ export default async function AdminOrganisationPage({
   const admin = await requireAdmin();
   const [{ id }, { notice, message }] = await Promise.all([params, searchParams]);
   const data = await organisationInsight(id);
+  const act = data ? await organisationActivity(data.org.id) : null;
   if (!data) notFound();
   const { org } = data;
   const has = planIncludes(org.plan);
@@ -202,6 +206,67 @@ export default async function AdminOrganisationPage({
           </section>
         </div>
       </div>
+
+      {act && (
+        <section id="activity" aria-labelledby="org-activity-title" className={`${card} mt-6 scroll-mt-24`}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="org-activity-title" className="text-lg font-bold">
+              Activity
+            </h2>
+            <Link href={`/admin/activity?scope=orgs&org=${encodeURIComponent(data!.org.id)}`} className="text-sm font-semibold text-navy underline underline-offset-4">
+              See all of this organisation&apos;s activity
+            </Link>
+          </div>
+          <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <div className="min-w-0">
+              <h3 className="font-bold">What happened</h3>
+              <Timeline items={act.recent} showWho empty="Nothing recorded yet. Activity is recorded from now on." />
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-bold">Members, by last visit</h3>
+              {act.members.length ? (
+                <ul className="mt-3 divide-y divide-line/70 text-sm">
+                  {act.members.map((m) => (
+                    <li key={m.id} className="grid gap-0.5 py-2.5">
+                      <Link href={learnerHref(m.id)} className="ph-mask truncate font-semibold text-navy underline-offset-4 hover:underline">
+                        {m.name || m.email}
+                      </Link>
+                      <span className="text-xs text-muted">
+                        {m.role} ·{" "}
+                        {m.lastSeen ? (
+                          <>
+                            last seen {ago(m.lastSeen)} · {place(m) ?? "unknown place"}
+                            {m.device ? ` · ${m.device}` : ""}
+                          </>
+                        ) : (
+                          "not seen yet"
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-muted">No members.</p>
+              )}
+              {act.byAdmins.length > 0 && (
+                <>
+                  <h3 className="mt-5 font-bold">What admins did here</h3>
+                  <ul className="mt-2 divide-y divide-line/70 text-sm">
+                    {act.byAdmins.map((a, i) => (
+                      <li key={i} className="py-2">
+                        <b>{actionLabel(a.action)}</b> <span className="ph-mask text-muted">by {a.admin}</span>
+                        <span className="block text-xs text-muted">
+                          <When at={a.at} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
     </AdminShell>
   );
 }

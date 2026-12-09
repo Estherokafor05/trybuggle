@@ -9,12 +9,16 @@ import { OrgLogo } from "@/components/org/OrgShell";
 import { Buggle } from "@/components/Buggle";
 import { Sparkles } from "@/components/Sparkles";
 import { Badges } from "@/components/rewards/Badges";
+import { myInvites, pointsCourses, pointsToSpend } from "@/server/points";
+import { siteOrigin } from "@/server/site";
+import { InviteCard } from "@/components/rewards/InviteCard";
 import { visibleCourses } from "@/server/builder-learn";
 import { catalogue } from "@/server/deep-dive";
 import { myRewards } from "@/server/rewards";
 import { canManage, myOrganisations } from "@/server/organisations";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
-export const metadata: Metadata = { title: "Your dashboard | Buggle Learn" };
+export const metadata: Metadata = { title: "My dashboard | Buggle Learn" };
 
 const button =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep";
@@ -90,7 +94,7 @@ function ModuleCard({ mod }: { mod: ModuleSummary }) {
       {mod.state === "done" && (
         <p className="relative z-10 mt-3 text-sm font-semibold">
           <Link className="text-navy underline underline-offset-4" href={`${mod.href}/certificate`}>
-            {mod.certificate ? "View your module certificate" : "See what you passed"}
+            {mod.certificate ? "View my module certificate" : "See what you passed"}
           </Link>
         </p>
       )}
@@ -123,7 +127,7 @@ function Overview({ data, name }: { data: Dashboard; name: string }) {
         <div className="flex items-center gap-4">
           <Buggle mood="wave" size="md" className="hidden sm:block" />
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Your dashboard</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">My dashboard</p>
             <h1 className="ph-mask mt-3 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-[1.08]">
               {started ? "Welcome back" : "Welcome"}
               {firstName ? `, ${firstName}` : ""} <span aria-hidden="true" className="inline-block origin-[70%_80%] motion-safe:animate-[wv-wave_2.4s_ease-in-out_3]">👋</span>
@@ -180,11 +184,15 @@ export default async function DashboardPage() {
   } catch {
     data = null;
   }
-  const [orgs, more, rewards, deepDive] = await Promise.all([
+  const [orgs, more, rewards, deepDive, invites, origin, spendable, forPoints] = await Promise.all([
     myOrganisations(session.user.id).catch(() => []),
     visibleCourses(session.user.id).catch(() => []),
     myRewards(session.user.id).catch(() => null),
     catalogue(session.user.id).catch(() => []),
+    myInvites(session.user.id).catch(() => null),
+    siteOrigin().catch(() => "https://www.bugglelearn.com"),
+    POINTS_COURSES_OPEN ? pointsToSpend(session.user.id).catch(() => 0) : 0,
+    POINTS_COURSES_OPEN ? pointsCourses(session.user.id).catch(() => []) : [],
   ]);
   const foundation = deepDive.find((c) => c.isFoundation);
 
@@ -203,7 +211,7 @@ export default async function DashboardPage() {
           <>
             <Overview data={data} name={session.user.name ?? ""} />
 
-            <section aria-label="Your numbers" className="mt-5 grid gap-3 sm:grid-cols-3">
+            <section aria-label="My numbers" className="mt-5 grid gap-3 sm:grid-cols-3">
               <Stat
                 tone="bg-white border border-line"
                 title="Time to your Essentials certificate"
@@ -258,7 +266,7 @@ export default async function DashboardPage() {
                     ? `, with ${formatMinutes(data.overall.minutesLeft).toLowerCase()} of learning left in them.`
                     : "."}{" "}
                   <Link href="/certificate" className="font-semibold text-navy underline underline-offset-4">
-                    {data.essentials.code ? "View your certificate" : "See your certificate progress"}
+                    {data.essentials.code ? "View my certificate" : "See my certificate progress"}
                   </Link>
                 </p>
               </section>
@@ -292,10 +300,12 @@ export default async function DashboardPage() {
                   )}
                 </section>
 
+                {invites && <InviteCard invites={invites} origin={origin} compact />}
+
                 {rewards && (
                   <section aria-labelledby="points-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
                     <h2 id="points-title" className="flex items-center gap-2 text-lg font-bold">
-                      <span aria-hidden="true">⭐</span> Your points
+                      <span aria-hidden="true">⭐</span> My points
                     </h2>
                     <dl className="mt-3 grid grid-cols-2 gap-2">
                       <div className="rounded-xl bg-lavender p-3">
@@ -312,6 +322,14 @@ export default async function DashboardPage() {
                         </dd>
                       </div>
                     </dl>
+                    {POINTS_COURSES_OPEN && forPoints.some((c) => !c.has) && (
+                      <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-ink">
+                        <b>{spendable} points</b> to spend.{" "}
+                        <Link href="/leaderboard#use-points" className="font-semibold text-navy underline underline-offset-4">
+                          Open a course with points
+                        </Link>
+                      </p>
+                    )}
                     <div className="mt-3">
                       <Badges badges={rewards.badges} compact />
                     </div>
@@ -322,7 +340,7 @@ export default async function DashboardPage() {
                 )}
 
                 <details className="rounded-3xl border border-line bg-white p-5">
-                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">More courses, organisations and settings</summary>
+                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{ORGANISATIONS_OPEN ? "More courses, organisations and settings" : "More courses, gifts and settings"}</summary>
                   <div className="mt-3 grid gap-4">
                     {foundation && (
                       <section aria-labelledby="deep-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
@@ -363,33 +381,45 @@ export default async function DashboardPage() {
                       </section>
                     )}
 
-                    <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
-                      <h2 id="orgs-title" className="text-lg font-bold">
-                        <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
-                      </h2>
-                      {orgs.length ? (
-                        <ul className="mt-3 grid gap-2">
-                          {orgs.map(({ org, role }) => (
-                            <li key={org.id}>
-                              <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
-                                <OrgLogo org={org} size="size-10" />
-                                <span className="min-w-0">
-                                  <span className="block font-semibold text-ink">{org.name}</span>
-                                  <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-2 text-sm leading-relaxed text-muted">
-                          Bring your company, school or team. Add your people and follow their progress.
-                        </p>
-                      )}
-                      <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
-                        {orgs.length ? "Create another organisation" : "See plans for organisations"}
-                      </Link>
-                    </section>
+                    {ORGANISATIONS_OPEN ? (
+                      <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                        <h2 id="orgs-title" className="text-lg font-bold">
+                          <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
+                        </h2>
+                        {orgs.length ? (
+                          <ul className="mt-3 grid gap-2">
+                            {orgs.map(({ org, role }) => (
+                              <li key={org.id}>
+                                <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
+                                  <OrgLogo org={org} size="size-10" />
+                                  <span className="min-w-0">
+                                    <span className="block font-semibold text-ink">{org.name}</span>
+                                    <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
+                                  </span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-sm leading-relaxed text-muted">
+                            Bring your company, school or team. Add your people and follow their progress.
+                          </p>
+                        )}
+                        <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          {orgs.length ? "Create another organisation" : "See plans for organisations"}
+                        </Link>
+                      </section>
+                    ) : (
+                      <section aria-labelledby="gifts-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                        <h2 id="gifts-title" className="text-lg font-bold">
+                          <span aria-hidden="true">🎁</span> Buying for others?
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">Give a course to a friend, or buy codes for your team or class in one go.</p>
+                        <Link href="/gift" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          Buy gift codes
+                        </Link>
+                      </section>
+                    )}
 
                     <section aria-labelledby="settings-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
                       <h2 id="settings-title" className="text-lg font-bold">
