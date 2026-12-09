@@ -32,6 +32,9 @@ import { myTickets } from "@/server/support";
 import { myPurchases } from "@/server/learner-payments";
 import { money } from "@/server/pricing";
 import { hiddenFromLeaderboard } from "@/server/rewards";
+import { myInvites } from "@/server/points";
+import { siteOrigin } from "@/server/site";
+import { InviteCard } from "@/components/rewards/InviteCard";
 import { remindersOn } from "@/server/reminders";
 
 const button =
@@ -95,11 +98,13 @@ export default async function AccountPage({
   const google = accounts.find((a) => a.providerId === "google");
   const [pref] = await db()`SELECT locale FROM learner_preferences WHERE learner_id = ${session.user.id}`.catch(() => []);
   const locale = isLocale(pref?.locale) ? pref.locale : DEFAULT_LOCALE;
-  const [hidden, purchases, tickets, reminders] = await Promise.all([
+  const [hidden, purchases, tickets, reminders, invites, origin] = await Promise.all([
     hiddenFromLeaderboard(session.user.id).catch(() => false),
     myPurchases(session.user.id).catch(() => []),
     myTickets(session.user.id).catch(() => []),
     remindersOn(session.user.id).catch(() => true),
+    myInvites(session.user.id).catch(() => null),
+    siteOrigin().catch(() => "https://www.bugglelearn.com"),
   ]);
   const openTickets = tickets.filter((t) => t.status !== "closed").length;
   const subscription = purchases.find((p) => p.kind === "all_access");
@@ -173,6 +178,7 @@ export default async function AccountPage({
           </nav>
 
           <div className="grid min-w-0 gap-6">
+            {invites && <InviteCard invites={invites} origin={origin} />}
             <Section id="profile" title="Profile" intro="How you appear on Buggle Learn.">
               {message("profile")}
               <div className="mt-5">

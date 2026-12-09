@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { signUpWithEmailAction, signUpWithGoogleAction } from "@/app/actions/auth";
 import { currentSession } from "@/auth";
+import { INVITE_COOKIE, inviter } from "@/server/points";
 import { AuthLayout } from "@/components/auth/AuthLayout";
 import {
   FormMessage,
@@ -32,6 +34,8 @@ export default async function SignUpPage({
   const returnTo = safeReturnPath(params.callbackUrl);
   if (await currentSession()) redirect(returnTo);
   const error = authMessage(params.error);
+  // Opened a friend's invite link: say who invited them.
+  const invitedBy = await inviter((await cookies()).get(INVITE_COOKIE)?.value).catch(() => null);
   const query = `?callbackUrl=${encodeURIComponent(returnTo)}`;
   // "For my organisation" carries on to setting up the organisation after sign-up.
   const forOrg = returnTo === ORG_START;
@@ -48,7 +52,7 @@ export default async function SignUpPage({
       intro={
         forOrg
           ? "First your own account. Then you'll name your organisation, choose a plan and add your people."
-          : "Your progress, knowledge check results and certificates are saved to your account, on any device."
+          : `${invitedBy ? `${invitedBy.firstName} invited you to Buggle Learn. ` : ""}Your progress, knowledge check results and certificates are saved to your account, on any device.`
       }
     >
       <nav aria-label="Who is this account for?" className="mt-6">

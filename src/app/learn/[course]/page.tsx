@@ -8,6 +8,7 @@ import { LockIcon } from "@/components/LockIcon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { GateNotice, UnlockPanel } from "@/components/deep-dive/Unlock";
+import { pointsOffer } from "@/server/points";
 import { courseForLearner } from "@/server/builder-learn";
 import { canTestPurchase } from "@/server/deep-dive";
 import { buyOptions } from "@/server/learner-payments";
@@ -26,6 +27,7 @@ const NOTICES: Record<string, string> = {
   "test-unlocked": "Test purchase done: no payment was taken. Every chapter is open.",
   "test-ended": "Test purchase undone. The paid chapters are locked again.",
   "gift-redeemed": "🎁 Your gift is open: this course is yours to keep.",
+  "opened-with-points": "⭐ Opened with your points: this course is yours to keep.",
 };
 
 export default async function LearnCoursePage({ params, searchParams }: Props) {
@@ -106,7 +108,15 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
         )}
         {course.access && !course.access.gate && (
           <div className="mt-6">
-            <UnlockPanel course={course} access={course.access} testing={canTestPurchase()} signedIn={Boolean(session)} buy={buy} live={stripeConfigured()} />
+            <UnlockPanel
+              course={course}
+              access={course.access}
+              testing={canTestPurchase()}
+              signedIn={Boolean(session)}
+              buy={buy}
+              live={stripeConfigured()}
+              points={await pointsOffer(session?.user?.id ?? null, course.id).catch(() => null)}
+            />
           </div>
         )}
         {course.sections.map((s, si) => (

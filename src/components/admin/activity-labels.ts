@@ -156,6 +156,8 @@ const peopleLabels: Record<string, string> = {
   "gift.checkout_started": "Went to checkout for a gift",
   "gift.redeemed": "Used a gift code",
   "gift.redeem_failed": "Gift code didn't work",
+  "points.spent": "Opened a course with points",
+  "invite.joined": "Signed up through a friend's invite",
   "org.created": "Created an organisation",
   "org.invite_sent": "Invited someone",
   "org.invite_cancelled": "Cancelled an invite",

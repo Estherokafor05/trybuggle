@@ -12,6 +12,7 @@ import { cache } from "react";
 import { googleAuthConfigured } from "@/lib/auth-configured";
 import { sendAccountEmail } from "@/server/email";
 import { GUEST_COOKIE, guestIdFromCookieHeader } from "@/server/guest";
+import { INVITE_COOKIE, recordInvite } from "@/server/points";
 import { touchLastSeen, track } from "@/server/activity";
 import { legacyGoogleLearnerId, moveLearnerData, type Sql } from "@/server/identity";
 import { origin } from "@/server/request-origin";
@@ -59,6 +60,15 @@ async function adoptLegacyGoogleProgress(userId: string, googleAccountIds: strin
     for (const googleId of googleAccountIds)
       await moveLearnerData(sql, legacyGoogleLearnerId(googleId), userId);
   });
+}
+
+/** One cookie's value from a Cookie header. */
+function cookieValue(header: string | null | undefined, name: string) {
+  for (const part of (header ?? "").split(";")) {
+    const [key, ...value] = part.trim().split("=");
+    if (key === name) return decodeURIComponent(value.join("="));
+  }
+  return null;
 }
 
 export const auth = betterAuth({
@@ -134,6 +144,16 @@ export const auth = betterAuth({
             sql.query("INSERT INTO learners(id) VALUES($1) ON CONFLICT DO NOTHING", [user.id]).then(() => undefined),
           );
           await track("account.created", { user: user.id, details: { method: signInMethod(context?.path) } });
+          // Signed up through a friend's invite link: remember who invited them.
+          const invite = cookieValue(context?.request?.headers.get("cookie") ?? context?.headers?.get("cookie"), INVITE_COOKIE);
+          if (invite) {
+            const invited = await recordInvite(user.id, invite).catch((error) => {
+              console.error("Could not record the invite", error);
+              return false;
+            });
+            if (invited) await track("invite.joined", { user: user.id });
+            context?.setCookie(INVITE_COOKIE, "", { path: "/", maxAge: 0 });
+          }
         },
       },
     },

@@ -173,6 +173,7 @@ type Outline = {
   isFoundation: boolean;
   freeChapters: number;
   position: number;
+  pointsToOpen: number | null;
   sections: {
     id: string;
     title: string;
@@ -424,6 +425,22 @@ export function CourseEditorView({
                     max={999}
                     defaultValue={course.position}
                     className={input}
+                  />
+                </label>
+                <label className={`${label} sm:col-span-2`}>
+                  Points to open
+                  <span className="text-sm font-normal text-muted">
+                    Learners can open this course for good with this many points. Leave it empty if points can&apos;t open it.
+                  </span>
+                  <input
+                    name="pointsToOpen"
+                    type="number"
+                    min={1}
+                    max={1000000}
+                    step={1}
+                    defaultValue={course.pointsToOpen ?? ""}
+                    placeholder="Not with points"
+                    className={`${input} sm:max-w-[14rem]`}
                   />
                 </label>
               </div>
