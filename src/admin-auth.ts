@@ -32,9 +32,10 @@ export const adminAuth = betterAuth({
   user: { modelName: "admin_user" },
   session: {
     modelName: "admin_session",
-    // Admin sessions are short: 12 hours, refreshed while in use.
-    expiresIn: 60 * 60 * 12,
-    updateAge: 60 * 60,
+    // Admins stay signed in while they work, and are signed out after 7 days
+    // without using the admin area. Signing in still needs the authenticator app.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
   },
   account: { modelName: "admin_account", accountLinking: { enabled: false } },
   verification: { modelName: "admin_verification" },
@@ -73,7 +74,8 @@ export type AdminSession = {
 export const currentAdmin = cache(async (): Promise<AdminSession | null> => {
   const list = await headers();
   if (!process.env.DATABASE_URL) return null;
-  const session = await adminAuth.api.getSession({ headers: list }).catch(() => null);
+  // Renewing is left to the browser (src/components/KeepSignedIn.tsx), which can set the cookie.
+  const session = await adminAuth.api.getSession({ headers: list, query: { disableRefresh: true } }).catch(() => null);
   if (!session?.user) return null;
   const user = session.user as typeof session.user & { twoFactorEnabled?: boolean | null };
   return {

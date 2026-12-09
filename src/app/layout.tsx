@@ -2,6 +2,7 @@ import { LIVE_ORIGIN } from "@/lib/site-hosts";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Inter } from "next/font/google";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
+import { KeepSignedIn } from "@/components/KeepSignedIn";
 import { themeScript } from "@/components/theme/theme";
 import "./globals.css";
 
@@ -49,6 +50,7 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col">
         {children}
         <AnalyticsConsent />
+        <KeepSignedIn />
       </body>
     </html>
   );
