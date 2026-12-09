@@ -182,6 +182,47 @@ describe("gifts for friends (test site, no payment)", () => {
     assert.match(failed(await gifts.startGiftCheckout(buyer, { what: "course", course: "no-such-course" }, ORIGIN)), /Choose a course/);
     assert.match(failed(await gifts.redeemGift(buyer.id, "nope")), /16 letters and numbers/);
     assert.match(failed(await gifts.redeemGift(buyer.id, "ABCD-EFGH-JKMN-PQRS")), /isn't right/);
+    for (const count of [0, -1, 1.5, 501, "ten"])
+      assert.match(failed(await gifts.startGiftCheckout(buyer, { what: "all_month", count }, ORIGIN)), /between 1 and 500 gift codes/);
+  });
+
+  test("a team or class gets one code each, in one batch the buyer can download", async () => {
+    const course = await paidCourse("AI for the Whole Team");
+    const buyer = await person("Team Lead");
+    const out = ok(await gifts.startGiftCheckout(buyer, { what: "course", course: course.slug, forName: "Sales team", count: "12" }, ORIGIN));
+    assert.equal(out.url, `${ORIGIN}/gift?notice=gifts-ready#your-gifts`);
+    const mine = await gifts.myGifts(buyer.id);
+    assert.equal(mine.length, 12);
+    assert.equal(new Set(mine.map((g) => g.code)).size, 12, "every code is different");
+    assert.ok(mine.every((g) => g.quantity === 12 && g.purchaseId === mine[0].purchaseId && g.forName === "Sales team"));
+    const [{ quantity }] = (await db.query<{ quantity: number }>(`SELECT quantity FROM purchases WHERE id = $1`, [mine[0].purchaseId])).rows;
+    assert.equal(quantity, 12);
+
+    // Two colleagues use their codes; each keeps the course.
+    const a = await person();
+    const b = await person();
+    ok(await gifts.redeemGift(a.id, mine[0].code));
+    ok(await gifts.redeemGift(b.id, mine[1].code));
+    assert.equal(await deep.entitlement(a.id, course.id), "course");
+    assert.equal(await deep.entitlement(b.id, course.id), "course");
+
+    const [batch] = gifts.giftBatches(await gifts.myGifts(buyer.id));
+    assert.equal(batch.batch, true);
+    assert.equal(batch.codes.length, 12);
+    assert.equal(batch.used, 2);
+    assert.equal(batch.refundable, false);
+
+    const sheet = await gifts.batchCodes(buyer.id, batch.purchaseId!);
+    assert.equal(sheet?.length, 12);
+    assert.equal(sheet!.filter((c) => c.status === "claimed").length, 2);
+    assert.equal(await gifts.batchCodes((await person()).id, batch.purchaseId!), null, "only the buyer can download them");
+    assert.equal(await gifts.batchCodes(buyer.id, "not-an-id"), null);
+
+    // A single gift stays its own entry.
+    ok(await gifts.startGiftCheckout(buyer, { what: "all_month" }, ORIGIN));
+    const batches = gifts.giftBatches(await gifts.myGifts(buyer.id));
+    assert.equal(batches.length, 2);
+    assert.equal(batches.filter((x) => !x.batch).length, 1);
   });
 });
 
@@ -220,6 +261,35 @@ describe("paying for gifts and team places through Stripe", () => {
     await send({ type: "charge.refunded", data: { object: { id: `ch_${randomUUID()}`, object: "charge", payment_intent: intent } } });
     assert.equal((await lastGift(buyer.id)).status, "refunded");
     assert.match(failed(await gifts.redeemGift((await person()).id, g.code)), /no longer works/);
+  });
+
+  test("a paid batch of codes makes one code per person, once, and a refund stops them all", async () => {
+    const course = await paidCourse("AI Paid Batch");
+    const buyer = await person();
+    const session = `cs_${randomUUID()}`;
+    const intent = `pi_${randomUUID()}`;
+    const metadata = { kind: "gift", learner_id: buyer.id, what: "course", course_id: course.id, for_name: "Year 10", message: "", count: "25", discount: "" };
+    const completed = {
+      type: "checkout.session.completed",
+      data: { object: { id: session, object: "checkout.session", payment_status: "paid", amount_total: 1600 * 25, currency: "usd", payment_intent: intent, metadata } },
+    };
+    assert.equal((await send(completed)).status, 200);
+    await send(completed); // Stripe sending it again
+    const [p] = (await db.query<{ id: string; quantity: number }>(`SELECT id, quantity FROM purchases WHERE stripe_session_id = $1`, [session])).rows;
+    assert.equal(p.quantity, 25);
+    assert.equal((await codeOf(p.id)).length, 25, "made once");
+    const [batch] = gifts.giftBatches(await gifts.myGifts(buyer.id));
+    assert.equal(batch.refundable, true, "nothing used yet, so all 25 can be refunded");
+
+    // A number Stripe should never send is kept within limits.
+    const huge = `cs_${randomUUID()}`;
+    await send({ ...completed, data: { object: { ...completed.data.object, id: huge, payment_intent: `pi_${randomUUID()}`, metadata: { ...metadata, count: "100000" } } } });
+    const [big] = (await db.query<{ quantity: number }>(`SELECT quantity FROM purchases WHERE stripe_session_id = $1`, [huge])).rows;
+    assert.equal(big.quantity, 500);
+
+    await send({ type: "charge.refunded", data: { object: { id: `ch_${randomUUID()}`, object: "charge", payment_intent: intent } } });
+    const refunded = await db.query<{ status: string }>(`SELECT status FROM gifts WHERE purchase_id = $1`, [p.id]);
+    assert.ok(refunded.rows.every((r) => r.status === "refunded"), "a refund stops every code in the batch");
   });
 
   test("an organisation buys places, gives one to a member, and sends a code to someone else", async () => {

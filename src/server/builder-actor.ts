@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { currentSession } from "@/auth";
 import { audit, requireAdmin } from "@/server/admin";
 import type { Builder } from "@/server/builder";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 import { db } from "@/server/database";
 import { canManage, isActive, orgForMember, planIncludes } from "@/server/organisations";
 
@@ -34,7 +35,7 @@ export async function actorFrom(form: FormData | { get(name: string): unknown })
       },
     };
   }
-  if (!/^[a-z0-9-]{1,60}$/.test(who)) return { error: "Reload the page and try again." };
+  if (!ORGANISATIONS_OPEN || !/^[a-z0-9-]{1,60}$/.test(who)) return { error: "Reload the page and try again." };
   const session = await currentSession();
   if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(`/org/${who}/courses`)}`);
   const found = await orgForMember(who, session.user.id);

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ACCOUNT_CHANGED } from "@/components/account/AccountRefresh";
 import { AudienceSwitch } from "@/components/AudienceSwitch";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 import { Avatar } from "@/components/Avatar";
 import { ThemeButton } from "@/components/theme/ThemeControls";
 import { useT } from "@/i18n/client";
@@ -59,7 +60,7 @@ export function SiteHeader() {
 
   return (
     <>
-    {!inLesson && <AudienceSwitch />}
+    {ORGANISATIONS_OPEN && !inLesson && <AudienceSwitch />}
     <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1232px] items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-7">
         <Link

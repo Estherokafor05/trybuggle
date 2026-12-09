@@ -1,5 +1,6 @@
 // The help centre: common questions, in plain words. Keep answers true to
 // how Buggle Learn works today, and update them when something changes.
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 
 export type HelpTopic = {
   id: string;
@@ -8,7 +9,7 @@ export type HelpTopic = {
   questions: { q: string; a: string; link?: { label: string; href: string } }[];
 };
 
-export const HELP: HelpTopic[] = [
+const TOPICS: HelpTopic[] = [
   {
     id: "start",
     title: "Getting started",
@@ -130,6 +131,11 @@ export const HELP: HelpTopic[] = [
         a: "Log in (or sign up free), go to the gifts page, and type the code under \"Got a gift code?\". Each code works once.",
         link: { label: "Use a gift code", href: "/gift#redeem" },
       },
+      {
+        q: "Can I buy for my team, staff or class?",
+        a: "Yes. On the gifts page, choose a course and how many codes you need, up to 500, and pay once. You get one code for each person to send. Each code works once, and you can see which codes have been used.",
+        link: { label: "Buy codes for a team", href: "/gift#buy" },
+      },
     ],
   },
   {
@@ -170,3 +176,6 @@ export const HELP: HelpTopic[] = [
     ],
   },
 ];
+
+/** The help centre's topics. Organisations aren't open yet, so their questions stay hidden until they are. */
+export const HELP: HelpTopic[] = ORGANISATIONS_OPEN ? TOPICS : TOPICS.filter((t) => t.id !== "organisations");

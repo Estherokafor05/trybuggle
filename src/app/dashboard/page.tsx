@@ -13,6 +13,7 @@ import { visibleCourses } from "@/server/builder-learn";
 import { catalogue } from "@/server/deep-dive";
 import { myRewards } from "@/server/rewards";
 import { canManage, myOrganisations } from "@/server/organisations";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Your dashboard | Buggle Learn" };
 
@@ -322,7 +323,7 @@ export default async function DashboardPage() {
                 )}
 
                 <details className="rounded-3xl border border-line bg-white p-5">
-                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">More courses, organisations and settings</summary>
+                  <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{ORGANISATIONS_OPEN ? "More courses, organisations and settings" : "More courses, gifts and settings"}</summary>
                   <div className="mt-3 grid gap-4">
                     {foundation && (
                       <section aria-labelledby="deep-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
@@ -363,33 +364,45 @@ export default async function DashboardPage() {
                       </section>
                     )}
 
-                    <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
-                      <h2 id="orgs-title" className="text-lg font-bold">
-                        <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
-                      </h2>
-                      {orgs.length ? (
-                        <ul className="mt-3 grid gap-2">
-                          {orgs.map(({ org, role }) => (
-                            <li key={org.id}>
-                              <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
-                                <OrgLogo org={org} size="size-10" />
-                                <span className="min-w-0">
-                                  <span className="block font-semibold text-ink">{org.name}</span>
-                                  <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
-                                </span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-2 text-sm leading-relaxed text-muted">
-                          Bring your company, school or team. Add your people and follow their progress.
-                        </p>
-                      )}
-                      <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
-                        {orgs.length ? "Create another organisation" : "See plans for organisations"}
-                      </Link>
-                    </section>
+                    {ORGANISATIONS_OPEN ? (
+                      <section aria-labelledby="orgs-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                        <h2 id="orgs-title" className="text-lg font-bold">
+                          <span aria-hidden="true">👥</span> {orgs.length ? "Your organisations" : "Learning with a team?"}
+                        </h2>
+                        {orgs.length ? (
+                          <ul className="mt-3 grid gap-2">
+                            {orgs.map(({ org, role }) => (
+                              <li key={org.id}>
+                                <Link href={`/org/${org.slug}`} className="flex items-center gap-3 rounded-xl bg-canvas p-3 hover:bg-lavender">
+                                  <OrgLogo org={org} size="size-10" />
+                                  <span className="min-w-0">
+                                    <span className="block font-semibold text-ink">{org.name}</span>
+                                    <span className="block text-sm text-muted">{canManage(role) ? "You manage this" : "You're learning with them"}</span>
+                                  </span>
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-2 text-sm leading-relaxed text-muted">
+                            Bring your company, school or team. Add your people and follow their progress.
+                          </p>
+                        )}
+                        <Link href={orgs.length ? "/organisations/new" : "/organisations"} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          {orgs.length ? "Create another organisation" : "See plans for organisations"}
+                        </Link>
+                      </section>
+                    ) : (
+                      <section aria-labelledby="gifts-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
+                        <h2 id="gifts-title" className="text-lg font-bold">
+                          <span aria-hidden="true">🎁</span> Buying for others?
+                        </h2>
+                        <p className="mt-2 text-sm leading-relaxed text-muted">Give a course to a friend, or buy codes for your team or class in one go.</p>
+                        <Link href="/gift" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">
+                          Buy gift codes
+                        </Link>
+                      </section>
+                    )}
 
                     <section aria-labelledby="settings-title" className="rounded-[1.75rem] bg-blush p-5 sm:p-6">
                       <h2 id="settings-title" className="text-lg font-bold">

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { HtmlLang, useT } from "@/i18n/client";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 
 export function SiteFooter() {
   const t = useT();
@@ -19,9 +20,11 @@ export function SiteFooter() {
           <Link href="/#how-it-works" className="hover:text-brand">
             {t("footer.howItWorks")}
           </Link>
-          <Link href="/organisations" className="hover:text-brand">
-            {t("footer.organisations")}
-          </Link>
+          {ORGANISATIONS_OPEN && (
+            <Link href="/organisations" className="hover:text-brand">
+              {t("footer.organisations")}
+            </Link>
+          )}
           <Link href="/pricing" className="hover:text-brand">
             {t("footer.pricing")}
           </Link>
