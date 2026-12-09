@@ -1231,7 +1231,8 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   await passUpTo(context, "every-open-module", "");
   await page.goto("/certificate");
   await expect(page.getByText("4 of 4 modules complete")).toBeVisible();
-  await expect(page.getByText(/Test site:.*1 module is still being made/)).toBeVisible();
+  // Every Essentials module is built, so there's no "still being made" note.
+  await expect(page.getByText(/still being made/)).toHaveCount(0);
   const nameField = page.getByLabel("Name on your certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
