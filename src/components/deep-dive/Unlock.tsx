@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { buyAllAccessAction, buyCourseAction, endTestPurchasesAction, openWithPointsAction, testPurchaseAction } from "@/app/actions/deep-dive";
 import { Buggle } from "@/components/Buggle";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 import type { Access, Gate } from "@/server/deep-dive";
 import { money, type Quote } from "@/server/pricing";
 
@@ -153,7 +154,7 @@ export function UnlockPanel({
           </li>
         </ul>
       )}
-      <p className="mt-2 text-sm text-muted">Learning with an organisation? Its Buggle content plan includes every course.</p>
+      {ORGANISATIONS_OPEN && <p className="mt-2 text-sm text-muted">Learning with an organisation? Its Buggle content plan includes every course.</p>}
       <p className="mt-1 text-sm text-muted">
         🎁{" "}
         <Link href={`/gift?course=${course.slug}#buy`} className="font-semibold text-navy underline underline-offset-4">
@@ -163,7 +164,7 @@ export function UnlockPanel({
         <Link href="/gift#redeem" className="font-semibold text-navy underline underline-offset-4">
           use a gift code
         </Link>
-        . Organisations can buy places for colleagues from their Plan and billing page.
+        .{ORGANISATIONS_OPEN ? " Organisations can buy places for colleagues from their Plan and billing page." : " Buying for a team? You can buy several codes at once."}
       </p>
       {canBuy && signedIn ? null : !signedIn ? (
         <Link href={`/sign-in?callbackUrl=${encodeURIComponent(`/learn/${course.slug}`)}`} className={`${primary} mt-4`}>

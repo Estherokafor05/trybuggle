@@ -2,8 +2,9 @@
 // Running an organisation: creating it, members, invites, settings and its plan.
 // Owners and managers manage; only the owner buys or changes the plan.
 import { revalidatePath } from "next/cache";
-import { redirect, unstable_rethrow } from "next/navigation";
+import { notFound, redirect, unstable_rethrow } from "next/navigation";
 import { currentSession } from "@/auth";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 import { track } from "@/server/activity";
 import { sendAccountEmail } from "@/server/email";
 import { giveNextPlace, refundGifts, startTeamCheckout } from "@/server/gifts";
@@ -51,6 +52,7 @@ async function orgAs(form: FormData, need: "member" | "manager" | "owner", page 
 }
 
 export async function createOrganisationAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const user = await signedIn("/organisations/new");
   const result = await createOrganisation(user.id, form.get("name"));
   if ("error" in result) redirect(`/organisations/new?error=${encodeURIComponent(result.error)}`);
@@ -62,6 +64,7 @@ export type LinkState = { error?: string; link?: string; email?: string; emailed
 
 /** Creates an invite and returns its link once, so it never sits in an address bar or log. */
 export async function inviteAction(_state: LinkState, form: FormData): Promise<LinkState> {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user } = await orgAs(form, "manager", "/members");
   const result = await inviteMember(org.id, user.id, form.get("email"), form.get("role"));
   if ("error" in result) return { error: result.error };
@@ -83,6 +86,7 @@ export async function inviteAction(_state: LinkState, form: FormData): Promise<L
 }
 
 export async function cancelInviteAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "manager", "/members");
   await cancelInvite(org.id, text(form, "id"));
   await track("org.invite_cancelled", { user: user.id, org: org.id });
@@ -90,6 +94,7 @@ export async function cancelInviteAction(form: FormData) {
 }
 
 export async function joinLinkAction(_state: LinkState, form: FormData): Promise<LinkState> {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user } = await orgAs(form, "manager", "/members");
   revalidatePath(`/org/${org.slug}/members`);
   if (text(form, "do") === "stop") {
@@ -102,6 +107,7 @@ export async function joinLinkAction(_state: LinkState, form: FormData): Promise
 }
 
 export async function roleAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, role, user, back } = await orgAs(form, "manager", "/members");
   const result = await setRole(org.id, role, text(form, "user"), text(form, "role"));
   if (!("error" in result))
@@ -110,6 +116,7 @@ export async function roleAction(form: FormData) {
 }
 
 export async function removeMemberAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, role, user, back } = await orgAs(form, "manager", "/members");
   const result = await removeMember(org.id, { id: user.id, role }, text(form, "user"));
   if (!("error" in result)) await track("org.member_removed", { user: user.id, org: org.id, target: text(form, "user") });
@@ -117,6 +124,7 @@ export async function removeMemberAction(form: FormData) {
 }
 
 export async function leaveAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, role, user } = await orgAs(form, "member");
   if (role === "owner") redirect(go(`/org/${org.slug}`, "error", "The owner can't leave. Contact us to hand the organisation over."));
   await removeMember(org.id, { id: user.id, role }, user.id);
@@ -125,6 +133,7 @@ export async function leaveAction(form: FormData) {
 }
 
 export async function settingsAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "manager", "/settings");
   const file = form.get("logo");
   const result = await saveSettings(org.id, {
@@ -142,6 +151,7 @@ export async function settingsAction(form: FormData) {
 }
 
 export async function checkoutAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "owner", "/billing");
   if (!stripeConfigured()) {
     const result = await simulatePlan(org, { plan: form.get("plan"), seats: form.get("seats"), interval: form.get("interval") });
@@ -168,6 +178,7 @@ export async function checkoutAction(form: FormData) {
 }
 
 export async function seatsAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "owner", "/billing");
   try {
     const result = await changeSeats(org, form.get("seats"));
@@ -180,6 +191,7 @@ export async function seatsAction(form: FormData) {
 }
 
 export async function portalAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "owner", "/billing");
   await track("org.billing_opened", { user: user.id, org: org.id });
   let url: string;
@@ -195,6 +207,7 @@ export async function portalAction(form: FormData) {
 }
 
 export async function acceptJoinAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const token = text(form, "token");
   const user = await signedIn(`/join/${token}`);
   const result = await acceptJoin(token, { id: user.id, email: user.email ?? "" });
@@ -212,6 +225,7 @@ export async function acceptJoinAction(form: FormData) {
 const places = (back: string) => `${back}&part=places#team-courses`;
 
 export async function buyPlacesAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "owner", "/billing");
   let url: string;
   try {
@@ -228,6 +242,7 @@ export async function buyPlacesAction(form: FormData) {
 }
 
 export async function givePlaceAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "manager", "/billing");
   const result = await giveNextPlace(org.id, text(form, "pack"), text(form, "member"));
   if (!("error" in result)) await track("org.places_given", { user: user.id, org: org.id, target: text(form, "member") });
@@ -235,6 +250,7 @@ export async function givePlaceAction(form: FormData) {
 }
 
 export async function refundPlacesAction(form: FormData) {
+  if (!ORGANISATIONS_OPEN) notFound();
   const { org, user, back } = await orgAs(form, "owner", "/billing");
   let result: { error: string } | { ok: true };
   try {

@@ -80,7 +80,13 @@ export const auth = betterAuth({
     fallback: fallbackOrigin(),
   },
   user: { modelName: "auth_user" },
-  session: { modelName: "auth_session" },
+  session: {
+    modelName: "auth_session",
+    // Learners stay signed in while they use Buggle Learn, and are signed out
+    // after 7 days without using it. The sign-in is renewed at most once a day.
+    expiresIn: 60 * 60 * 24 * 7,
+    updateAge: 60 * 60 * 24,
+  },
   account: {
     modelName: "auth_account",
     accountLinking: {
@@ -202,7 +208,9 @@ export const currentSession = cache(async (): Promise<LearnerSession | null> => 
   // Read the request first, so pages that check the session are always rendered per visitor.
   const requestHeaders = await headers();
   if (!process.env.DATABASE_URL) return null;
-  const session = await auth.api.getSession({ headers: requestHeaders }).catch(() => null);
+  // Pages can't renew the sign-in cookie, so they leave renewing to the browser
+  // (src/components/KeepSignedIn.tsx), which keeps the cookie and the database in step.
+  const session = await auth.api.getSession({ headers: requestHeaders, query: { disableRefresh: true } }).catch(() => null);
   if (!session?.user) return null;
   const { id, name, email, emailVerified, image } = session.user;
   // When and where this learner was last seen; written after the page is sent.

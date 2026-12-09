@@ -8,6 +8,13 @@ import { modules } from "../../courses/ai-literacy/content/modules";
 
 process.loadEnvFile(".env.local");
 const base = localBase();
+/**
+ * Organisations are hidden until NEXT_PUBLIC_ORGANISATIONS=open (src/lib/features.ts).
+ * Run the app and these tests with the same setting: tests that need
+ * organisations run only when they're open, and the hidden checks only when not.
+ */
+const ORGS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "open";
+const needsOrgs = () => test.skip(!ORGS_OPEN, "Organisations are hidden in this build (NEXT_PUBLIC_ORGANISATIONS is not open)");
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
 const lesson = (slug = "what-counts-as-ai") =>
@@ -828,7 +835,7 @@ test("Module 1 final assessment: open from the start, then the module is complet
   await page.goto("/certificate");
   await expect(page.getByRole("heading", { name: "AI Literacy Essentials", level: 1 })).toBeVisible();
   await expect(page.getByText("You're on your way.")).toBeVisible();
-  await expect(page.getByText("1 of 3 modules complete")).toBeVisible();
+  await expect(page.getByText("1 of 4 modules complete")).toBeVisible();
   const early = await context.request.post(base + "/api/me/certificates/essentials", {
     headers: { Origin: base },
     data: { name: "Test learner" },
@@ -1223,8 +1230,9 @@ test("Module 2 final assessment, then the Essentials certificate: naming, PDF, c
   // made are skipped on test sites only.
   await passUpTo(context, "every-open-module", "");
   await page.goto("/certificate");
-  await expect(page.getByText("3 of 3 modules complete")).toBeVisible();
-  await expect(page.getByText(/Test site:.*1 module is still being made/)).toBeVisible();
+  await expect(page.getByText("4 of 4 modules complete")).toBeVisible();
+  // Every Essentials module is built, so there's no "still being made" note.
+  await expect(page.getByText(/still being made/)).toHaveCount(0);
   const nameField = page.getByLabel("Name on your certificate");
   await expect(nameField).toHaveValue("Test learner");
   await nameField.fill("Ada Testwoman");
@@ -1548,7 +1556,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByRole("heading", { name: "Welcome, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: "Start learning" })).toHaveAttribute("href", lesson());
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
-    await expect(page.getByText("0 of 13", { exact: true })).toBeVisible();
+    await expect(page.getByText("0 of 23", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
     await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
 
@@ -1556,14 +1564,14 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await page.reload();
     await expect(page.getByRole("heading", { name: "Welcome back, Test", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /^Continue/ })).toHaveAttribute("href", lesson("before-chatgpt"));
-    await expect(page.getByText("2 of 13", { exact: true })).toBeVisible();
+    await expect(page.getByText("2 of 23", { exact: true })).toBeVisible();
     await expect(page.getByText("Lesson 2 knowledge check")).toBeVisible();
     await expect(page.getByRole("progressbar", { name: "Module 1 progress" })).toHaveAttribute("aria-valuetext", "2 of 6 done");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // Settings are one tap away, and lead back.
-    await page.getByText("More courses, organisations and settings", { exact: true }).click();
+    await page.getByText(ORGS_OPEN ? "More courses, organisations and settings" : "More courses, gifts and settings", { exact: true }).click();
     await page.getByRole("link", { name: /Open settings/ }).click();
     await expect(page.getByRole("heading", { name: "Your account", level: 1 })).toBeVisible();
     await page.getByRole("link", { name: /Your dashboard/ }).first().click();
@@ -1706,6 +1714,7 @@ test("learners can choose their language in settings; languages not ready yet ar
 });
 
 test("organisations: create, test plan, invite, join, team progress, logo, join link and leaving", async ({ browser }) => {
+  needsOrgs();
   test.setTimeout(120_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Org ${randomUUID().slice(0, 6)}`;
@@ -1760,7 +1769,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     // The owner sees Ben's progress after he passes Lesson 1.
     await passUpTo(ben, "ai-foundations", "ai-in-your-day");
     await page.goto(`/org/${slug}`);
-    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 13 steps");
+    await expect(page.getByRole("progressbar", { name: "Test learner's progress" }).last()).toHaveAttribute("aria-valuetext", "1 of 23 steps");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     // A join link, and a logo that members see on their dashboard.
@@ -1773,6 +1782,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
     await page.getByRole("button", { name: "Save settings" }).click();
     await expect(page.getByText("Settings saved.")).toBeVisible();
     await benPage.goto("/dashboard");
+    await benPage.getByText("More courses, organisations and settings", { exact: true }).click();
     await expect(benPage.getByRole("img", { name: `${name} logo` })).toBeVisible();
 
     // Ben leaves.
@@ -1791,6 +1801,7 @@ test("organisations: create, test plan, invite, join, team progress, logo, join 
 });
 
 test("lesson builder: an organisation builds a course with blocks and a check, and a member takes it in order", async ({ browser }) => {
+  needsOrgs();
   test.setTimeout(150_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Builders ${randomUUID().slice(0, 6)}`;
@@ -2080,6 +2091,7 @@ test("lesson builder: an organisation builds a course with blocks and a check, a
 });
 
 test("lesson builder: two ways to learn, with steps and the new blocks, taken on a phone", async ({ browser }) => {
+  needsOrgs();
   test.setTimeout(150_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const name = `QA Two Ways ${randomUUID().slice(0, 6)}`;
@@ -2375,7 +2387,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: "dark" });
   await signIn(context);
   const page = await context.newPage();
-  const pages = ["/", "/welcome", "/curriculum", "/modules/ai-foundations", "/forum", "/organisations", "/dashboard", "/account", "/leaderboard", "/courses", "/verify", "/nothing-here"];
+  const pages = ["/", "/welcome", "/curriculum", "/modules/ai-foundations", "/forum", ...(ORGS_OPEN ? ["/organisations"] : []), "/dashboard", "/account", "/leaderboard", "/courses", "/verify", "/nothing-here"];
   for (const path of pages) {
     await page.goto(path);
     await page.waitForTimeout(700);
@@ -2491,7 +2503,8 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await sql`UPDATE learner_prices SET amount = CASE code WHEN 'course' THEN 2900 WHEN 'all_month' THEN 999 ELSE 7900 END, active = true`;
     await page.reload();
     await expect(page.getByText("$29.00", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Places on a course:.*\(\$29\.00\)/)).toBeVisible();
+    if (ORGS_OPEN) await expect(page.getByText(/Places on a course:.*\(\$29\.00\)/)).toBeVisible();
+    else await expect(page.getByText(/Each code gives one person a course to keep for\s+good, at \$29\.00 per person/)).toBeVisible();
     await expect(page.getByText("$9.99")).toBeVisible();
     await expect(page.getByText("$79.00")).toBeVisible();
     await expect(page.getByText(/20% off your first purchase/)).toBeVisible();
@@ -2561,6 +2574,32 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
     await page.goto("/pricing");
     await expect(page.getByRole("link", { name: "Give a gift" })).toBeVisible();
 
+    // A team lead buys a code for each person in one go, and downloads them.
+    await page.goto(`/gift?course=${slug}#buy`);
+    await page.getByLabel(/Who is it for/).fill("Sales team");
+    await page.getByLabel("How many gift codes?").fill("5");
+    await page.getByRole("button", { name: "Make a test gift (no payment)" }).click();
+    await expect(page.getByText(/Your gift codes are ready/)).toBeVisible();
+    await expect(gifts.getByText("5 × AI for Gift Tests")).toBeVisible();
+    await expect(gifts.getByText("0 of 5 used")).toBeVisible();
+    const download = page.waitForEvent("download");
+    await gifts.getByRole("link", { name: "Download all codes (spreadsheet)" }).click();
+    const sheet = await (await download).path();
+    const rows = (await import("node:fs")).readFileSync(sheet, "utf8").trim().split(/\r?\n/);
+    expect(rows).toHaveLength(6);
+    expect(rows[1]).toMatch(/^"[2-9A-HJKMNP-Z]{4}(-[2-9A-HJKMNP-Z]{4}){3}","AI for Gift Tests","Not used yet"/);
+    await gifts.getByText("Show the codes").click();
+    await expect(gifts.locator("details code")).toHaveCount(5);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // Someone else can't download them.
+    const purchase = (await gifts.getByRole("link", { name: "Download all codes (spreadsheet)" }).getAttribute("href"))!;
+    expect((await friend.request.get(base + purchase)).status()).toBe(404);
+
+    if (!ORGS_OPEN) {
+      for (const ctx of [buyer, friend]) await ctx.close();
+      return;
+    }
     // An organisation (no plan needed) buys a test place and gives it to a member.
     const owner = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await signIn(owner);
@@ -2820,7 +2859,38 @@ test("the terms of use are one click from every page", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("before organisations open, they're hidden everywhere and teams are pointed to gift codes", async ({ browser }) => {
+  test.skip(ORGS_OPEN, "Organisations are open in this build");
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("navigation", { name: "Who Buggle Learn is for" })).toHaveCount(0);
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /organisations/i })).toHaveCount(0);
+  for (const path of ["/organisations", "/organisations/new", "/org/any-team", "/org/any-team/billing", "/join/abc"])
+    expect((await page.goto(path))!.status(), path).toBe(404);
+
+  // Sign-up is for yourself only.
+  await page.goto("/sign-up?callbackUrl=%2Forganisations%2Fnew");
+  await expect(page.getByRole("heading", { name: "Create your free account" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Who is this account for?" })).toHaveCount(0);
+
+  // Prices and help send teams to gift codes.
+  await page.goto("/pricing");
+  await expect(page.getByRole("heading", { name: /For teams and classes/ })).toBeVisible();
+  await expect(page.getByText(/plans for organisations|See organisation plans/)).toHaveCount(0);
+  await page.getByRole("link", { name: "Buy codes for a team" }).click();
+  await expect(page).toHaveURL(/\/gift#buy$/);
+  await page.goto("/support");
+  await expect(page.getByText("How do organisations work?")).toHaveCount(0);
+  await expect(page.getByText("Can I buy for my team, staff or class?")).toBeVisible();
+  const map = await (await page.request.get(base + "/sitemap.xml")).text();
+  expect(map).not.toContain("/organisations");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await context.close();
+});
+
 test("organisations are easy to find: the switch at the top, and a choice on sign-up", async ({ browser }) => {
+  needsOrgs();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto("/");
@@ -2856,6 +2926,33 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   await page.goto("/organisations/new");
   await expect(page).toHaveURL(/\/sign-up\?callbackUrl=%2Forganisations%2Fnew/);
   await context.close();
+});
+
+test("learners stay signed in while they use the site, for 7 days from their last visit", async ({ browser }) => {
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const context = await browser.newContext();
+  try {
+    const id = await signIn(context);
+    const day = 24 * 60 * 60 * 1000;
+    const cookie = async () => (await context.cookies()).find((c) => c.name.endsWith("better-auth.session_token"))!;
+    // A new sign-in lasts 7 days.
+    expect((await cookie()).expires * 1000 - Date.now()).toBeGreaterThan(6.9 * day);
+
+    // Two days later the sign-in has 5 days left. Opening any page renews it to 7 days again.
+    await sql`UPDATE auth_session SET "expiresAt" = now() + interval '5 days', "updatedAt" = now() - interval '2 days' WHERE "userId" = ${id}`;
+    const page = await context.newPage();
+    const renewed = page.waitForResponse((r) => r.url().endsWith("/api/auth/get-session") && r.status() === 200);
+    await page.goto("/dashboard");
+    const response = await renewed;
+    await expect(page.getByRole("heading", { name: /Welcome/, level: 1 })).toBeVisible();
+    expect((await response.headerValue("set-cookie")) ?? "").toMatch(/session_token=.*Max-Age=604800/);
+    const token = decodeURIComponent((await cookie()).value).split(".")[0];
+    const [s] = await sql`SELECT "expiresAt" FROM auth_session WHERE token = ${token}`;
+    expect(new Date(s.expiresAt).getTime() - Date.now()).toBeGreaterThan(6.9 * day);
+  } finally {
+    await context.close();
+    await sql.end();
+  }
 });
 
 test("password boxes have an eye button to show and hide the password", async ({ page }) => {

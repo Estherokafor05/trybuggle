@@ -3,12 +3,13 @@ import Link from "next/link";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Sparkles } from "@/components/Sparkles";
+import { ORGANISATIONS_OPEN } from "@/lib/features";
 import { listPlans } from "@/server/organisations";
 import { learnerPrices, money, offers } from "@/server/pricing";
 
 export const metadata: Metadata = {
   title: "Prices | Buggle Learn",
-  description: "What's free and what's paid on Buggle Learn: the free Essentials, one Deep Dive course, all-access, and plans for organisations.",
+  description: "What's free and what's paid on Buggle Learn: the free Essentials, one Deep Dive course, all-access, and gift codes for teams.",
 };
 export const dynamic = "force-dynamic";
 
@@ -111,29 +112,44 @@ export default async function PricingPage() {
           </Link>
         </div>
 
-        <h2 className="mt-10 text-2xl font-bold">👥 For organisations</h2>
-        <ul className="mt-4 grid gap-4 md:grid-cols-3">
-          {[
-            { title: "Buggle content", text: "Every Buggle Learn course for your people, with team progress, your logo and name." },
-            { title: "Your own space", text: "The course builder for your own courses, with team progress, your logo and name." },
-            { title: "Both together", text: "Everything: our courses and your own." },
-          ].map((p) => (
-            <li key={p.title} className="rounded-3xl border border-line bg-white p-6">
-              <h3 className="text-lg font-bold">{p.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink">{p.text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-ink">
-          Priced per learner, monthly or yearly{lowest ? `, from ${money(lowest.pricePerSeatYear, lowest.currency)} per learner per year` : ""}.{" "}
-          <Link href="/organisations" className="font-semibold text-navy underline underline-offset-4">
-            See organisation plans
-          </Link>
-        </p>
-        <p className="mt-3 rounded-2xl bg-blush p-4 text-sm text-ink">
-          🎁 <b>Places on a course:</b> organisations can also buy places on a single course for colleagues, with or without a plan, to keep for good. Same price
-          per place as one course{prices?.course.active ? ` (${money(prices.course.amount)})` : ""}.
-        </p>
+        {ORGANISATIONS_OPEN ? (
+          <>
+            <h2 className="mt-10 text-2xl font-bold">👥 For organisations</h2>
+            <ul className="mt-4 grid gap-4 md:grid-cols-3">
+              {[
+                { title: "Buggle content", text: "Every Buggle Learn course for your people, with team progress, your logo and name." },
+                { title: "Your own space", text: "The course builder for your own courses, with team progress, your logo and name." },
+                { title: "Both together", text: "Everything: our courses and your own." },
+              ].map((p) => (
+                <li key={p.title} className="rounded-3xl border border-line bg-white p-6">
+                  <h3 className="text-lg font-bold">{p.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink">{p.text}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-ink">
+              Priced per learner, monthly or yearly{lowest ? `, from ${money(lowest.pricePerSeatYear, lowest.currency)} per learner per year` : ""}.{" "}
+              <Link href="/organisations" className="font-semibold text-navy underline underline-offset-4">
+                See organisation plans
+              </Link>
+            </p>
+            <p className="mt-3 rounded-2xl bg-blush p-4 text-sm text-ink">
+              🎁 <b>Places on a course:</b> organisations can also buy places on a single course for colleagues, with or without a plan, to keep for good. Same price
+              per place as one course{prices?.course.active ? ` (${money(prices.course.amount)})` : ""}.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-10 text-2xl font-bold">👥 For teams and classes</h2>
+            <p className="mt-3 max-w-[62ch] text-ink">
+              Buying for colleagues, staff or students? Buy several gift codes in one payment, one for each person. Each code gives one person a course to keep for
+              good{prices?.course.active ? `, at ${money(prices.course.amount)} per person` : ""}.
+            </p>
+            <Link href="/gift#buy" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white hover:bg-brand-deep">
+              Buy codes for a team
+            </Link>
+          </>
+        )}
       </main>
       <SiteFooter />
     </>
