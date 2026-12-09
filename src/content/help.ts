@@ -1,6 +1,6 @@
 // The help centre: common questions, in plain words. Keep answers true to
 // how Buggle Learn works today, and update them when something changes.
-import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
 export type HelpTopic = {
   id: string;
@@ -82,8 +82,13 @@ const TOPICS: HelpTopic[] = [
       },
       {
         q: "How do points and the leaderboard work?",
-        a: "You earn points for passing checks, finishing units and helping in the forum. Points are only for fun and ranking; they don't change your results. You can hide yourself from the leaderboard in Settings.",
+        a: `You earn points for passing checks, finishing units, helping in the forum and inviting friends. Points rank you on the leaderboard and never change your results.${POINTS_COURSES_OPEN ? " Some Deep Dive courses can be opened with points: spending them doesn't change your place on the leaderboard." : ""} You can hide yourself from the leaderboard in Settings.`,
         link: { label: "See the leaderboard", href: "/leaderboard" },
+      },
+      {
+        q: "How do I invite a friend?",
+        a: "Copy your invite link from your dashboard or Settings and send it to a friend. When they sign up with it, confirm their email and pass their first knowledge check, you get points. Up to 10 friends earn points each month.",
+        link: { label: "Get your invite link", href: "/account" },
       },
     ],
   },

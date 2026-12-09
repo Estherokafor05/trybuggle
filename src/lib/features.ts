@@ -8,3 +8,12 @@
 
 /** Whether organisations are open: the "For organisations" pages, plans, members and their own courses. */
 export const ORGANISATIONS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "open";
+
+/**
+ * Whether Deep Dive courses can be opened with points: the "Points to open"
+ * setting in admin, "Use your points" on the leaderboard and the points option
+ * on a course's unlock panel. Hidden until the idea is agreed; inviting friends
+ * and earning points stay on. To open it, set NEXT_PUBLIC_POINTS_COURSES=open
+ * in Vercel for that environment and redeploy.
+ */
+export const POINTS_COURSES_OPEN = process.env.NEXT_PUBLIC_POINTS_COURSES === "open";

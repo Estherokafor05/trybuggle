@@ -1,9 +1,9 @@
 // What a learner needs to do to open a Deep Dive course: finish what comes
 // first, or unlock the paid chapters. Plain about what's free and what's paid.
 import Link from "next/link";
-import { buyAllAccessAction, buyCourseAction, endTestPurchasesAction, testPurchaseAction } from "@/app/actions/deep-dive";
+import { buyAllAccessAction, buyCourseAction, endTestPurchasesAction, openWithPointsAction, testPurchaseAction } from "@/app/actions/deep-dive";
 import { Buggle } from "@/components/Buggle";
-import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 import type { Access, Gate } from "@/server/deep-dive";
 import { money, type Quote } from "@/server/pricing";
 
@@ -59,6 +59,7 @@ export function UnlockPanel({
   signedIn,
   buy,
   live = false,
+  points = null,
 }: {
   course: { id: string; slug: string; title: string };
   access: Access;
@@ -68,6 +69,8 @@ export function UnlockPanel({
   buy?: Options;
   /** Stripe is set up, so real (or Stripe test mode) payments can be taken. */
   live?: boolean;
+  /** The points that open this course, and how many this learner can spend. Null if points can't open it. */
+  points?: { cost: number; balance: number } | null;
 }) {
   const canBuy = live && buy && (buy.course || buy.month || buy.year);
   if (access.entitled)
@@ -189,6 +192,30 @@ export function UnlockPanel({
         </div>
       ) : (
         <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink">Buying opens soon. 🚀</p>
+      )}
+      {POINTS_COURSES_OPEN && points && signedIn && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mint p-4">
+          <div className="min-w-0">
+            <p className="font-bold text-navy">⭐ Or open it with {points.cost} points</p>
+            <p className="text-sm text-ink">
+              {points.balance >= points.cost
+                ? `You have ${points.balance} points to spend. It's yours to keep, and your place on the leaderboard stays the same.`
+                : `You have ${points.balance} of ${points.cost}. Earn more by passing knowledge checks, helping in the forum and inviting friends.`}
+            </p>
+          </div>
+          {points.balance >= points.cost ? (
+            <form action={openWithPointsAction}>
+              <input type="hidden" name="course" value={course.slug} />
+              <button type="submit" className={primary}>
+                Open with {points.cost} points
+              </button>
+            </form>
+          ) : (
+            <Link href="/leaderboard#use-points" className={outline}>
+              How to earn points
+            </Link>
+          )}
+        </div>
       )}
     </section>
   );

@@ -9,11 +9,14 @@ import { OrgLogo } from "@/components/org/OrgShell";
 import { Buggle } from "@/components/Buggle";
 import { Sparkles } from "@/components/Sparkles";
 import { Badges } from "@/components/rewards/Badges";
+import { myInvites, pointsCourses, pointsToSpend } from "@/server/points";
+import { siteOrigin } from "@/server/site";
+import { InviteCard } from "@/components/rewards/InviteCard";
 import { visibleCourses } from "@/server/builder-learn";
 import { catalogue } from "@/server/deep-dive";
 import { myRewards } from "@/server/rewards";
 import { canManage, myOrganisations } from "@/server/organisations";
-import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Your dashboard | Buggle Learn" };
 
@@ -181,11 +184,15 @@ export default async function DashboardPage() {
   } catch {
     data = null;
   }
-  const [orgs, more, rewards, deepDive] = await Promise.all([
+  const [orgs, more, rewards, deepDive, invites, origin, spendable, forPoints] = await Promise.all([
     myOrganisations(session.user.id).catch(() => []),
     visibleCourses(session.user.id).catch(() => []),
     myRewards(session.user.id).catch(() => null),
     catalogue(session.user.id).catch(() => []),
+    myInvites(session.user.id).catch(() => null),
+    siteOrigin().catch(() => "https://www.bugglelearn.com"),
+    POINTS_COURSES_OPEN ? pointsToSpend(session.user.id).catch(() => 0) : 0,
+    POINTS_COURSES_OPEN ? pointsCourses(session.user.id).catch(() => []) : [],
   ]);
   const foundation = deepDive.find((c) => c.isFoundation);
 
@@ -293,6 +300,8 @@ export default async function DashboardPage() {
                   )}
                 </section>
 
+                {invites && <InviteCard invites={invites} origin={origin} compact />}
+
                 {rewards && (
                   <section aria-labelledby="points-title" className="rounded-[1.75rem] border border-line bg-white p-5 sm:p-6">
                     <h2 id="points-title" className="flex items-center gap-2 text-lg font-bold">
@@ -313,6 +322,14 @@ export default async function DashboardPage() {
                         </dd>
                       </div>
                     </dl>
+                    {POINTS_COURSES_OPEN && forPoints.some((c) => !c.has) && (
+                      <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-ink">
+                        <b>{spendable} points</b> to spend.{" "}
+                        <Link href="/leaderboard#use-points" className="font-semibold text-navy underline underline-offset-4">
+                          Open a course with points
+                        </Link>
+                      </p>
+                    )}
                     <div className="mt-3">
                       <Badges badges={rewards.badges} compact />
                     </div>

@@ -5,10 +5,13 @@ import { currentSession } from "@/auth";
 import { Avatar } from "@/components/Avatar";
 import { BuggleSays } from "@/components/Buggle";
 import { Badges } from "@/components/rewards/Badges";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { shortName } from "@/lib/people";
 import { myOrganisations } from "@/server/organisations";
+import { openWithPointsAction } from "@/app/actions/deep-dive";
+import { pointsCourses, pointsToSpend } from "@/server/points";
 import { EARN, hiddenFromLeaderboard, leaderboard, myRewards, type Period } from "@/server/rewards";
 
 export const metadata: Metadata = { title: "Leaderboard | Buggle Learn" };
@@ -26,7 +29,13 @@ export default async function LeaderboardPage({ searchParams }: Props) {
   const period: Period = q.period === "all" ? "all" : "week";
   const orgs = await myOrganisations(me).catch(() => []);
   const org = orgs.find((o) => o.org.slug === q.org)?.org ?? null;
-  const [mine, board, hidden] = await Promise.all([myRewards(me), leaderboard(me, { period, orgId: org?.id ?? null }), hiddenFromLeaderboard(me)]);
+  const [mine, board, hidden, spendable, forPoints] = await Promise.all([
+    myRewards(me),
+    leaderboard(me, { period, orgId: org?.id ?? null }),
+    hiddenFromLeaderboard(me),
+    POINTS_COURSES_OPEN ? pointsToSpend(me).catch(() => 0) : 0,
+    POINTS_COURSES_OPEN ? pointsCourses(me).catch(() => []) : [],
+  ]);
   const href = (p: Period, o: string | null) => `/leaderboard?period=${p}${o ? `&org=${o}` : ""}`;
   const youOutside = board.you && !board.top.some((r) => r.you);
 
@@ -41,7 +50,8 @@ export default async function LeaderboardPage({ searchParams }: Props) {
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Rewards</p>
           <h1 className="mt-2 max-w-[18ch] text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight">Leaderboard</h1>
           <p className="mt-3 max-w-[52ch] leading-relaxed text-ink">
-            Earn points by learning and by helping others in the forum. Points are just for fun: they never change your scores or certificates.
+            Earn points by learning, helping others in the forum and inviting friends. Points never change your scores or certificates
+            {POINTS_COURSES_OPEN ? ", and some courses can be opened with them." : "."}
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -127,6 +137,43 @@ export default async function LeaderboardPage({ searchParams }: Props) {
             </div>
           )}
         </section>
+
+        {POINTS_COURSES_OPEN && forPoints.length > 0 && (
+          <section id="use-points" aria-labelledby="use-points-title" className="mt-6 scroll-mt-24 rounded-3xl border-2 border-brand/40 bg-white p-5 sm:p-6">
+            <h2 id="use-points-title" className="text-xl font-bold">
+              <span aria-hidden="true">🔓</span> Use your points
+            </h2>
+            <p className="mt-1 text-sm text-ink">
+              You have <b>{spendable} points</b> to spend. A course you open with points is yours to keep. Spending points doesn&apos;t change your place on the
+              leaderboard.
+            </p>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {forPoints.map((c) => (
+                <li key={c.id} className="flex flex-col gap-2 rounded-2xl bg-lavender p-4">
+                  <p className="font-bold text-navy">{c.title}</p>
+                  <p className="text-sm text-ink">{c.points} points</p>
+                  {c.has ? (
+                    <Link href={`/learn/${c.slug}`} className="mt-auto text-sm font-semibold text-navy underline underline-offset-4">
+                      You have this course: go to it
+                    </Link>
+                  ) : spendable >= c.points ? (
+                    <form action={openWithPointsAction} className="mt-auto">
+                      <input type="hidden" name="course" value={c.slug} />
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 items-center rounded-full bg-navy px-5 text-sm font-semibold text-white hover:bg-brand-deep"
+                      >
+                        Open with {c.points} points<span className="sr-only">: {c.title}</span>
+                      </button>
+                    </form>
+                  ) : (
+                    <p className="mt-auto text-sm text-muted">{c.points - spendable} more points to go</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <section aria-labelledby="badges-title" className="mt-6 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <h2 id="badges-title" className="text-xl font-bold">

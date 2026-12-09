@@ -14,6 +14,8 @@ const base = localBase();
  * organisations run only when they're open, and the hidden checks only when not.
  */
 const ORGS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "open";
+/** Opening courses with points is hidden until NEXT_PUBLIC_POINTS_COURSES=open (src/lib/features.ts). */
+const POINTS_COURSES = process.env.NEXT_PUBLIC_POINTS_COURSES === "open";
 const needsOrgs = () => test.skip(!ORGS_OPEN, "Organisations are hidden in this build (NEXT_PUBLIC_ORGANISATIONS is not open)");
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
@@ -2631,6 +2633,77 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
   }
 });
 
+
+test("invites and points: a learner shares their link, a friend signs up with it, and (when open) points open a course", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const slug = `ai-points-${randomUUID().slice(0, 6)}`;
+  const [c] = await sql`INSERT INTO courses(slug, title, summary, source, kind, free_chapters, catalogue_position, status, points_to_open)
+    VALUES(${slug}, 'AI for Point Spenders', 'A course to open with points.', 'builder', 'deep_dive', 0, 7, 'published', 20) RETURNING id`;
+  const friendEmail = `qa-invited-${randomUUID()}@example.com`;
+  try {
+    // The invite card is on the dashboard and in Settings, not on the home page.
+    const ada = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const adaId = await signIn(ada);
+    const page = await ada.newPage();
+    await page.goto("/");
+    await expect(page.getByText(/Invite a friend, earn/)).toHaveCount(0);
+    await page.goto("/account");
+    const card = page.getByRole("region", { name: /Invite a friend, earn 50 points/ });
+    await expect(card).toBeVisible();
+    const link = (await card.getByLabel("Your invite link").textContent())!;
+    expect(link).toMatch(/\/invite\/[2-9a-hjkmnp-z]{8}$/);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("region", { name: /Invite a friend/ })).toBeVisible();
+
+    // A friend opens the link and signs up; Ada is shown as the one who invited them.
+    const friend = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const fpage = await friend.newPage();
+    await fpage.goto(link.slice(link.indexOf("/invite/")));
+    await expect(fpage).toHaveURL(/\/sign-up$/);
+    await expect(fpage.getByText(/Test invited you to Buggle Learn/)).toBeVisible();
+    await fpage.getByLabel("I am 15 or over").check();
+    await fpage.getByLabel("Your name").fill("Femi Friend");
+    await fpage.getByLabel("Email").fill(friendEmail);
+    await fpage.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await fpage.getByLabel("Type your password again").fill(PASSWORD);
+    await fpage.getByRole("button", { name: "Create my account" }).click();
+    await expect(fpage).toHaveURL(/\/sign-up\/check-email/);
+    const [ref] = await sql`SELECT r.inviter_id FROM referrals r JOIN auth_user u ON u.id = r.invitee_id WHERE u.email = ${friendEmail}`;
+    expect(ref.inviter_id).toBe(adaId);
+    await page.goto("/account");
+    await expect(page.getByText(/1 friend has joined with your link/)).toBeVisible();
+
+    // Ada earns points by learning, then opens a course with them from the leaderboard.
+    await passUpTo(ada, "ai-foundations", "before-chatgpt");
+    await page.goto("/leaderboard");
+    if (!POINTS_COURSES) {
+      // Not open yet: no way to spend points, even on a course an admin has priced in points.
+      await expect(page.getByRole("region", { name: "Use your points" })).toHaveCount(0);
+      await expect(page.getByText(/some courses can be opened with them/)).toHaveCount(0);
+      await page.goto(`/learn/${slug}`);
+      await expect(page.getByText(/open it with \d+ points/)).toHaveCount(0);
+      for (const ctx of [ada, friend]) await ctx.close();
+      return;
+    }
+    const use = page.getByRole("region", { name: "Use your points" });
+    await expect(use.getByText("AI for Point Spenders", { exact: true })).toBeVisible();
+    await use.getByRole("button", { name: /Open with 20 points/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/learn/${slug}\\?notice=opened-with-points`));
+    await expect(page.getByText(/Opened with your points/)).toBeVisible();
+    const [own] = await sql`SELECT source FROM course_entitlements WHERE learner_id = ${adaId} AND course_id = ${c.id}`;
+    expect(own.source).toBe("points");
+    for (const ctx of [ada, friend]) await ctx.close();
+  } finally {
+    await sql`DELETE FROM point_spends WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM course_entitlements WHERE course_id = ${c.id}`;
+    await sql`DELETE FROM courses WHERE id = ${c.id}`;
+    await sql`DELETE FROM auth_user WHERE email = ${friendEmail}`;
+    await sql.end();
+  }
+});
 
 test("support: search the help centre, send a request as a guest and as a learner, reply and mark it solved", async ({ browser }) => {
   const sql = postgres(localDatabaseUrl(), { max: 1 });

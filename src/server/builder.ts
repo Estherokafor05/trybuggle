@@ -5,6 +5,7 @@
 import { randomBytes } from "node:crypto";
 import type { TransactionSql } from "postgres";
 import { db } from "./database";
+import { parsePointsToOpen } from "./points";
 import { MISTAKE } from "@/lib/builder-blocks";
 import { deleteCourseFiles, deleteUnused, mediaBelongs, mediaIdsIn } from "./builder-media";
 
@@ -215,7 +216,7 @@ export async function updateCourse(b: Builder, courseId: string, input: { title:
 export async function updateCourseType(
   b: Builder,
   courseId: string,
-  input: { kind: unknown; foundation: unknown; freeChapters: unknown; position: unknown },
+  input: { kind: unknown; foundation: unknown; freeChapters: unknown; position: unknown; pointsToOpen?: unknown },
 ): Promise<Fail | { ok: true }> {
   if (b.kind !== "admin") return { error: "Only Buggle Learn can put courses in the Deep Dive." };
   if (!(await ownCourse(b, courseId))) return { error: "That course no longer exists." };
@@ -225,10 +226,14 @@ export async function updateCourseType(
   const position = Number(input.position);
   if (!Number.isInteger(free) || free < 0 || free > 20) return { error: "Free chapters must be a whole number from 0 to 20." };
   if (!Number.isInteger(position) || position < 1 || position > 999) return { error: "Order in the catalogue must be from 1 to 999." };
+  // Not sent (points can't open courses yet): keep what's there.
+  const points = input.pointsToOpen === undefined ? null : parsePointsToOpen(input.pointsToOpen);
+  if (points && "error" in points) return points;
   await db().begin(async (tx) => {
     if (foundation) await tx`UPDATE courses SET is_foundation = false WHERE is_foundation AND id <> ${courseId}`;
     await tx`UPDATE courses SET kind = ${kind}, is_foundation = ${foundation}, free_chapters = ${kind === "deep_dive" ? free : 0},
-      catalogue_position = ${position} WHERE id = ${courseId}`;
+      catalogue_position = ${position},
+      points_to_open = ${kind !== "deep_dive" ? null : points && "points" in points ? points.points : tx`points_to_open`} WHERE id = ${courseId}`;
   });
   return { ok: true };
 }
@@ -246,7 +251,7 @@ export async function courseOutlineFor(b: Builder, courseId: string) {
   const course = await ownCourse(b, courseId);
   if (!course) return null;
   const sql = db();
-  const [c] = await sql`SELECT id, slug, title, summary, status, kind, is_foundation, free_chapters, catalogue_position FROM courses WHERE id = ${courseId}`;
+  const [c] = await sql`SELECT id, slug, title, summary, status, kind, is_foundation, free_chapters, catalogue_position, points_to_open FROM courses WHERE id = ${courseId}`;
   const [sections, items] = await Promise.all([
     sql`SELECT id, title, position FROM course_sections WHERE course_id = ${courseId} ORDER BY position`,
     sql`SELECT i.id, i.section_id, i.slug, i.title, i.position, i.estimated_minutes, i.layout,
@@ -264,6 +269,7 @@ export async function courseOutlineFor(b: Builder, courseId: string) {
     isFoundation: Boolean(c.is_foundation),
     freeChapters: c.free_chapters as number,
     position: c.catalogue_position as number,
+    pointsToOpen: (c.points_to_open as number | null) ?? null,
     sections: sections.map((s) => ({
       id: s.id as string,
       title: s.title as string,

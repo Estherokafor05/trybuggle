@@ -87,11 +87,11 @@ export type OrgKind = keyof typeof ORG_KINDS;
 export const FAILED_PEOPLE = ["signin.failed", "signup.failed", "password.reset_failed", "password.change_failed", "gift.redeem_failed", "org.join_failed"];
 
 const PREFIXES: Record<Exclude<PeopleKind | OrgKind, "all" | "failed">, string[]> = {
-  signins: ["signin", "signout", "signup", "account.created", "email."],
+  signins: ["signin", "signout", "signup", "account.created", "email.", "invite."],
   learning: ["lesson.", "check.", "certificate.", "course.", "feedback."],
   account: ["account.", "password.", "profile.", "google.", "settings."],
   community: ["forum.", "support."],
-  payments: ["purchase.", "gift.", "refund.", "billing."],
+  payments: ["purchase.", "gift.", "refund.", "billing.", "points."],
   members: ["org.member", "org.invite", "org.join", "org.created", "org.left"],
   settings: ["org.settings"],
   billing: ["org.plan", "org.places", "org.billing"],
