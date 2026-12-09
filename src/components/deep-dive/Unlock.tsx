@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { buyAllAccessAction, buyCourseAction, endTestPurchasesAction, openWithPointsAction, testPurchaseAction } from "@/app/actions/deep-dive";
 import { Buggle } from "@/components/Buggle";
-import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 import type { Access, Gate } from "@/server/deep-dive";
 import { money, type Quote } from "@/server/pricing";
 
@@ -193,7 +193,7 @@ export function UnlockPanel({
       ) : (
         <p className="mt-4 rounded-2xl bg-canvas p-4 text-sm text-ink">Buying opens soon. 🚀</p>
       )}
-      {points && signedIn && (
+      {POINTS_COURSES_OPEN && points && signedIn && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mint p-4">
           <div className="min-w-0">
             <p className="font-bold text-navy">⭐ Or open it with {points.cost} points</p>

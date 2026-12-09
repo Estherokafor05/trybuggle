@@ -2,6 +2,7 @@
 // and the dashboard, never on the home page.
 import Link from "next/link";
 import { CopyCode } from "@/components/gifts/CopyCode";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import type { myInvites } from "@/server/points";
 
 type Invites = Awaited<ReturnType<typeof myInvites>>;
@@ -16,7 +17,7 @@ export function InviteCard({ invites, origin, compact = false }: { invites: Invi
       </h2>
       <p className="mt-1 text-sm leading-relaxed text-ink">
         Send your link to a friend. When they sign up, confirm their email and pass their first knowledge check, you get {invites.points} points on the
-        leaderboard. Points can open courses.
+        leaderboard.{POINTS_COURSES_OPEN ? " Points can open courses." : ""}
       </p>
       <div className="mt-3">
         <CopyCode code={link} label="Your invite link" />
@@ -30,8 +31,8 @@ export function InviteCard({ invites, origin, compact = false }: { invites: Invi
       {!compact && (
         <p className="mt-2 text-xs text-muted">
           Up to {invites.perMonth} friends earn points each month.{" "}
-          <Link href="/leaderboard#use-points" className="font-semibold text-navy underline underline-offset-4">
-            What can points open?
+          <Link href={POINTS_COURSES_OPEN ? "/leaderboard#use-points" : "/leaderboard"} className="font-semibold text-navy underline underline-offset-4">
+            {POINTS_COURSES_OPEN ? "What can points open?" : "See the leaderboard"}
           </Link>
         </p>
       )}

@@ -226,12 +226,14 @@ export async function updateCourseType(
   const position = Number(input.position);
   if (!Number.isInteger(free) || free < 0 || free > 20) return { error: "Free chapters must be a whole number from 0 to 20." };
   if (!Number.isInteger(position) || position < 1 || position > 999) return { error: "Order in the catalogue must be from 1 to 999." };
-  const points = parsePointsToOpen(input.pointsToOpen);
-  if ("error" in points) return points;
+  // Not sent (points can't open courses yet): keep what's there.
+  const points = input.pointsToOpen === undefined ? null : parsePointsToOpen(input.pointsToOpen);
+  if (points && "error" in points) return points;
   await db().begin(async (tx) => {
     if (foundation) await tx`UPDATE courses SET is_foundation = false WHERE is_foundation AND id <> ${courseId}`;
     await tx`UPDATE courses SET kind = ${kind}, is_foundation = ${foundation}, free_chapters = ${kind === "deep_dive" ? free : 0},
-      catalogue_position = ${position}, points_to_open = ${kind === "deep_dive" ? points.points : null} WHERE id = ${courseId}`;
+      catalogue_position = ${position},
+      points_to_open = ${kind !== "deep_dive" ? null : points && "points" in points ? points.points : tx`points_to_open`} WHERE id = ${courseId}`;
   });
   return { ok: true };
 }

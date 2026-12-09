@@ -8,6 +8,7 @@ import { LockIcon } from "@/components/LockIcon";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { GateNotice, UnlockPanel } from "@/components/deep-dive/Unlock";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import { pointsOffer } from "@/server/points";
 import { courseForLearner } from "@/server/builder-learn";
 import { canTestPurchase } from "@/server/deep-dive";
@@ -115,7 +116,7 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
               signedIn={Boolean(session)}
               buy={buy}
               live={stripeConfigured()}
-              points={await pointsOffer(session?.user?.id ?? null, course.id).catch(() => null)}
+              points={POINTS_COURSES_OPEN ? await pointsOffer(session?.user?.id ?? null, course.id).catch(() => null) : null}
             />
           </div>
         )}

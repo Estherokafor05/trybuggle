@@ -5,6 +5,7 @@ import { currentSession } from "@/auth";
 import { Avatar } from "@/components/Avatar";
 import { BuggleSays } from "@/components/Buggle";
 import { Badges } from "@/components/rewards/Badges";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { shortName } from "@/lib/people";
@@ -32,8 +33,8 @@ export default async function LeaderboardPage({ searchParams }: Props) {
     myRewards(me),
     leaderboard(me, { period, orgId: org?.id ?? null }),
     hiddenFromLeaderboard(me),
-    pointsToSpend(me).catch(() => 0),
-    pointsCourses(me).catch(() => []),
+    POINTS_COURSES_OPEN ? pointsToSpend(me).catch(() => 0) : 0,
+    POINTS_COURSES_OPEN ? pointsCourses(me).catch(() => []) : [],
   ]);
   const href = (p: Period, o: string | null) => `/leaderboard?period=${p}${o ? `&org=${o}` : ""}`;
   const youOutside = board.you && !board.top.some((r) => r.you);
@@ -49,8 +50,8 @@ export default async function LeaderboardPage({ searchParams }: Props) {
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Rewards</p>
           <h1 className="mt-2 max-w-[18ch] text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight">Leaderboard</h1>
           <p className="mt-3 max-w-[52ch] leading-relaxed text-ink">
-            Earn points by learning, helping others in the forum and inviting friends. Points never change your scores or certificates, and some courses
-            can be opened with them.
+            Earn points by learning, helping others in the forum and inviting friends. Points never change your scores or certificates
+            {POINTS_COURSES_OPEN ? ", and some courses can be opened with them." : "."}
           </p>
           <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[
@@ -137,7 +138,7 @@ export default async function LeaderboardPage({ searchParams }: Props) {
           )}
         </section>
 
-        {forPoints.length > 0 && (
+        {POINTS_COURSES_OPEN && forPoints.length > 0 && (
           <section id="use-points" aria-labelledby="use-points-title" className="mt-6 scroll-mt-24 rounded-3xl border-2 border-brand/40 bg-white p-5 sm:p-6">
             <h2 id="use-points-title" className="text-xl font-bold">
               <span aria-hidden="true">🔓</span> Use your points

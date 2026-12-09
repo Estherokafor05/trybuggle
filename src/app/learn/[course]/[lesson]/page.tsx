@@ -7,6 +7,7 @@ import { trackView } from "@/server/activity";
 import { KnowledgeCheck } from "@/components/assessment/KnowledgeCheck";
 import { LessonContent } from "@/components/builder/LessonBlocks";
 import { GateNotice, UnlockPanel } from "@/components/deep-dive/Unlock";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import { pointsOffer } from "@/server/points";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -59,7 +60,7 @@ export default async function LearnLessonPage({ params }: Props) {
               signedIn
               buy={await buyOptions(session.user.id)}
               live={stripeConfigured()}
-              points={await pointsOffer(session.user.id, course.id).catch(() => null)}
+              points={POINTS_COURSES_OPEN ? await pointsOffer(session.user.id, course.id).catch(() => null) : null}
             />
           )}
           <Link href={`/learn/${slug}`} className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">

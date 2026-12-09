@@ -7,6 +7,7 @@ import { currentSession } from "@/auth";
 import { track } from "@/server/activity";
 import { endTestPurchases, testPurchase } from "@/server/deep-dive";
 import { learnerPortal, requestRefund, startAllAccessCheckout, startCourseCheckout } from "@/server/learner-payments";
+import { POINTS_COURSES_OPEN } from "@/lib/features";
 import { openWithPoints } from "@/server/points";
 import { siteOrigin } from "@/server/site";
 
@@ -47,6 +48,7 @@ export async function endTestPurchasesAction(form: FormData) {
 export async function openWithPointsAction(form: FormData) {
   const back = backOf(form);
   const user = await learner(back);
+  if (!POINTS_COURSES_OPEN) redirect(withError(back, "Courses can't be opened with points yet."));
   const out = await openWithPoints(user.id, slugOf(form));
   if ("error" in out) redirect(withError(back, out.error));
   await track("points.spent", { user: user.id, details: { what: out.slug, points: out.points } });

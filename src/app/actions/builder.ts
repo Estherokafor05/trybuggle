@@ -80,7 +80,7 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
         foundation: form.get("foundation") === "on",
         freeChapters: text(form, "freeChapters") || "0",
         position: text(form, "position") || "100",
-        pointsToOpen: text(form, "pointsToOpen"),
+        pointsToOpen: form.has("pointsToOpen") ? text(form, "pointsToOpen") : undefined,
       });
       if ("error" in out) return out;
       await actor.log("builder.course_type", course, { kind: text(form, "kind"), foundation: form.get("foundation") === "on", pointsToOpen: text(form, "pointsToOpen") || null });

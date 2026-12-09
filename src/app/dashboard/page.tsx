@@ -16,7 +16,7 @@ import { visibleCourses } from "@/server/builder-learn";
 import { catalogue } from "@/server/deep-dive";
 import { myRewards } from "@/server/rewards";
 import { canManage, myOrganisations } from "@/server/organisations";
-import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
 
 export const metadata: Metadata = { title: "Your dashboard | Buggle Learn" };
 
@@ -191,8 +191,8 @@ export default async function DashboardPage() {
     catalogue(session.user.id).catch(() => []),
     myInvites(session.user.id).catch(() => null),
     siteOrigin().catch(() => "https://www.bugglelearn.com"),
-    pointsToSpend(session.user.id).catch(() => 0),
-    pointsCourses(session.user.id).catch(() => []),
+    POINTS_COURSES_OPEN ? pointsToSpend(session.user.id).catch(() => 0) : 0,
+    POINTS_COURSES_OPEN ? pointsCourses(session.user.id).catch(() => []) : [],
   ]);
   const foundation = deepDive.find((c) => c.isFoundation);
 
@@ -322,7 +322,7 @@ export default async function DashboardPage() {
                         </dd>
                       </div>
                     </dl>
-                    {forPoints.some((c) => !c.has) && (
+                    {POINTS_COURSES_OPEN && forPoints.some((c) => !c.has) && (
                       <p className="mt-3 rounded-xl bg-canvas p-3 text-sm text-ink">
                         <b>{spendable} points</b> to spend.{" "}
                         <Link href="/leaderboard#use-points" className="font-semibold text-navy underline underline-offset-4">

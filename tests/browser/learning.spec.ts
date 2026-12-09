@@ -14,6 +14,8 @@ const base = localBase();
  * organisations run only when they're open, and the hidden checks only when not.
  */
 const ORGS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "open";
+/** Opening courses with points is hidden until NEXT_PUBLIC_POINTS_COURSES=open (src/lib/features.ts). */
+const POINTS_COURSES = process.env.NEXT_PUBLIC_POINTS_COURSES === "open";
 const needsOrgs = () => test.skip(!ORGS_OPEN, "Organisations are hidden in this build (NEXT_PUBLIC_ORGANISATIONS is not open)");
 if (!["localhost", "127.0.0.1"].includes(new URL(base).hostname))
   throw new Error("Integration fixtures must run against a local application.");
@@ -2632,7 +2634,7 @@ test("gifts: a learner gives a course and a friend opens it with the code; an or
 });
 
 
-test("invites and points: a learner shares their link, a friend signs up with it, and points open a course", async ({ browser }) => {
+test("invites and points: a learner shares their link, a friend signs up with it, and (when open) points open a course", async ({ browser }) => {
   test.setTimeout(120_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `ai-points-${randomUUID().slice(0, 6)}`;
@@ -2677,6 +2679,15 @@ test("invites and points: a learner shares their link, a friend signs up with it
     // Ada earns points by learning, then opens a course with them from the leaderboard.
     await passUpTo(ada, "ai-foundations", "before-chatgpt");
     await page.goto("/leaderboard");
+    if (!POINTS_COURSES) {
+      // Not open yet: no way to spend points, even on a course an admin has priced in points.
+      await expect(page.getByRole("region", { name: "Use your points" })).toHaveCount(0);
+      await expect(page.getByText(/some courses can be opened with them/)).toHaveCount(0);
+      await page.goto(`/learn/${slug}`);
+      await expect(page.getByText(/open it with \d+ points/)).toHaveCount(0);
+      for (const ctx of [ada, friend]) await ctx.close();
+      return;
+    }
     const use = page.getByRole("region", { name: "Use your points" });
     await expect(use.getByText("AI for Point Spenders", { exact: true })).toBeVisible();
     await use.getByRole("button", { name: /Open with 20 points/ }).click();
