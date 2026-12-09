@@ -7,11 +7,9 @@ import { JourneyProgress } from "@/components/JourneyProgress";
 import { LessonPreview } from "@/components/LessonPreview";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getModule } from "@course";
-import { journeyPosition } from "@course";
-import { getBuiltLesson } from "@course";
+import { getBuiltLesson, getModule, journeyPosition, stepLabel } from "@course";
 import { ForumPeek } from "@/components/forum/ForumPeek";
-import { checkIntro, checkQuestions, checkSettings, defaultCheckSettings, lessonCheck } from "@/server/checks";
+import { checkIntro, checkQuestions, settingsFor, defaultCheckSettings, lessonCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
 import { CORE_COURSE, myFeedback } from "@/server/feedback";
 import { LessonFeedback } from "@/components/LessonFeedback";
@@ -51,7 +49,7 @@ export default async function LessonPage({
   const returnTo = `/modules/${slug}/lessons/${lessonSlug}`;
 
   // Anyone can browse modules, but learning needs an account (FRD Version 2).
-  if (!session?.user) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
+  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
 
   if (!lesson) {
     return (
@@ -82,31 +80,15 @@ export default async function LessonPage({
   }
 
   const position = journeyPosition(lessonSlug, slug);
-  const lessonLabel = mod.order === 1 ? `Lesson ${lessonIndex + 1}` : `Episode ${mod.order}.${lessonIndex + 1}`;
+  const lessonLabel = stepLabel(mod.order, lessonIndex);
   const status = await pathStatus(session.user.id, slug);
   const check = lessonCheck(lessonSlug);
-  const [settings, questions] = check ? await Promise.all([checkSettings(check), checkQuestions(check)]) : [defaultCheckSettings, []];
+  const [settings, questions] = check ? await Promise.all([settingsFor(check, session.user.id), checkQuestions(check)]) : [defaultCheckSettings, []];
   const intro = check
-    ? checkIntro(check, settings, mod.order === 1 ? "lesson" : "episode", questions.length)
+    ? checkIntro(check, settings, "lesson", questions.length)
     : undefined;
-  const passedThis = status.done.includes(lessonSlug);
-  const previous = position.previous;
-  const next = position.next;
-  const nextStep = next
-    ? {
-        href: next.href,
-        label: next.label,
-        title: next.title,
-        available: next.available,
-        ...(next.free || session?.user
-          ? {}
-          : { href: `/sign-in?callbackUrl=${encodeURIComponent(next.href)}` }),
-      }
-    : undefined;
-  const signInHref = `/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`;
-  const feedback = session?.user?.id ? await myFeedback(session.user.id, { course: CORE_COURSE, module: slug, lesson: lessonSlug }) : null;
-  // Guests who reach the end of a free lesson sign in on their way to the next one.
-  const nextNeedsSignIn = Boolean(next?.available && !next.free && !session?.user);
+  const { previous, next } = position;
+  const feedback = await myFeedback(session.user.id, { course: CORE_COURSE, module: slug, lesson: lessonSlug });
 
   return (
     <>
@@ -116,7 +98,7 @@ export default async function LessonPage({
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <li>
               <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="/curriculum">
-                Learning path
+                Modules
               </Link>
             </li>
             <li aria-hidden="true">›</li>
@@ -169,67 +151,32 @@ export default async function LessonPage({
         </div>
 
         <span id="lesson-start" className="block scroll-mt-24" />
-        {session?.user && !session.user.id && (
-          <p className="mt-5 rounded-2xl bg-mint p-5 leading-relaxed">
-            Saved learning is now available. Sign in with Google again to
-            connect your account and keep your place across devices.{" "}
-            <Link className="font-semibold underline" href={signInHref}>
-              Connect saved learning
-            </Link>
-          </p>
-        )}
         <LessonPreview
           key={lesson.slug}
           moduleSlug={slug}
           checkIntro={intro}
-          next={nextStep}
+          next={next}
           lesson={lesson}
-          signedIn={Boolean(session?.user?.id)}
-          scope={
-            session?.user?.id
-              ? createHash("sha256")
-                  .update(session.user.id)
-                  .digest("hex")
-                  .slice(0, 24)
-              : "guest"
-          }
+          signedIn
+          scope={createHash("sha256").update(session.user.id).digest("hex").slice(0, 24)}
         />
 
         <section
           aria-labelledby="up-next-title"
-          className={`mt-7 rounded-[2rem] p-6 sm:p-8 ${next?.available ? "bg-hero-lavender" : session?.user ? "bg-mint" : "bg-blush"}`}
+          className={`mt-7 rounded-[2rem] p-6 sm:p-8 ${next?.available ? "bg-hero-lavender" : "bg-mint"}`}
         >
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">
             Step 3 · Move on
           </p>
-          {next?.available && nextNeedsSignIn ? (
+          {next?.available ? (
             <>
               <h2 id="up-next-title" className="mt-2 text-2xl font-bold">
                 Up next: {next.label}, {next.title}
               </h2>
               <p className="mt-3 max-w-[64ch] leading-relaxed text-ink">
-                The first two lessons are free to preview. Sign in with Google
-                to continue with {next.label}. It&apos;s free, and your
-                progress and knowledge check results are saved.
-              </p>
-              <Link
-                href={`/sign-in?callbackUrl=${encodeURIComponent(next.href)}`}
-                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
-              >
-                Continue with Google
-              </Link>
-            </>
-          ) : next?.available ? (
-            <>
-              <h2 id="up-next-title" className="mt-2 text-2xl font-bold">
-                Up next: {next.label}, {next.title}
-              </h2>
-              <p className="mt-3 max-w-[64ch] leading-relaxed text-ink">
-                {!passedThis && status.known
-                  ? `Pass this ${mod.order === 1 ? "lesson" : "episode"}'s knowledge check above to open ${next.id === "final-assessment" ? "the final assessment" : next.label}. Steps open one at a time, in order.`
-                  : next.id === "final-assessment"
-                    ? "You've reached the end of the module. When you're ready, take the final assessment: a short refresher with no time limit."
-                    : `When you're ready, carry on to ${next.label}. You can come back to this one at any time.`}
+                {next.id === "final-assessment"
+                  ? "You've reached the end of the module. When you're ready, take the final assessment: a short refresher with no time limit."
+                  : `When you're ready, carry on to ${next.label}. You can come back to this one at any time.`}
               </p>
               <Link
                 href={next.href}
@@ -238,7 +185,7 @@ export default async function LessonPage({
                 Start {next.label} <span aria-hidden="true">→</span>
               </Link>
             </>
-          ) : session?.user ? (
+          ) : (
             <>
               <h2 id="up-next-title" className="mt-2 text-2xl font-bold">
                 {next
@@ -256,38 +203,14 @@ export default async function LessonPage({
                 Return to Module {mod.order}
               </Link>
             </>
-          ) : (
-            <>
-              <h2 id="up-next-title" className="mt-2 text-2xl font-bold">
-                Continue with a free account
-              </h2>
-              <p className="mt-3 max-w-[64ch] leading-relaxed text-ink">
-                Sign in with Google to save your progress and continue through
-                the learning path.
-                {next && ` ${next.label}, ${next.title}, is still being prepared.`}
-              </p>
-              <Link
-                href={signInHref}
-                className="mt-5 inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
-              >
-                Continue with Google
-              </Link>
-            </>
           )}
         </section>
 
-        {session?.user?.id && (
-          <LessonFeedback course={CORE_COURSE} module={slug} lesson={lessonSlug} noun={mod.order === 1 ? "lesson" : "episode"} initial={feedback} />
-        )}
-
-        <div className="mt-6">
-          <ForumPeek
-            moduleSlug={slug}
-            lessonSlug={lessonSlug}
-            heading={`Questions about this ${mod.order === 1 ? "lesson" : "episode"}?`}
-            intro="See what other learners asked about it, or ask your own. You can come straight back here."
-          />
-        </div>
+        <details className="mt-6 rounded-2xl border border-line bg-white p-4">
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Questions or feedback about this lesson?</summary>
+          <ForumPeek moduleSlug={slug} lessonSlug={lessonSlug} heading="Lesson questions" intro="See what other learners asked, or ask your own question." />
+          <LessonFeedback course={CORE_COURSE} module={slug} lesson={lessonSlug} initial={feedback} />
+        </details>
 
         <nav
           aria-label="Lesson navigation"
@@ -310,7 +233,7 @@ export default async function LessonPage({
             href={`/modules/${slug}`}
             className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4"
           >
-            All Module {mod.order} {mod.order === 1 ? "lessons" : "episodes"}
+            All Module {mod.order} lessons
           </Link>
         </nav>
       </main>

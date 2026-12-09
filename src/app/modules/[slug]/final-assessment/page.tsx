@@ -12,8 +12,7 @@ import { stepLabel } from "@course";
 import { getModule } from "@course";
 import { passMark } from "@/lib/assessment-scoring";
 import { hasFinalAssessment, moduleRequirements } from "@/server/certificates";
-import { guestId, openToGuests } from "@/server/guest";
-import { checkIntro, checkQuestions, checkSettings, finalCheck } from "@/server/checks";
+import { checkIntro, checkQuestions, settingsFor, finalCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -27,17 +26,15 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
   if (!mod || !hasFinalAssessment(slug)) notFound();
   const returnTo = `/modules/${slug}/final-assessment`;
   const session = await currentSession();
-  if (!session?.user && !openToGuests(slug)) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
-  const signedIn = Boolean(session?.user?.id);
-  const learner = session?.user?.id ?? (await guestId());
-  const status = learner ? await moduleRequirements(learner, slug).catch(() => null) : null;
+  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(returnTo)}`);
+  const learner = session.user.id;
+  const status = await moduleRequirements(learner, slug).catch(() => null);
   const certificateHref = `/modules/${slug}/certificate`;
-  const signUpHref = `/sign-in?callbackUrl=${encodeURIComponent(certificateHref)}`;
   const check = finalCheck(slug)!;
   const lastLesson = mod.lessons.at(-1)!;
-  const unit = mod.order === 1 ? "lesson" : "episode";
-  const path = await pathStatus(session?.user?.id, slug);
-  const [settings, questions] = await Promise.all([checkSettings(check), checkQuestions(check)]);
+  const unit = "lesson";
+  const path = await pathStatus(learner, slug);
+  const [settings, questions] = await Promise.all([settingsFor(check, learner), checkQuestions(check)]);
   const count = questions.length;
 
   return (
@@ -47,7 +44,7 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
         <nav aria-label="Breadcrumb">
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <li>
-              <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="/curriculum">Learning path</Link>
+              <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href="/curriculum">Modules</Link>
             </li>
             <li aria-hidden="true">›</li>
             <li>
@@ -78,7 +75,7 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
         </div>
         <KnowledgeCheck
           slug={slug}
-          signedIn={signedIn}
+          signedIn
           endpoint={`/api/modules/${slug}/final-assessment`}
           kicker={`Module ${mod.order} · Final assessment`}
           title="Your refresher"
@@ -87,10 +84,10 @@ export default async function FinalAssessmentPage({ params }: { params: Promise<
           points={{ firstTry: POINTS.module, later: POINTS.module }}
           afterPass={
             <Link
-              href={signedIn ? certificateHref : signUpHref}
+              href={certificateHref}
               className="mt-3 inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep"
             >
-              {signedIn ? `See Module ${mod.order} complete` : "Sign up to save your progress"}{" "}
+              See Module {mod.order} progress{" "}
               <span aria-hidden="true" className="ml-2">→</span>
             </Link>
           }

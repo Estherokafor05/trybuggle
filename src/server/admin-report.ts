@@ -1,7 +1,7 @@
 // "How we're doing": the numbers that matter, week by week, plus where
 // learners stop and which lessons they found least helpful. Used by the admin
 // report page and the weekly summary email. Weeks start on Monday (UTC).
-import { modules } from "@course";
+import { modules, stepLabel } from "@course";
 import { db } from "./database";
 import { lessonScores, type LessonScore } from "./feedback";
 
@@ -42,7 +42,7 @@ function corePath() {
       m.lessons.map((l, i) => ({
         slug: l.slug,
         title: l.title,
-        label: m.order === 1 ? `Lesson ${i + 1}` : `Episode ${m.order}.${i + 1}`,
+        label: stepLabel(m.order, i),
         href: `/modules/${m.slug}/lessons/${l.slug}`,
       })),
     );

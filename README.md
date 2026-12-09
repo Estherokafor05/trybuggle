@@ -8,7 +8,7 @@ Lessons 1 and 2 each offer **Watch & Listen** and **Read & Explore**. Lesson 1 h
 
 Both lessons include independent interactive guides, complete reading alternatives that work without JavaScript, locally saved reflections and separate official knowledge checks. Each check has helpful feedback and only server-verified results count as a pass; guide activity and playback never do.
 
-**Order and check settings.** Lessons, final assessments and modules open strictly in order: a learner opens a step only after passing every step before it, across modules (`src/server/progression.ts`). Each check's pass mark (default 70%), number of tries (default unlimited) and answer shuffling (default off) are stored in the `assessments` table and read by `src/server/checks.ts`. Every result stores the pass mark it was marked against, so changing a setting never changes an earlier result. Re-importing the course never overwrites these settings.
+**Order and check settings.** Signed-in learners can open any published Essentials lesson or final assessment. The path recommends an order and records passes towards completion (`src/server/progression.ts`). Each check's pass mark (default 70%), number of tries (default unlimited) and answer shuffling (default off) are stored in the `assessments` table and read by `src/server/checks.ts`. Every result stores the pass mark it was marked against, so changing a setting never changes an earlier result. Re-importing the course never overwrites these settings.
 
 **Editing questions.** Knowledge checks and final assessments are served and marked from the database (`checkQuestions` in `src/server/checks.ts`), with the course files as the starting point. Admins edit questions, answers, the right answer and explanations at `/admin/course` → a check → "Edit the questions". Once a check is edited there, re-importing the course files never changes its questions again (`questions_edited_at`, migration 013). Checks nobody has edited still follow the files. Lesson films, guides and activities are interactive components, so they stay in the course files.
 
@@ -37,7 +37,7 @@ Both lessons include independent interactive guides, complete reading alternativ
 - Every change goes into an activity log (`admin_audit`).
 - Rules are in `src/server/admin.ts`, and every page and action calls `requireAdmin()`.
 
-Visitors can use both previews and resume on the same device. Google sign-in enables learning places and assessment results saved to PostgreSQL across devices. All five Module 1 lessons, the Module 1 final assessment and the Certificate of Completion are live. Buggle Learn is completely free: there are no payments, paid tiers or subscriptions. The first two previews remain open access; their availability is not a claim of completed progression.
+Visitors can watch the welcome and browse modules. A free account is required for Essentials lessons and checks. Learners can use email and password or Google when configured. The Essentials and its certificate are free. See `/pricing` for Deep Dive courses and organisation plans.
 
 ## Run and check
 
