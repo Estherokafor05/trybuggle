@@ -29,22 +29,20 @@ function Price({ q, per }: { q: Quote; per?: string }) {
 const primary = "inline-flex min-h-11 items-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep";
 const outline = "inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 text-sm font-semibold text-navy hover:bg-lavender";
 
-/** Finish this first: the Essentials before "What is AI", "What is AI" before the rest. */
+/** Finish this first: "What is AI" before the other AI courses. */
 export function GateNotice({ gate }: { gate: NonNullable<Gate> }) {
   return (
     <section aria-labelledby="gate-title" className="flex flex-wrap items-center gap-4 rounded-3xl bg-peach p-5 sm:p-6">
       <Buggle mood="thinking" size="sm" />
       <div className="min-w-0 flex-1">
         <h2 id="gate-title" className="text-lg font-bold">
-          🔒 {gate.kind === "essentials" ? "Finish the Essentials first" : `Start with ${gate.title}`}
+          🔒 Start with {gate.title}
         </h2>
         <p className="mt-1 leading-relaxed text-ink">
-          {gate.kind === "essentials"
-            ? "The Deep Dive builds on the Essentials. Finish every Essentials module, then this course opens."
-            : `${gate.title} is the starting point for every AI course here. Finish it, and this course opens.`}
+          {gate.title} is the starting point for every AI course here. Finish it, and this course opens.
         </p>
         <Link href={gate.href} className={`${primary} mt-3`}>
-          {gate.kind === "essentials" ? "Go to the Essentials" : `Start ${gate.title}`} <span aria-hidden="true" className="ml-2">→</span>
+          Start {gate.title} <span aria-hidden="true" className="ml-2">→</span>
         </Link>
       </div>
     </section>

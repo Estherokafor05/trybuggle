@@ -401,8 +401,9 @@ export function CourseEditorView({
                     This is &quot;What is AI&quot;
                   </span>
                   <span className="block text-sm text-muted">
-                    It opens after the Essentials, and every other Deep Dive
-                    course opens after it. Only one course can be this.
+                    Anyone can start it, with or without the Essentials, and
+                    every other Deep Dive course opens after it. Only one
+                    course can be this.
                   </span>
                 </span>
               </label>

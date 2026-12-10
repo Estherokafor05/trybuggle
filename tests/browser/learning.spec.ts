@@ -2404,7 +2404,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
   await context.close();
 });
 
-test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
+test("Deep Dive: What is AI is open without the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
   test.setTimeout(120_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `what-is-ai-${randomUUID().slice(0, 6)}`;
@@ -2423,30 +2423,18 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
     }
 
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const id = await signIn(context);
+    await signIn(context);
     const page = await context.newPage();
 
-    // Before the Essentials: locked, and the page says what to do.
+    // No Essentials needed: "What is AI" opens straight from the Deep Dive.
     await page.goto("/deep-dive");
     await expect(page.getByRole("heading", { name: "The Deep Dive", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Start here/ })).toBeVisible();
-    await expect(page.getByRole("article").getByText("After the Essentials")).toBeVisible();
+    await expect(page.getByText("After the Essentials")).toHaveCount(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByRole("link", { name: /See what's inside/ }).click();
-    await expect(page.getByRole("heading", { name: /Finish the Essentials first/ })).toBeVisible();
+    await page.getByRole("link", { name: /Open course: What is AI/ }).click();
 
-    // Finish the Essentials (results put straight into the test database).
-    for (const lessonSlug of Object.keys(assessmentBank)) {
-      await sql`INSERT INTO learning_lessons(slug, title) VALUES(${lessonSlug}, ${lessonSlug}) ON CONFLICT DO NOTHING`;
-      await sql`INSERT INTO assessment_attempts(id, learner_id, lesson_slug, assessment_version, submission_key, answers, correct_count, question_count, feedback, pass_percent)
-        VALUES(${randomUUID()}, ${id}, ${lessonSlug}, 1, ${randomUUID()}, '{}', 5, 5, '[]', 70)`;
-    }
-    for (const moduleSlug of Object.keys(moduleAssessmentBank))
-      await sql`INSERT INTO module_assessment_attempts(id, learner_id, module_slug, assessment_version, submission_key, answers, question_count, correct_count, feedback, pass_percent)
-        VALUES(${randomUUID()}, ${id}, ${moduleSlug}, 1, ${randomUUID()}, '{}', 5, 5, '[]', 70)`;
-
-    // Now it opens: Chapter 1 is free, Chapter 2 is paid.
-    await page.reload();
+    // Chapter 1 is free, Chapter 2 is paid.
     await expect(page.getByRole("heading", { name: /Unlock the whole course/ })).toBeVisible();
     await expect(page.getByText("The first chapter is free.", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Chapter 1: How AI learns" })).toBeVisible();

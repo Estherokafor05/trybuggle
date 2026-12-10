@@ -1,17 +1,16 @@
 // The Deep Dive: "What is AI" first, then the other AI courses. Who may open
 // which course, and which parts are paid.
 //
-// - "What is AI" (the foundation course) opens once the Essentials is finished.
+// - "What is AI" (the foundation course) is open to everyone: the Essentials
+//   are recommended, not required.
 // - Every other Deep Dive course opens once "What is AI" is finished.
 // - Each course's first chapters (free_chapters) are free; the rest needs the
 //   course bought once, an all-access subscription, or an organisation plan
 //   that includes Buggle Learn's courses.
 import { db } from "./database";
-import { essentialsStatus } from "./certificates";
 import { deepDiveThroughOrg } from "./organisations";
 
 export type Gate =
-  | { kind: "essentials"; title: string; href: string }
   | { kind: "foundation"; title: string; href: string }
   | null;
 
@@ -53,13 +52,10 @@ export async function deepDiveAccess(user: string | null, course: { id: string; 
   const freeChapters = course.freeChapters;
   if (!user) return { gate: null, entitled: false, via: null, freeChapters };
   let gate: Gate = null;
-  if (course.isFoundation) {
-    if (!(await essentialsStatus(user)).eligible) gate = { kind: "essentials", title: "the Essentials", href: "/certificate" };
-  } else {
+  if (!course.isFoundation) {
     const foundation = await foundationCourse();
     if (foundation && !(await finishedCourse(user, foundation.id)))
       gate = { kind: "foundation", title: foundation.title, href: `/learn/${foundation.slug}` };
-    else if (!foundation && !(await essentialsStatus(user)).eligible) gate = { kind: "essentials", title: "the Essentials", href: "/certificate" };
   }
   const via = await entitlement(user, course.id);
   return { gate, entitled: Boolean(via), via, freeChapters };

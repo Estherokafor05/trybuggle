@@ -15,7 +15,6 @@ let builder: typeof import("../../src/server/builder");
 let learn: typeof import("../../src/server/builder-learn");
 let deep: typeof import("../../src/server/deep-dive");
 let certs: typeof import("../../src/server/certificates");
-let progression: typeof import("../../src/server/progression");
 
 before(async () => {
   db = await PGlite.create();
@@ -32,7 +31,6 @@ before(async () => {
   learn = await import("../../src/server/builder-learn");
   deep = await import("../../src/server/deep-dive");
   certs = await import("../../src/server/certificates");
-  progression = await import("../../src/server/progression");
 });
 after(async () => {
   await server.stop();
@@ -50,25 +48,6 @@ async function person(name = "Ada Obi") {
   await db.query(`INSERT INTO auth_user(id, name, email, "emailVerified") VALUES($1, $2, $3, true)`, [id, name, `${id}@example.com`]);
   await db.query(`INSERT INTO learners(id) VALUES($1)`, [id]);
   return id;
-}
-/** Passes every built Essentials step, so the Essentials is finished. */
-async function finishEssentials(learner: string) {
-  for (const step of progression.coursePath()) {
-    if (step.kind === "final")
-      await db.query(
-        `INSERT INTO module_assessment_attempts(id, learner_id, module_slug, assessment_version, submission_key, answers, question_count, correct_count, feedback, pass_percent)
-         VALUES($1, $2, $3, 1, $4, '{}', 5, 5, '[]', 70)`,
-        [randomUUID(), learner, step.moduleSlug, randomUUID()],
-      );
-    else {
-      await db.query(`INSERT INTO learning_lessons(slug, title) VALUES($1, $1) ON CONFLICT DO NOTHING`, [step.id]);
-      await db.query(
-        `INSERT INTO assessment_attempts(id, learner_id, lesson_slug, assessment_version, submission_key, answers, correct_count, question_count, feedback, pass_percent)
-         VALUES($1, $2, $3, 1, $4, '{}', 5, 5, '[]', 70)`,
-        [randomUUID(), learner, step.id, randomUUID()],
-      );
-    }
-  }
 }
 /** A published Deep Dive course with two chapters of one unit each. */
 async function deepCourse(title: string, { foundation = false, free = 0 } = {}) {
@@ -111,14 +90,10 @@ describe("the Deep Dive", () => {
     assert.equal((await deep.catalogue(null))[0].slug, whatIsAi.slug, "What is AI comes first");
   });
 
-  test("What is AI opens after the Essentials; its first chapter is free and the rest is paid", async () => {
+  test("What is AI is open without the Essentials; its first chapter is free and the rest is paid", async () => {
     const ada = await person();
+    // No Essentials needed: What is AI opens straight away.
     let v = await view(whatIsAi.slug, ada);
-    assert.equal(v.access?.gate?.kind, "essentials");
-    assert.deepEqual(v.lessons.map((l) => l.state), ["locked", "locked"]);
-
-    await finishEssentials(ada);
-    v = await view(whatIsAi.slug, ada);
     assert.equal(v.access?.gate, null);
     assert.deepEqual(v.lessons.map((l) => [l.state, l.paid]), [["open", false], ["locked", true]]);
     assert.equal(await learn.markDone(whatIsAi.slug, whatIsAi.units[0], ada), true);
@@ -169,7 +144,6 @@ describe("the Deep Dive", () => {
 
   test("each finished course gives its own certificate, which anyone can check", async () => {
     const chi = await person("Chi Learner");
-    await finishEssentials(chi);
     await deep.testPurchase(chi, { courseId: whatIsAi.id });
     const early = await certs.issueCourseCertificate(chi, whatIsAi.slug, "Chi Learner");
     assert.match((early as { error: string }).error, /Finish every unit/);
