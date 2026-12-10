@@ -32,6 +32,8 @@ export const BLOCK_KINDS = {
   order: "Put it in order",
   spot: "Spot the mistakes",
   ai_reply: "AI reply",
+  code: "Code",
+  terminal: "Terminal commands",
   hotspots: "Explore a picture",
   reflection: "Reflection question",
   link: "Link or download",
@@ -58,6 +60,8 @@ export const BLOCK_HINTS: Record<BlockKind, string> = {
   order: "Learners put steps or events in the right order",
   spot: "A text with mistakes for learners to find and tap",
   ai_reply: "Someone asks an AI tool, and the reply types itself out",
+  code: "A piece of code or a file, with a copy button",
+  terminal: "Commands to type in a terminal, with a copy button and what learners should see",
   hotspots: "A picture with numbered points to tap and learn about",
   reflection: "A question to think about",
   link: "A button to a page or file",
@@ -67,6 +71,7 @@ export const BLOCK_GROUPS: { label: string; kinds: BlockKind[] }[] = [
   { label: "Structure", kinds: ["part"] },
   { label: "Teach", kinds: ["explain", "text", "tip", "steps", "compare", "glossary", "chat", "ai_reply"] },
   { label: "Watch and listen", kinds: ["story", "video", "audio", "image", "hotspots"] },
+  { label: "Code", kinds: ["code", "terminal"] },
   { label: "Do and think", kinds: ["question", "choice", "sort", "order", "spot", "reflection"] },
   { label: "Resources", kinds: ["link"] },
 ];
@@ -92,6 +97,8 @@ const TYPE_FOR: Record<BlockKind, string> = {
   order: "order",
   spot: "spot",
   ai_reply: "ai_reply",
+  code: "code",
+  terminal: "terminal",
   hotspots: "hotspots",
 };
 
@@ -563,6 +570,29 @@ const lines = (v: unknown, maxLines: number, maxEach: number) =>
     .map((l) => l.trim().slice(0, maxEach))
     .filter(Boolean);
 
+/** Up to this many lines in a Code or Terminal commands block. */
+export const MAX_CODE_LINES = 200;
+
+/**
+ * Code as typed: indentation and blank lines inside are kept; tabs become two
+ * spaces, other control characters and trailing spaces go, and empty lines at
+ * the start and end are dropped.
+ */
+export const codeText = (v: unknown, max: number) =>
+  typeof v === "string"
+    ? v
+        .normalize("NFC")
+        .replace(/\r\n?/g, "\n")
+        .replace(/\t/g, "  ")
+        .replace(/[\p{Cc}]/gu, (c) => (c === "\n" ? c : ""))
+        .split("\n")
+        .map((l) => l.trimEnd())
+        .join("\n")
+        .replace(/^\n+|\n+$/g, "")
+        .slice(0, max)
+    : "";
+const lineCount = (text: string) => (text ? text.split("\n").length : 0);
+
 /** Turns a YouTube or Vimeo address into its privacy-friendly embed address. */
 export function videoEmbed(raw: string) {
   try {
@@ -744,6 +774,30 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
     };
     if (data.prompt.length < 3) return { error: "Write what the person asks the AI tool." };
     if (data.reply.length < 3) return { error: "Write the AI tool's reply." };
+  } else if (kind === "code") {
+    data = {
+      title: oneLine(form.get("title"), 120),
+      language: oneLine(form.get("language"), 40),
+      code: codeText(form.get("code"), 12000),
+      caption: oneLine(form.get("caption"), 300),
+    };
+    if (!data.code) return { error: "Paste the code learners should see." };
+    if (lineCount(data.code) > MAX_CODE_LINES) return { error: `Use up to ${MAX_CODE_LINES} lines. Show the part that matters, or split it into two blocks.` };
+  } else if (kind === "terminal") {
+    data = {
+      title: oneLine(form.get("title"), 120),
+      commands: codeText(form.get("commands"), 4000)
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .join("\n"),
+      output: codeText(form.get("output"), 8000),
+      caption: oneLine(form.get("caption"), 300),
+    };
+    if (!data.commands) return { error: "Write the commands to type, one on each line." };
+    if (/^\s*\$\s/m.test(data.commands)) return { error: "Leave out the $ at the start of each command. Learners see it, but it isn't copied." };
+    if (lineCount(data.commands) > 30) return { error: "Use up to 30 commands in one block." };
+    if (lineCount(data.output) > MAX_CODE_LINES) return { error: `Keep what learners should see to ${MAX_CODE_LINES} lines.` };
   } else if (kind === "order") {
     const list = lines(form.get("items"), MAX_ORDER + 4, 200);
     data = { prompt: clean(form.get("prompt"), 500), items: list.join("\n"), explanation: clean(form.get("explanation"), 800) };

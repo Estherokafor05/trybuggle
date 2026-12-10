@@ -4,7 +4,7 @@
 // listed at the top so learners can see the shape of the lesson.
 import { pointsOf } from "@/lib/builder-blocks";
 import { NarratedStory, QuickQuestion, SortIt, YourChoice, type Scene } from "./InteractiveBlocks";
-import { AiReply, ExplorePicture, PutInOrder, SpotMistakes } from "./MoreBlocks";
+import { AiReply, CodeBlock, ExplorePicture, PutInOrder, SpotMistakes, TerminalBlock } from "./MoreBlocks";
 import { TwoWays, type Step } from "./TwoWays";
 
 const mediaUrl = (id: string) => `/api/course-media/${id}`;
@@ -137,6 +137,10 @@ function filled(b: Block) {
       return Boolean(d.text && d.prompt);
     case "hotspots":
       return Boolean(d.mediaId && pointsOf(d.points).length);
+    case "code":
+      return Boolean(d.code);
+    case "terminal":
+      return Boolean(d.commands);
   }
   return false;
 }
@@ -372,6 +376,10 @@ function BlockView({ block, level }: { block: Block; level: Level }) {
       return <PutInOrder id={block.id} prompt={d.prompt} items={listOf(d.items)} explanation={d.explanation ?? ""} />;
     case "spot":
       return <SpotMistakes id={block.id} prompt={d.prompt} text={d.text} explanation={d.explanation ?? ""} />;
+    case "code":
+      return <CodeBlock id={block.id} title={d.title ?? ""} language={d.language ?? ""} code={d.code} caption={d.caption ?? ""} />;
+    case "terminal":
+      return <TerminalBlock id={block.id} title={d.title ?? ""} commands={d.commands} output={d.output ?? ""} caption={d.caption ?? ""} />;
     case "hotspots":
       return <ExplorePicture id={block.id} src={mediaUrl(d.mediaId)} alt={d.alt} title={d.title ?? ""} points={pointsOf(d.points)} />;
     case "reflection":

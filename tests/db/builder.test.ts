@@ -548,6 +548,39 @@ describe("two ways to learn", () => {
     assert.deepEqual(parts[1], { kind: "mistake", text: "It was built in 1999.", why: "It was finished in 1889." });
   });
 
+  test("Code and Terminal commands keep code as typed", async () => {
+    const { item } = await lesson("Code blocks");
+    const add = async (kind: string, fields: Record<string, string>) => {
+      const { id } = ok(await builder.addBlock(admin, item, kind));
+      return { id, out: await builder.updateBlock(admin, id, form(fields)) };
+    };
+    assert.match(err((await add("code", { code: "  \n\n " })).out), /Paste the code/);
+    assert.match(err((await add("code", { code: Array(201).fill("x").join("\n") })).out), /up to 200 lines/);
+    const code = await add("code", {
+      title: "tests/login.spec.ts",
+      language: "TypeScript",
+      code: "\r\n\ntest('log in', async ({ page }) => {\r\n\tawait page.goto('/');   \r\n\r\n  await expect(page).toHaveTitle(/Shop/);\r\n});\n\n",
+    });
+    ok(code.out);
+
+    assert.match(err((await add("terminal", { commands: "" })).out), /commands to type/);
+    assert.match(err((await add("terminal", { commands: "$ npx playwright test" })).out), /Leave out the \$/);
+    const term = await add("terminal", { commands: "npm init playwright@latest\n\n  npx playwright test  ", output: "  3 passed (4.2s)\n" });
+    ok(term.out);
+
+    const l = (await builder.lessonFor(admin, item))!;
+    const byId = new Map(l.blocks.map((b) => [b.id, b]));
+    const c = byId.get(code.id)!;
+    assert.equal(c.type, "code");
+    // Indentation inside stays; tabs become two spaces; trailing spaces and outer blank lines go.
+    assert.equal(c.data.code, "test('log in', async ({ page }) => {\n  await page.goto('/');\n\n  await expect(page).toHaveTitle(/Shop/);\n});");
+    assert.deepEqual([c.data.title, c.data.language], ["tests/login.spec.ts", "TypeScript"]);
+    const t = byId.get(term.id)!;
+    assert.equal(t.type, "terminal");
+    assert.equal(t.data.commands, "npm init playwright@latest\nnpx playwright test");
+    assert.equal(t.data.output, "  3 passed (4.2s)");
+  });
+
   test("Explore a picture needs a picture from this course, described, with named points", async () => {
     const { course, item } = await lesson("Picture");
     const s = (await media.startUpload(course, { name: "phone.png", type: "image/png", size: 6 })) as { id: string };

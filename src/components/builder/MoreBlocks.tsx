@@ -421,3 +421,130 @@ export function ExplorePicture({ id, src, alt, title, points }: { id: string; sr
     </section>
   );
 }
+
+// ---------------------------------------------------------------------------
+
+/**
+ * Copies text to the clipboard. Where the browser won't allow it, the code is
+ * selected instead, so learners can copy it themselves.
+ */
+function CopyButton({ text, what, select }: { text: string; what: string; select: () => void }) {
+  const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
+  useEffect(() => {
+    if (state === "idle") return;
+    const t = window.setTimeout(() => setState("idle"), 2500);
+    return () => window.clearTimeout(t);
+  }, [state]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+    } catch {
+      select();
+      setState("manual");
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        className="inline-flex min-h-11 items-center justify-center rounded-full border border-deep-line px-4 text-sm font-semibold text-deep-ink hover:bg-white/10"
+      >
+        {state === "copied" ? "Copied" : `Copy ${what}`}
+      </button>
+      <span role="status" className="sr-only">
+        {state === "copied" ? `${what[0].toUpperCase()}${what.slice(1)} copied` : state === "manual" ? "Selected. Press Ctrl+C, or Cmd+C on a Mac, to copy." : ""}
+      </span>
+      {state === "manual" && (
+        <span aria-hidden="true" className="text-sm text-deep-muted">
+          Selected: press Ctrl+C or Cmd+C
+        </span>
+      )}
+    </>
+  );
+}
+
+function selectAll(el: HTMLElement | null) {
+  if (!el) return;
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const sel = window.getSelection();
+  sel?.removeAllRanges();
+  sel?.addRange(range);
+}
+
+const codePanel = "overflow-hidden rounded-3xl bg-deep-bg text-deep-ink";
+const codeBar = "flex flex-wrap items-center justify-between gap-2 border-b border-deep-line px-4 py-2 sm:px-5";
+// Scrolls sideways rather than wrapping, so indentation stays readable; it can
+// be focused, so keyboard users can scroll it too.
+const codeBody = "overflow-x-auto px-4 py-4 font-mono text-sm leading-relaxed sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-brand";
+
+/** A piece of code or a file, with its name and a copy button. */
+export function CodeBlock({ id, title, language, code, caption }: { id: string; title: string; language: string; code: string; caption: string }) {
+  const pre = useRef<HTMLPreElement>(null);
+  const name = title || language || "Code";
+  return (
+    <figure aria-labelledby={`code-${id}`}>
+      <div className={codePanel}>
+        <div className={codeBar}>
+          <p id={`code-${id}`} className="min-w-0 truncate font-mono text-sm text-deep-muted">
+            {name}
+            {title && language && <span className="sr-only"> ({language})</span>}
+          </p>
+          <div className="flex items-center gap-3">
+            <CopyButton text={code} what="code" select={() => selectAll(pre.current)} />
+          </div>
+        </div>
+        <pre ref={pre} tabIndex={0} aria-label={`${name}, code`} className={codeBody}>
+          <code>{code}</code>
+        </pre>
+      </div>
+      {caption && <figcaption className="mt-2 text-sm text-muted">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+/**
+ * Commands to type in a terminal, each after a "$" that isn't copied, and
+ * optionally what learners should see once they've run them.
+ */
+export function TerminalBlock({ id, title, commands, output, caption }: { id: string; title: string; commands: string; output: string; caption: string }) {
+  const pre = useRef<HTMLPreElement>(null);
+  const list = commands.split("\n").filter((l) => l.trim());
+  const one = list.length === 1;
+  return (
+    <figure aria-labelledby={`term-${id}`}>
+      <div className={codePanel}>
+        <div className={codeBar}>
+          <p id={`term-${id}`} className="min-w-0 truncate text-sm font-semibold text-deep-muted">
+            {title || (one ? "Type this in your terminal" : "Type these in your terminal")}
+          </p>
+          <div className="flex items-center gap-3">
+            <CopyButton text={list.join("\n")} what={one ? "command" : "commands"} select={() => selectAll(pre.current)} />
+          </div>
+        </div>
+        {/* The "$" can't be selected, so selecting the commands to copy them by hand leaves it out. */}
+        <pre ref={pre} tabIndex={0} aria-label={one ? "Command" : "Commands, one on each line"} className={codeBody}>
+          {list.map((l, i) => (
+            <span key={i} className="block">
+              <span aria-hidden="true" className="select-none text-teal-light">
+                ${" "}
+              </span>
+              {l}
+            </span>
+          ))}
+        </pre>
+        {output && (
+          <div className="border-t border-deep-line">
+            <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-[0.1em] text-deep-muted sm:px-5">What you should see</p>
+            <pre tabIndex={0} aria-label="What you should see" className={`${codeBody} pt-2 text-deep-muted`}>
+              <code>{output}</code>
+            </pre>
+          </div>
+        )}
+      </div>
+      {caption && <figcaption className="mt-2 text-sm text-muted">{caption}</figcaption>}
+    </figure>
+  );
+}
