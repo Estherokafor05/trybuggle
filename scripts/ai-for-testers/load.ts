@@ -14,8 +14,14 @@ import { db } from "../../src/server/database";
 import { AI_FOR_TESTERS } from "../../src/content/testers";
 import type { Chapter } from "./types";
 import { chapter1 } from "./chapter-1";
+import { chapter2 } from "./chapter-2";
+import { chapter3 } from "./chapter-3";
+import { chapter4 } from "./chapter-4";
+import { chapter5 } from "./chapter-5";
+import { chapter6 } from "./chapter-6";
+import { chapter7 } from "./chapter-7";
 
-export const CHAPTERS: Chapter[] = [chapter1];
+export const CHAPTERS: Chapter[] = [chapter1, chapter2, chapter3, chapter4, chapter5, chapter6, chapter7];
 
 const LOADER: builder.Builder = { kind: "admin", email: "course-loader@bugglelearn.com" };
 const EDITOR = "AI for Testers course loader";
