@@ -11,6 +11,7 @@ import {
   BLOCK_GROUPS,
   BLOCK_HINTS,
   BLOCK_KINDS,
+  MAX_CODE_LINES,
   MAX_MISTAKES,
   MAX_OPTIONS,
   MAX_ORDER,
@@ -597,6 +598,7 @@ type Lesson = {
   minutes: number;
   section: string;
   layout: "one" | "two";
+  computerOnly: boolean;
   blocks: {
     id: string;
     kind: BlockKind;
@@ -1163,6 +1165,24 @@ export function LessonEditorView({
                     </p>
                   )}
                 </fieldset>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 hover:bg-canvas">
+                  <input
+                    type="checkbox"
+                    name="computerOnly"
+                    defaultChecked={lesson.computerOnly}
+                    className="mt-1 size-5 accent-brand"
+                  />
+                  <span>
+                    <span className="block font-semibold">
+                      Needs a computer
+                    </span>
+                    <span className="block text-sm text-muted">
+                      For hands-on labs. On phones, learners see a &quot;Move
+                      to a computer&quot; message instead of the lesson and its
+                      knowledge check.
+                    </span>
+                  </span>
+                </label>
                 <button
                   type="submit"
                   className={`${button} justify-self-start`}
@@ -1434,6 +1454,122 @@ function BlockFields({
               rows={2}
               maxLength={800}
               defaultValue={data.explanation ?? ""}
+              className={input}
+            />
+          </label>
+        </>
+      );
+    case "code":
+      return (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className={label}>
+              File name (optional){" "}
+              <span className={lineHint}>e.g. tests/login.spec.ts</span>
+              <input
+                name="title"
+                maxLength={120}
+                defaultValue={data.title ?? ""}
+                spellCheck={false}
+                className={input}
+              />
+            </label>
+            <label className={label}>
+              Language (optional){" "}
+              <span className={lineHint}>e.g. TypeScript, Markdown, YAML</span>
+              <input
+                name="language"
+                maxLength={40}
+                defaultValue={data.language ?? ""}
+                className={input}
+              />
+            </label>
+          </div>
+          <label className={label}>
+            Code{" "}
+            <span className={lineHint}>
+              Pasted exactly as it is, spaces included. Up to {MAX_CODE_LINES}{" "}
+              lines. Learners get a Copy button.
+            </span>
+            <textarea
+              name="code"
+              rows={10}
+              maxLength={12000}
+              defaultValue={data.code ?? ""}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              wrap="off"
+              className={`${input} font-mono text-sm`}
+            />
+          </label>
+          <label className={label}>
+            Caption (optional)
+            <input
+              name="caption"
+              maxLength={300}
+              defaultValue={data.caption ?? ""}
+              className={input}
+            />
+          </label>
+        </>
+      );
+    case "terminal":
+      return (
+        <>
+          <label className={label}>
+            Heading (optional){" "}
+            <span className={lineHint}>
+              Shown as &quot;Type this in your terminal&quot; if empty.
+            </span>
+            <input
+              name="title"
+              maxLength={120}
+              defaultValue={data.title ?? ""}
+              className={input}
+            />
+          </label>
+          <label className={label}>
+            Commands{" "}
+            <span className={lineHint}>
+              One on each line, without the $. Learners see a $ before each, and
+              Copy copies only the commands.
+            </span>
+            <textarea
+              name="commands"
+              rows={4}
+              maxLength={4000}
+              defaultValue={data.commands ?? ""}
+              placeholder={"npm init playwright@latest\nnpx playwright test"}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoCorrect="off"
+              wrap="off"
+              className={`${input} font-mono text-sm`}
+            />
+          </label>
+          <label className={label}>
+            What learners should see (optional){" "}
+            <span className={lineHint}>
+              The output, so learners can check it worked.
+            </span>
+            <textarea
+              name="output"
+              rows={5}
+              maxLength={8000}
+              defaultValue={data.output ?? ""}
+              placeholder={"Running 3 tests using 3 workers\n  3 passed (4.2s)"}
+              spellCheck={false}
+              wrap="off"
+              className={`${input} font-mono text-sm`}
+            />
+          </label>
+          <label className={label}>
+            Caption (optional)
+            <input
+              name="caption"
+              maxLength={300}
+              defaultValue={data.caption ?? ""}
               className={input}
             />
           </label>

@@ -127,8 +127,8 @@ export default function PrivacyPage() {
           <H3 id="waitlist">If you join an early-access list</H3>
           <List>
             <li>
-              Your email address and the role you pick, such as &ldquo;Manual tester, no code&rdquo;.
-              We use them only to email you once when that course opens. Joining a list does not
+              Your email address and the role you picked, if you joined the AI for Testers early-access
+              list. We use them only to email you once when that course opens. Joining a list does not
               create an account.
             </li>
             <li>

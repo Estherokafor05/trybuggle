@@ -7,6 +7,11 @@ on:
   push:
     branches: [lms-platform]
   workflow_dispatch:
+    inputs:
+      publish_ai_for_testers:
+        description: Publish AI for Testers in the Deep Dive on the test site
+        type: boolean
+        default: false
 
 concurrency:
   group: test-database
@@ -39,3 +44,10 @@ jobs:
         env:
           DATABASE_URL_UNPOOLED: ${{ secrets.TEST_DATABASE_URL }}
         run: npx tsx scripts/import-course.ts
+      # AI for Testers, as a draft in the lesson builder. Adds only chapters
+      # the course doesn't have yet, so edits made in the builder are kept.
+      - name: Load AI for Testers drafts
+        env:
+          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+          PUBLISH_AI_FOR_TESTERS: ${{ inputs.publish_ai_for_testers }}
+        run: npx tsx scripts/load-ai-for-testers.ts

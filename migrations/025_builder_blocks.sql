@@ -9,7 +9,9 @@ ALTER TABLE content_blocks ADD CONSTRAINT content_blocks_type_check CHECK (type 
   'part', 'explain', 'steps', 'compare', 'glossary', 'question', 'choice', 'chat', 'sort',
   -- Two ways to learn (026). Listed here too, because every migration runs
   -- again on each deploy and this check must allow blocks that already exist.
-  'ai_reply', 'order', 'spot', 'hotspots'
+  'ai_reply', 'order', 'spot', 'hotspots',
+  -- Code and Terminal commands (AI for Testers)
+  'code', 'terminal'
 ));
 
 -- Uploaded files for builder lessons. Small files are kept in the database;

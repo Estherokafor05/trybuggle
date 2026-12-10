@@ -1,80 +1,23 @@
-/** AI for Testers: early-access programme content (approved by the user, 16 Nov 2026). */
+/**
+ * AI for Testers: the Deep Dive course from the course blueprint. Until it is
+ * published in the lesson builder, the Deep Dive shows it as coming soon,
+ * with these chapters.
+ */
+export const AI_FOR_TESTERS = {
+  title: "AI for Testers",
+  summary:
+    "Run AI agents that plan, write and review Playwright tests, while you stay in charge of what gets merged. Ends with a real project you can walk through in any interview.",
+  freeChapters: 1,
+  chapters: [
+    "Why testing is changing",
+    "Set up your workbench",
+    "Build a framework agents can work in",
+    "Your first agent team",
+    "Keep agents honest",
+    "CI and pull requests",
+    "Capstone, from requirement to pull request",
+  ],
+} as const;
 
-export const WAITLIST_ROLES = [
-  "Manual tester, no code",
-  "Automation engineer",
-  "QA lead or manager",
-  "Developer who tests",
-  "Something else",
-] as const;
-
-export interface TesterModule {
-  number: string;
-  title: string;
-  body: string;
-  leaveWith: string;
-  tag: "No code" | "Hands on";
-  /** Replaces the "Module N" pill, e.g. for the module released first. */
-  badge?: string;
-}
-
-export const testerModules: TesterModule[] = [
-  {
-    number: "01",
-    title: "Understanding AI as a tester",
-    body: "What AI actually is, the kinds of systems in use, and where each one fits. Plain language, no maths prerequisites.",
-    leaveWith: "Language to tell a real capability from a sales claim.",
-    tag: "No code",
-    badge: "Out first",
-  },
-  {
-    number: "02",
-    title: "Machine learning foundations",
-    body: "How these systems get built: training data, patterns, limits. Enough to understand why a model fails the way it does.",
-    leaveWith: "A working mental model of why output varies.",
-    tag: "No code",
-  },
-  {
-    number: "03",
-    title: "Build your first agent",
-    body: "End to end, start to finish, without writing Python. Instructions, tools, context, and what to do when it goes sideways.",
-    leaveWith: "One agent running on your own work.",
-    tag: "Hands on",
-  },
-  {
-    number: "04",
-    title: "Agent workflows for QA",
-    body: "The ones worth having: acceptance criteria review, test case drafting, bug report writing, triage of a failing run.",
-    leaveWith: "Four workflows you can use on Monday.",
-    tag: "Hands on",
-  },
-  {
-    number: "05",
-    title: "Testing AI-native products",
-    body: "Accuracy, hallucination and bias as testable properties. Building an eval set, writing a rubric, catching regression when the model changes.",
-    leaveWith: "An eval set for one real feature.",
-    tag: "Hands on",
-  },
-  {
-    number: "06",
-    title: "When the agent is wrong",
-    body: "Your agent drafted forty test cases. Are they any good? Grading your own agent's output, spotting where it quietly skipped the hard case, and knowing when to stop using it.",
-    leaveWith: "A review habit you trust more than the agent.",
-    tag: "Hands on",
-  },
-];
-
-export const testerTracks = [
-  {
-    label: "Track A",
-    title: "AI as a tool for testing",
-    body: "The software under test behaves the same way every time. AI just makes you faster at testing it.",
-    points: ["Agents that review acceptance criteria", "Drafting cases and bug reports", "Triaging a failed run"],
-  },
-  {
-    label: "Track B",
-    title: "Testing AI-native products",
-    body: "Output varies run to run. You can't assert equality on it, so you grade it instead.",
-    points: ["Accuracy, hallucination, bias", "Building an eval set and a rubric", "Regression when the model changes under you"],
-  },
-] as const;
+/** Whether a Deep Dive course is the published AI for Testers course. */
+export const isAiForTesters = (title: string) => title.trim().toLowerCase() === AI_FOR_TESTERS.title.toLowerCase();
