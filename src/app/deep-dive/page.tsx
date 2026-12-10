@@ -11,7 +11,7 @@ import { AI_FOR_TESTERS, isAiForTesters } from "@/content/testers";
 
 export const metadata: Metadata = {
   title: "The Deep Dive | Buggle Learn",
-  description: "Go further after the Essentials: start with What is AI, then AI courses for your work, each with chapters, units and a certificate.",
+  description: "Go further with AI, with or without the Essentials: start with What is AI, then AI courses for your work, each with chapters, units and a certificate.",
 };
 
 const TONES = ["bg-lavender", "bg-peach", "bg-mint", "bg-blush"];
@@ -29,13 +29,13 @@ export default async function DeepDivePage() {
       <main className="mx-auto max-w-[1040px] px-4 pb-12 pt-6 sm:px-6 sm:pt-10">
         <header className="relative overflow-hidden rounded-[2rem] bg-hero-lavender p-6 sm:p-10">
           <Sparkles />
-          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">After the Essentials</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Go further</p>
           <h1 className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight">The Deep Dive</h1>
           <p className="mt-3 max-w-[60ch] leading-relaxed text-ink">
             Go further, one course at a time. Every course has chapters and short units, and gives you its own certificate.
           </p>
           <ol className="mt-5 grid max-w-[640px] gap-2 text-sm sm:grid-cols-3">
-            {["Finish the Essentials (free)", foundation ? `Take "${foundation.title}": Chapter 1 is free` : 'Take "What is AI"', "Then any AI course opens"].map((step, i) => (
+            {[foundation ? `Start with "${foundation.title}": Chapter 1 is free` : 'Start with "What is AI"', "Then any AI course opens", "Get a certificate for each one"].map((step, i) => (
               <li key={step} className="flex items-start gap-2 rounded-2xl bg-white/85 p-3 text-ink">
                 <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-navy text-xs font-bold text-white">
                   {i + 1}
@@ -110,7 +110,7 @@ function Card({ course, tone, big = false }: { course: Awaited<ReturnType<typeof
           <span className="rounded-full bg-white px-2.5 py-1 text-navy">✓ Finished</span>
         ) : gate ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-navy">
-            <LockIcon /> {gate.kind === "essentials" ? "After the Essentials" : `After "${gate.title}"`}
+            <LockIcon /> After &quot;{gate.title}&quot;
           </span>
         ) : entitled ? (
           <span className="rounded-full bg-white px-2.5 py-1 text-navy">✓ Unlocked</span>

@@ -140,7 +140,7 @@ export default async function GiftPage({ searchParams }: Props) {
               Log in to use my code
             </Link>
           )}
-          <p className="mt-3 text-sm text-muted">New to Buggle Learn? Signing up is free. Some courses open after the Essentials, or after &quot;What is AI&quot;: your gift waits for you.</p>
+          <p className="mt-3 text-sm text-muted">New to Buggle Learn? Signing up is free. Some courses open after &quot;What is AI&quot;: your gift waits for you.</p>
         </section>
 
         <section id="buy" aria-labelledby="buy-title" className="mt-8 scroll-mt-24 rounded-3xl border-2 border-brand/40 bg-white p-5 sm:p-6">

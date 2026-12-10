@@ -348,9 +348,7 @@ export default async function DashboardPage() {
                           <span aria-hidden="true">🚀</span> The Deep Dive
                         </h2>
                         <p className="mt-2 text-sm leading-relaxed text-ink">
-                          {foundation.access.gate
-                            ? `Finish the Essentials to open "${foundation.title}", the start of every AI course.`
-                            : foundation.finished
+                          {foundation.finished
                               ? `You've finished "${foundation.title}". Every AI course is open to you now.`
                               : `Next: "${foundation.title}". Chapter 1 is free, and it opens every other AI course.`}
                         </p>
