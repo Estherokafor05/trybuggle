@@ -69,6 +69,11 @@ describe("AI for Testers", () => {
     assert.deepEqual([again.courseId, again.madeCourse, again.added, again.kept], [first.courseId, false, [], ["Why testing is changing"]]);
     const [{ n }] = (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM course_items WHERE course_id = $1`, [first.courseId])).rows;
     assert.equal(n, units.length);
+
+    // Published on a test site when asked: in the Deep Dive, Chapter 1 free.
+    await loader.publishAiForTesters();
+    const [published] = (await db.query<Record<string, unknown>>(`SELECT status, kind, free_chapters FROM courses WHERE id = $1`, [first.courseId])).rows;
+    assert.deepEqual([published.status, published.kind, published.free_chapters], ["published", "deep_dive", 1]);
   });
 
   test("every knowledge check question has a valid right answer", () => {

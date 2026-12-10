@@ -89,6 +89,22 @@ async function addChapter(courseId: string, chapter: Chapter, reuse: string | nu
   }
 }
 
+/**
+ * Puts the course in the Deep Dive with Chapter 1 free, and publishes it, so
+ * it can be seen on a test site. Only run when asked (see the workflow).
+ */
+export async function publishAiForTesters() {
+  const id = await findCourse();
+  if (!id) throw new Error("There is no AI for Testers course to publish yet.");
+  const [row] = await db()`SELECT title, summary, catalogue_position FROM courses WHERE id = ${id}`;
+  ok(
+    "Put the course in the Deep Dive",
+    await builder.updateCourseType(LOADER, id, { kind: "deep_dive", foundation: false, freeChapters: AI_FOR_TESTERS.freeChapters, position: row.catalogue_position }),
+  );
+  ok("Publish the course", await builder.updateCourse(LOADER, id, { title: row.title, summary: (row.summary as string) || AI_FOR_TESTERS.summary, status: "published" }));
+  return id;
+}
+
 /** Loads every chapter the course doesn't have yet. Returns what it did. */
 export async function loadAiForTesters(chapters: Chapter[] = CHAPTERS) {
   const course = await ensureCourse();
