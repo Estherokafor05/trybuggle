@@ -34,25 +34,29 @@ after(async () => {
 const admin = { kind: "admin" as const, email: "admin@example.com" };
 
 describe("AI for Testers", () => {
-  test("loads Chapter 1 as a draft Deep Dive course, and loading again changes nothing", async () => {
+  test("loads every chapter as a draft Deep Dive course, and loading again changes nothing", async () => {
     const first = await loader.loadAiForTesters();
     assert.equal(first.madeCourse, true);
-    assert.deepEqual(first.added, ["Why testing is changing"]);
+    const titles = loader.CHAPTERS.map((c) => c.title);
+    assert.equal(titles.length, 7);
+    assert.deepEqual(first.added, titles);
 
     const [course] = (await db.query<Record<string, unknown>>(`SELECT * FROM courses WHERE id = $1`, [first.courseId])).rows;
     assert.deepEqual([course.title, course.status, course.kind, course.free_chapters, course.is_foundation], ["AI for Testers", "draft", "deep_dive", 1, false]);
 
     const outline = (await builder.courseOutlineFor(admin, first.courseId))!;
-    assert.deepEqual(outline.sections.map((s) => s.title), ["Why testing is changing"]);
-    const units = outline.sections[0].items;
-    assert.equal(units.length, loader.CHAPTERS[0].units.length);
+    assert.deepEqual(outline.sections.map((s) => s.title), titles);
+    const units = outline.sections.flatMap((s) => s.items);
+    const all = loader.CHAPTERS.flatMap((c, ci) => c.units.map((u) => ({ ...u, chapter: ci + 1 })));
+    assert.equal(units.length, all.length);
 
-    for (const [i, unit] of loader.CHAPTERS[0].units.entries()) {
+    for (const [i, unit] of all.entries()) {
       const lesson = (await builder.lessonFor(admin, units[i].id))!;
       assert.equal(lesson.title, unit.title);
       assert.equal(lesson.layout, "two");
-      // Chapter 1 works on phones.
-      assert.equal(lesson.computerOnly, false);
+      // Chapter 1 works on phones; after that, only the labs and the capstone need a computer.
+      const hands = /^(Lab|Capstone): /.test(unit.title);
+      assert.equal(lesson.computerOnly, unit.chapter > 1 && hands, unit.title);
       const parts = lesson.blocks.filter((b) => b.kind === "part").map((b) => b.data.title);
       assert.deepEqual(parts, unit.steps.map((s) => s.title));
       assert.ok(lesson.blocks.every((b) => b.route === "explore"));
@@ -64,9 +68,9 @@ describe("AI for Testers", () => {
     }
 
     // Loading again adds nothing, and keeps edits made in the builder.
-    ok(await builder.renameSection(admin, outline.sections[0].id, "Why testing is changing"));
+    ok(await builder.renameSection(admin, outline.sections[0].id, titles[0]));
     const again = await loader.loadAiForTesters();
-    assert.deepEqual([again.courseId, again.madeCourse, again.added, again.kept], [first.courseId, false, [], ["Why testing is changing"]]);
+    assert.deepEqual([again.courseId, again.madeCourse, again.added, again.kept], [first.courseId, false, [], titles]);
     const [{ n }] = (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM course_items WHERE course_id = $1`, [first.courseId])).rows;
     assert.equal(n, units.length);
 
