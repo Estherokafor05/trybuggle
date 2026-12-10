@@ -19,7 +19,18 @@ export function ComputerNotice({ what }: { what: string }) {
  * For tools that only make sense on a computer (like the lesson builder): on
  * phones, a short "open this on a computer" message instead of the tool.
  */
-export function ComputerOnly({ what, back, children }: { what: string; back?: { href: string; label: string }; children: React.ReactNode }) {
+export function ComputerOnly({
+  what,
+  message,
+  back,
+  children,
+}: {
+  what: string;
+  /** Replaces the usual "… is made for a bigger screen" line. */
+  message?: string;
+  back?: { href: string; label: string };
+  children: React.ReactNode;
+}) {
   return (
     <>
       <section aria-labelledby="computer-only-title" className="grid justify-items-start gap-3 rounded-3xl bg-sky p-6 text-ink md:hidden">
@@ -30,7 +41,7 @@ export function ComputerOnly({ what, back, children }: { what: string; back?: { 
         <h2 id="computer-only-title" className="text-xl font-bold">
           Move to a computer
         </h2>
-        <p className="leading-relaxed">{what} is made for a bigger screen. Open this page on a laptop or desktop computer to use it.</p>
+        <p className="leading-relaxed">{message ?? `${what} is made for a bigger screen. Open this page on a laptop or desktop computer to use it.`}</p>
         {back && (
           <a href={back.href} className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-5 font-semibold text-navy hover:bg-lavender">
             {back.label}

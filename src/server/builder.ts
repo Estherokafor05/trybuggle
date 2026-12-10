@@ -370,7 +370,7 @@ export async function addItem(b: Builder, sectionId: string, rawTitle: unknown):
 export async function updateItem(
   b: Builder,
   itemId: string,
-  input: { title: unknown; summary: unknown; minutes: unknown; layout?: unknown },
+  input: { title: unknown; summary: unknown; minutes: unknown; layout?: unknown; computerOnly?: unknown },
 ): Promise<Fail | { ok: true }> {
   if (!(await courseOfItem(b, itemId))) return { error: "That lesson no longer exists." };
   const title = oneLine(input.title, 200);
@@ -378,9 +378,10 @@ export async function updateItem(
   if (title.length < 3) return { error: "Give the lesson a title of at least 3 characters." };
   if (!Number.isInteger(minutes) || minutes < 0 || minutes > 120) return { error: "Time to complete must be 0 to 120 minutes." };
   const layout: Layout | null = input.layout === "one" || input.layout === "two" ? input.layout : null;
+  const computerOnly = typeof input.computerOnly === "boolean" ? input.computerOnly : null;
   await db().begin(async (tx) => {
     await tx`UPDATE course_items SET title = ${title}, summary = ${clean(input.summary, 600)}, estimated_minutes = ${minutes},
-      layout = coalesce(${layout}, layout) WHERE id = ${itemId}`;
+      layout = coalesce(${layout}, layout), computer_only = coalesce(${computerOnly}, computer_only) WHERE id = ${itemId}`;
     if (layout === "two") {
       // Blocks that never had a tab: films, videos and recordings go in Watch and listen, the rest in Read and explore.
       await tx`UPDATE content_blocks SET route = CASE WHEN type IN ${tx(WATCH_TYPES)} THEN 'watch' ELSE 'explore' END
@@ -427,7 +428,7 @@ export async function lessonFor(b: Builder, itemId: string) {
   const course = await courseOfItem(b, itemId);
   if (!course) return null;
   const sql = db();
-  const [item] = await sql`SELECT i.id, i.slug, i.title, i.summary, i.estimated_minutes, i.layout, s.title AS section_title
+  const [item] = await sql`SELECT i.id, i.slug, i.title, i.summary, i.estimated_minutes, i.layout, i.computer_only, s.title AS section_title
     FROM course_items i JOIN course_sections s ON s.id = i.section_id WHERE i.id = ${itemId}`;
   const [blocks, [assessment]] = await Promise.all([
     sql`SELECT id, type, data, route FROM content_blocks WHERE item_id = ${itemId} ORDER BY position`,
@@ -441,6 +442,7 @@ export async function lessonFor(b: Builder, itemId: string) {
     summary: item.summary as string,
     minutes: item.estimated_minutes as number,
     layout: item.layout as Layout,
+    computerOnly: Boolean(item.computer_only),
     section: item.section_title as string,
     blocks: blocks.map((k): Block => ({
       id: k.id as string,

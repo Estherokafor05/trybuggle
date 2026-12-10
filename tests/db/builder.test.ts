@@ -211,6 +211,22 @@ describe("learning a builder course", () => {
     assert.ok((await learn.visibleCourses(null)).some((c) => c.slug === course.slug));
   });
 
+  test("a lesson can need a computer, and learners see that in the outline", async () => {
+    const learner = await person();
+    const course = await publishedCourse("Hands-on course");
+    const details = { title: "What to do next", summary: "", minutes: 10 };
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, false);
+    ok(await builder.updateItem(admin, course.second, { ...details, computerOnly: true }));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, true);
+    // Saving without the setting (an older form) leaves it as it was.
+    ok(await builder.updateItem(admin, course.second, details));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, true);
+    const view = (await learn.courseForLearner(course.slug, learner)) as Exclude<Awaited<ReturnType<typeof learn.courseForLearner>>, null | { signInNeeded: true }>;
+    assert.deepEqual(view.lessons.map((l) => l.computerOnly), [false, true]);
+    ok(await builder.updateItem(admin, course.second, { ...details, computerOnly: false }));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, false);
+  });
+
   test("lessons open one at a time: a check to pass, or mark as done", async () => {
     const learner = await person();
     const course = await publishedCourse("In order course");

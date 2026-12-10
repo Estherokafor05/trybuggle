@@ -598,6 +598,7 @@ type Lesson = {
   minutes: number;
   section: string;
   layout: "one" | "two";
+  computerOnly: boolean;
   blocks: {
     id: string;
     kind: BlockKind;
@@ -1164,6 +1165,24 @@ export function LessonEditorView({
                     </p>
                   )}
                 </fieldset>
+                <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-2xl border border-line p-3 hover:bg-canvas">
+                  <input
+                    type="checkbox"
+                    name="computerOnly"
+                    defaultChecked={lesson.computerOnly}
+                    className="mt-1 size-5 accent-brand"
+                  />
+                  <span>
+                    <span className="block font-semibold">
+                      Needs a computer
+                    </span>
+                    <span className="block text-sm text-muted">
+                      For hands-on labs. On phones, learners see a &quot;Move
+                      to a computer&quot; message instead of the lesson and its
+                      knowledge check.
+                    </span>
+                  </span>
+                </label>
                 <button
                   type="submit"
                   className={`${button} justify-self-start`}
