@@ -1510,39 +1510,28 @@ test("Episode 2.1's film asks its approved question at 1:15", async ({ page, con
   await expect(dialog.getByText("✓ Right.")).toBeVisible();
 });
 
-test("AI for Testers page shows the programme and saves early-access sign-ups", async ({ browser }) => {
-  const email = `qa-waitlist-${randomUUID()}@example.com`;
-  const sql = postgres(localDatabaseUrl(), { max: 1 });
-  try {
-    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
-      const context = await browser.newContext({ viewport });
-      const page = await context.newPage();
-      // Reached from the "choose a path" list.
-      await page.goto("/curriculum");
-      await page.getByRole("link", { name: "AI for Testers" }).click();
-      await expect(page).toHaveURL(/\/testers$/);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("You don't need Python to build with AI.");
-      await expect(page.getByRole("heading", { name: "Using AI and testing AI are two different jobs." })).toBeVisible();
-      await expect(page.locator("#curriculum ol > li")).toHaveCount(6);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      const consent = page.getByRole("button", { name: "No thanks" });
-      if (await consent.isVisible().catch(() => false)) await consent.click();
-      await page.waitForTimeout(600);
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+test("AI for Testers is in the Deep Dive, and the old /testers page leads there", async ({ browser }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    // Reached from the "choose a path" list.
+    await page.goto("/curriculum");
+    await page.getByRole("link", { name: "AI for Testers" }).click();
+    await expect(page).toHaveURL(/\/deep-dive#ai-for-testers$/);
+    const card = page.locator("#ai-for-testers");
+    await expect(card.getByRole("heading", { name: "AI for Testers" })).toBeVisible();
+    await card.getByText("What's inside").click();
+    await expect(card.locator("ol > li")).toHaveCount(7);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const consent = page.getByRole("button", { name: "No thanks" });
+    if (await consent.isVisible().catch(() => false)) await consent.click();
+    await page.waitForTimeout(600);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-      await page.getByRole("link", { name: "Get early access" }).click();
-      await page.getByLabel("Email").fill(email.toUpperCase());
-      await page.getByLabel("Where you're starting from").selectOption("QA lead or manager");
-      await page.getByRole("button", { name: "Get early access" }).click();
-      await expect(page.getByText("You're on the list.")).toBeVisible();
-      await context.close();
-    }
-    // Stored once, lower-cased; signing up again only updated the row.
-    const rows = await sql`SELECT role FROM waitlist_signups WHERE list='ai-for-testers' AND email=${email}`;
-    expect(rows).toEqual([{ role: "QA lead or manager" }]);
-  } finally {
-    await sql`DELETE FROM waitlist_signups WHERE email=${email}`;
-    await sql.end();
+    // Old links to the early-access page land on the course card.
+    await page.goto("/testers");
+    await expect(page).toHaveURL(/\/deep-dive#ai-for-testers$/);
+    await context.close();
   }
 });
 
