@@ -2432,7 +2432,7 @@ test("Deep Dive: What is AI is open without the Essentials, Chapter 1 is free, a
     await expect(page.getByRole("heading", { name: /Start here/ })).toBeVisible();
     await expect(page.getByText("After the Essentials")).toHaveCount(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByRole("link", { name: /Open course: What is AI/ }).click();
+    await page.getByRole("link", { name: /Open course\s?: What is AI/ }).click();
 
     // Chapter 1 is free, Chapter 2 is paid.
     await expect(page.getByRole("heading", { name: /Unlock the whole course/ })).toBeVisible();
