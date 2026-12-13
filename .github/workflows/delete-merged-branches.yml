@@ -1,0 +1,98 @@
+# Deletes old branches whose work is already merged, so the branch list
+# stays short. Runs once when this file is merged into lms-platform, and can
+# be run again from the Actions tab once it's on main.
+#
+# Each branch is deleted only if it still exists AND its work is merged: its
+# pull request was merged, or every commit on it is already in lms-platform.
+# main, lms-platform and any branch with an open pull request are never touched.
+name: Delete merged branches
+
+on:
+  push:
+    branches: [lms-platform]
+    paths: [.github/workflows/delete-merged-branches.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Delete the merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCHES: |
+            admin-activity-log
+            admin-lockdown
+            admin-redesign-shell
+            admin-redesign-tables
+            ai-for-testers
+            ai-for-testers-full-course
+            builder-two-ways
+            career-visibility-playbook
+            certificate-redesign
+            codebase-cleanup
+            customer-support
+            deep-dive-without-essentials
+            essentials-in-builder
+            feedback-and-report
+            first-person-labels
+            fix/learner-journey
+            gifts-and-team-places
+            go-live-prep
+            hide-organisations
+            invites-and-points
+            lesson-builder-v2
+            lms/admin-everything
+            lms/deep-dive-courses
+            lms/forum-links-ask-buggle-language
+            lms/home-and-sign-out
+            lms/lesson-builder
+            lms/look-and-feel
+            lms/payments
+            lms/profile-settings
+            lms/rewards
+            lms/step-1-separate-course
+            lms/step-10-db-content
+            lms/step-2-course-tables
+            lms/step-3-better-auth
+            lms/step-4-progression
+            lms/step-5-dashboard
+            lms/step-6-certificate
+            lms/step-7-admin
+            lms/step-8-forum
+            lms/step-9-organisations
+            module-3/episode-3-1
+            module-3/episode-3-2
+            module-4/go-deeper
+            open-lessons-without-check-lock
+            org-entry
+            password-eye
+            phone-notice
+            playbook-scoring-help
+            reminders
+            stay-signed-in
+            terms-and-sharing
+            test-db-guard
+            user-activity-log
+            welcome-page
+            welcome-waiting-state
+        run: |
+          deleted=0; skipped=0
+          for b in $BRANCHES; do
+            case "$b" in main|lms-platform) echo "Kept $b (never deleted)"; skipped=$((skipped+1)); continue;; esac
+            if ! gh api "repos/$REPO/branches/$b" --silent 2>/dev/null; then echo "Already gone: $b"; continue; fi
+            prs=$(gh api "repos/$REPO/pulls?state=all&head=${REPO%%/*}:$b&per_page=100") || { echo "Kept $b (couldn't check it)"; skipped=$((skipped+1)); continue; }
+            open=$(echo "$prs" | jq '[.[] | select(.state == "open")] | length')
+            if [ "$open" != "0" ]; then echo "Kept $b (it has an open pull request)"; skipped=$((skipped+1)); continue; fi
+            merged=$(echo "$prs" | jq '[.[] | select(.merged_at != null)] | length')
+            ahead=$(gh api "repos/$REPO/compare/lms-platform...$b" --jq '.ahead_by' 2>/dev/null || echo 1)
+            if [ "$merged" = "0" ] && [ "$ahead" != "0" ]; then echo "Kept $b (its work isn't merged)"; skipped=$((skipped+1)); continue; fi
+            gh api -X DELETE "repos/$REPO/git/refs/heads/$b" && { echo "Deleted $b"; deleted=$((deleted+1)); }
+          done
+          echo "Deleted $deleted branches, kept $skipped."
