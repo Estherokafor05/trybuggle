@@ -52,11 +52,16 @@ export default async function DeepDivePage() {
               <BuggleSays mood="sleepy">The Deep Dive courses are being made. They&apos;ll appear here soon. 🌱</BuggleSays>
             </div>
             {testersSoon && (
-              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-                <li id="ai-for-testers" className="scroll-mt-24">
-                  <ComingSoon tone={TONES[0]} />
-                </li>
-              </ul>
+              <section aria-labelledby="courses-title" className="mt-8">
+                <h2 id="courses-title" className="text-xl font-bold">
+                  📚 AI courses
+                </h2>
+                <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+                  <li id="ai-for-testers" className="scroll-mt-24">
+                    <ComingSoon tone={TONES[0]} />
+                  </li>
+                </ul>
+              </section>
             )}
           </>
         ) : (
