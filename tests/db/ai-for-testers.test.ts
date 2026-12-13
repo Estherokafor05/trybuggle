@@ -80,6 +80,38 @@ describe("AI for Testers", () => {
     assert.deepEqual([published.status, published.kind, published.free_chapters], ["published", "deep_dive", 1]);
   });
 
+  test("a load that was stopped part-way is finished properly by the next run", async () => {
+    const [{ id: courseId }] = (await db.query<{ id: string }>(`SELECT id FROM courses WHERE title = 'AI for Testers'`)).rows;
+    const last = loader.CHAPTERS[loader.CHAPTERS.length - 1];
+    const [section] = (await db.query<{ id: string }>(`SELECT id FROM course_sections WHERE course_id = $1 AND title = $2`, [courseId, last.title])).rows;
+    // As a stopped run leaves it: the chapter still marked as loading, with only some of its lessons.
+    await db.query(`UPDATE course_sections SET title = title || $2 WHERE id = $1`, [section.id, loader.LOADING]);
+    const [{ id: firstItem }] = (await db.query<{ id: string }>(`SELECT id FROM course_items WHERE section_id = $1 ORDER BY position LIMIT 1`, [section.id])).rows;
+    await db.query(`DELETE FROM course_items WHERE section_id = $1 AND id <> $2`, [section.id, firstItem]);
+
+    const out = await loader.loadAiForTesters();
+    assert.deepEqual(out.removedUnfinished, [last.title]);
+    assert.deepEqual(out.added, [last.title]);
+    assert.equal(out.kept.length, loader.CHAPTERS.length - 1);
+    const outline = (await builder.courseOutlineFor(admin, courseId))!;
+    assert.deepEqual(outline.sections.map((s) => s.title), loader.CHAPTERS.map((c) => c.title), "back in order, with no loading mark");
+    assert.equal(outline.sections[outline.sections.length - 1].items.length, last.units.length);
+    const [{ n }] = (await db.query<{ n: number }>(`SELECT count(*)::int AS n FROM course_sections WHERE title LIKE $1`, [`%${loader.LOADING}`])).rows;
+    assert.equal(n, 0);
+  });
+
+  test("lessons are filled several at a time without mixing up their blocks", async () => {
+    // The first test ran with one connection. Each lesson's blocks must stay in its own order with more.
+    const [{ id: courseId }] = (await db.query<{ id: string }>(`SELECT id FROM courses WHERE title = 'AI for Testers'`)).rows;
+    const outline = (await builder.courseOutlineFor(admin, courseId))!;
+    const units = loader.CHAPTERS.flatMap((c) => c.units);
+    for (const [i, item] of outline.sections.flatMap((s) => s.items).entries()) {
+      const lesson = (await builder.lessonFor(admin, item.id))!;
+      assert.deepEqual(lesson.blocks.filter((b) => b.kind === "part").map((b) => b.data.title), units[i].steps.map((s) => s.title), units[i].title);
+    }
+    assert.equal(loader.AT_ONCE, 8);
+  });
+
   test("every knowledge check question has a valid right answer", () => {
     for (const unit of loader.CHAPTERS.flatMap((c) => c.units))
       for (const q of unit.check) {

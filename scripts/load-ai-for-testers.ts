@@ -6,9 +6,13 @@
 import { loadAiForTesters, publishAiForTesters } from "./ai-for-testers/load";
 import { db } from "../src/server/database";
 
+// Lessons are filled several at a time (see AT_ONCE in ./ai-for-testers/load).
+process.env.DATABASE_POOL_MAX ??= "10";
+
 async function main() {
   try {
     const out = await loadAiForTesters();
+    for (const t of out.removedUnfinished) console.log(`Removed a chapter an earlier run didn't finish, to make it again: ${t}`);
     if (out.madeCourse) console.log('Made the draft course "AI for Testers" in the Deep Dive.');
     for (const t of out.added) console.log(`Added chapter: ${t}`);
     for (const t of out.kept) console.log(`Already there, left as it is: ${t}`);
