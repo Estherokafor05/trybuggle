@@ -3,6 +3,7 @@
 // they move into the account on sign-in (see the session hook in src/auth.ts).
 import { cookies } from "next/headers";
 import { currentSession } from "@/auth";
+import { CLEAR_DEVICE_COOKIE } from "@/lib/device";
 import { GUEST_COOKIE, guestIdFromValue } from "./guest-cookie";
 
 export { GUEST_COOKIE, guestIdFromCookieHeader } from "./guest-cookie";
@@ -18,7 +19,12 @@ export async function assessmentLearner() {
   return session ? { id: session.user.id, signedIn: true } : null;
 }
 
-/** Forget the guest on this device, for example after signing out. */
+/**
+ * Forget the guest on this device, for example after signing out, and ask the
+ * browser to clear anything it kept for the learner (see src/lib/device.ts).
+ */
 export async function forgetGuest() {
-  (await cookies()).delete(GUEST_COOKIE);
+  const jar = await cookies();
+  jar.delete(GUEST_COOKIE);
+  jar.set(CLEAR_DEVICE_COOKIE, "1", { path: "/", maxAge: 600, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
 }
