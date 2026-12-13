@@ -31,6 +31,7 @@ function AreaScore({ area, label, five, highlight }: { area: Area; label: string
   const id = baselineId(area);
   const saved = row("self_scores", id);
   const save = (changes: { score?: number; notes?: string }) => updateRow("self_scores", id, { cycle: 1, day: 0, area, ...changes });
+  const picked = ui.scoring.levels.find((l) => l.n === saved?.score);
   return (
     <li className={`rounded-2xl border p-4 ${highlight ? "border-brand bg-lavender/50" : "border-line"}`}>
       <fieldset>
@@ -40,8 +41,8 @@ function AreaScore({ area, label, five, highlight }: { area: Area; label: string
         </p>
         <p className="sr-only">{stepOne.scoreLabel}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {[1, 2, 3, 4, 5].map((score) => (
-            <label key={score} className="relative cursor-pointer">
+          {ui.scoring.levels.map(({ n: score, label: level, text }) => (
+            <label key={score} title={`${score} ${level}: ${text}`} className="relative cursor-pointer">
               <input
                 type="radio"
                 name={`score-${area}`}
@@ -53,23 +54,60 @@ function AreaScore({ area, label, five, highlight }: { area: Area; label: string
               <span className="flex size-11 items-center justify-center rounded-full border-2 border-navy/30 bg-white font-bold text-ink peer-checked:border-navy peer-checked:bg-navy peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-deep">
                 {score}
               </span>
+              <span className="sr-only"> {level}</span>
             </label>
           ))}
-          {typeof saved?.score !== "number" && <span className="self-center text-sm text-muted">{ui.notScored}</span>}
         </div>
+        {/* What the chosen number means, in words. */}
+        <p aria-live="polite" className={`mt-2 text-sm ${picked ? "font-semibold text-navy" : "text-muted"}`}>
+          {picked ? `${picked.n} ${picked.label}: ${picked.text}` : ui.notScored}
+        </p>
       </fieldset>
       <label htmlFor={`notes-${area}`} className="mt-3 block text-sm font-semibold text-ink">
         {stepOne.notesLabel}
         <span className="sr-only">: {label}</span>
       </label>
+      <p id={`notes-${area}-hint`} className="mt-1 text-sm text-muted">
+        {ui.scoring.notesHint}
+      </p>
       <textarea
         id={`notes-${area}`}
+        aria-describedby={`notes-${area}-hint`}
         rows={2}
         value={typeof saved?.notes === "string" ? saved.notes : ""}
         onChange={(e) => save({ notes: e.target.value.slice(0, 2000) })}
         className={inputClass}
       />
     </li>
+  );
+}
+
+/** How to pick a score and what to write in Notes, above the 8 areas. */
+function ScoringGuide() {
+  const g = ui.scoring;
+  return (
+    <div className="mt-4 rounded-2xl bg-lavender/50 p-4 sm:p-5">
+      <h3 className="font-display text-lg font-bold text-ink">{g.heading}</h3>
+      <p className="mt-1 text-ink">{g.intro}</p>
+      <dl className="mt-3 grid gap-2 sm:grid-cols-[auto_1fr] sm:gap-x-3">
+        {g.levels.map((l) => (
+          <div key={l.n} className="flex items-start gap-3 sm:contents">
+            <dt className="flex shrink-0 items-center gap-2 font-semibold text-ink">
+              <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full border-2 border-navy/30 bg-white text-sm font-bold">
+                {l.n}
+              </span>
+              <span>
+                <span className="sr-only">{l.n} </span>
+                {l.label}
+              </span>
+            </dt>
+            <dd className="pt-1 text-ink sm:pt-1.5">{l.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-ink">{g.notes}</p>
+      <p className="mt-2 font-semibold text-ink">{g.honest}</p>
+    </div>
   );
 }
 
@@ -82,6 +120,7 @@ function SelfScore() {
         {stepOne.scoreLabel}
       </h2>
       <p className="mt-1 text-ink">{stepOne.scale}.</p>
+      <ScoringGuide />
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
         {stepOne.areas.map((a) => (
           <AreaScore key={a.id} area={a.id} label={a.label} five={a.five} highlight={top.includes(a.id)} />

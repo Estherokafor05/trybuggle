@@ -406,6 +406,16 @@ Track a few signals that show whether the right people are finding you, not vani
 
 **Step 1**
 
+- How to score
+- For each area, read what a 5 looks like. Then pick the number closest to where you are today.
+- 1 Invisible: none of it is in place yet.
+- 2 A little: a small part of it is in place.
+- 3 Halfway: about half of it is in place.
+- 4 Nearly: most of it is in place.
+- 5 Strong: it matches what a 5 looks like.
+- Be honest. This is your starting point, not a test, and only you can see it.
+- In Notes, write why you picked that number: what you already have, and what is missing.
+- Why this number? What you already have, and what is missing.
 - Not scored yet
 - Search [tool]
 - Open [tool]

@@ -91,6 +91,11 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   await expect(page.locator("div:focus", { hasText: "Still to do before you can finish this step:" })).toBeVisible();
   await expect(page.getByText("Score all 8 areas")).toBeVisible();
 
+  // A guide explains the numbers, and each pick says what it means.
+  await expect(page.getByRole("heading", { name: "How to score" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Positioning", exact: true }).getByRole("radio", { name: "4 Nearly" })).toBeVisible();
+  await expect(page.getByLabel("Notes: Positioning")).toHaveAccessibleDescription("Why this number? What you already have, and what is missing.");
+
   // Score all 8 areas; the two lowest become the priorities.
   await expect(page.getByText("Score every area to see your priorities.")).toBeVisible();
   const scores: [string, string][] = [
@@ -103,7 +108,9 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
     ["Network", "4"],
     ["Speaking and media", "3"],
   ];
-  for (const [area, score] of scores) await page.getByRole("group", { name: area, exact: true }).getByRole("radio", { name: score, exact: true }).check();
+  for (const [area, score] of scores) await page.getByRole("group", { name: area, exact: true }).getByRole("radio", { name: new RegExp(`^${score} `) }).check();
+  await expect(page.getByText("1 Invisible: none of it is in place yet.")).toBeVisible();
+  await expect(page.getByText("4 Nearly: most of it is in place.")).toHaveCount(2);
   await page.getByLabel("Notes: Proof of work").fill("Nothing public yet.");
   const priorities = page.getByRole("region", { name: "Your priorities" });
   await expect(priorities.getByRole("listitem")).toHaveText(["Proof of work1/5", "Other online presence2/5"]);
@@ -124,7 +131,7 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   // Answers survive a reload, and reach a second device.
   await page.reload();
   await expect(page.getByLabel("Your city")).toHaveValue("Leeds");
-  await expect(page.getByRole("group", { name: "Proof of work", exact: true }).getByRole("radio", { name: "1", exact: true })).toBeChecked();
+  await expect(page.getByRole("group", { name: "Proof of work", exact: true }).getByRole("radio", { name: /^1 / })).toBeChecked();
   const laptop = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await signIn(laptop, me);
   const other = await laptop.newPage();
@@ -193,10 +200,10 @@ test("Step 1 works at 200% zoom and by keyboard", async ({ browser }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   // Scores can be chosen with the keyboard: arrow keys move within an area.
   const positioning = page.getByRole("group", { name: "Positioning", exact: true });
-  await positioning.getByRole("radio", { name: "1", exact: true }).focus();
+  await positioning.getByRole("radio", { name: /^1 / }).focus();
   await page.keyboard.press("Space");
   await page.keyboard.press("ArrowRight");
-  await expect(positioning.getByRole("radio", { name: "2", exact: true })).toBeChecked();
+  await expect(positioning.getByRole("radio", { name: /^2 / })).toBeChecked();
   await axe(page);
   await context.close();
 });
