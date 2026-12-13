@@ -1,7 +1,7 @@
 // The community forum: sections, questions and discussions, answers, comments
 // on answers, "helpful" votes, accepted answers and reports. All rules run on
 // the server. There are no private messages.
-import { getModule, modules, stepLabel } from "@course";
+import { modules, stepLabel } from "@course";
 import type { TransactionSql } from "postgres";
 import { db } from "./database";
 
@@ -481,5 +481,3 @@ export async function saveSection(input: { id?: string; slug: unknown; title: un
     throw error;
   }
 }
-
-export const moduleSectionFor = (moduleSlug: string) => (getModule(moduleSlug) ? moduleSlug : "introductions");

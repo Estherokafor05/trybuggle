@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { signedInUser } from "@/server/request";
 import { currentSession } from "@/auth";
 import { track } from "@/server/activity";
 import { siteOrigin } from "@/server/site";
@@ -44,16 +45,11 @@ export async function createTicketAction(form: FormData) {
   redirect(`/support?sent=${out.number}#contact`);
 }
 
-async function learner(back: string) {
-  const session = await currentSession();
-  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(back)}`);
-  return session.user;
-}
 
 export async function replyTicketAction(form: FormData) {
   const number = String(form.get("number") ?? "").replace(/\D/g, "");
   const back = `/support/requests/${number}`;
-  const user = await learner(back);
+  const user = await signedInUser(back);
   const out = await learnerReply({ id: user.id, email: user.email, name: user.name }, number, form.get("body"), await siteOrigin());
   if (!("error" in out)) await track("support.replied", { user: user.id, target: `#${number}` });
   revalidatePath(back);
@@ -64,7 +60,7 @@ export async function replyTicketAction(form: FormData) {
 export async function closeTicketAction(form: FormData) {
   const number = String(form.get("number") ?? "").replace(/\D/g, "");
   const back = `/support/requests/${number}`;
-  const user = await learner(back);
+  const user = await signedInUser(back);
   await learnerClose(user.id, number);
   await track("support.closed", { user: user.id, target: `#${number}` });
   revalidatePath(back);

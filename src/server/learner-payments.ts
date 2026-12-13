@@ -4,7 +4,7 @@
 // trusted once Stripe's signed notification (webhook) arrives.
 import type Stripe from "stripe";
 import { db } from "./database";
-import { stripe, stripeConfigured } from "./payments";
+import { periodEnd, stripe, stripeConfigured } from "./payments";
 import { learnerPrices, quote, countCodeUse, type Quote } from "./pricing";
 
 type Fail = { error: string };
@@ -126,13 +126,6 @@ export async function startAllAccessCheckout(buyer: Buyer, interval: unknown, co
 
 // ---------------------------------------------------------------------------
 // Stripe notifications for learner payments
-
-function periodEnd(subscription: Stripe.Subscription) {
-  const fromItem = (subscription.items?.data?.[0] as { current_period_end?: number } | undefined)?.current_period_end;
-  const fromSub = (subscription as unknown as { current_period_end?: number }).current_period_end;
-  const seconds = fromItem ?? fromSub;
-  return seconds ? new Date(seconds * 1000) : null;
-}
 
 /** Handles a learner payment event. Returns false if the event isn't about one. */
 export async function handleLearnerEvent(event: Stripe.Event): Promise<boolean> {

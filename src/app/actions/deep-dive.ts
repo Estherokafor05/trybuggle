@@ -3,7 +3,7 @@
 // all-access subscription. Test sites without Stripe keys use test purchases.
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { currentSession } from "@/auth";
+import { signedInUser } from "@/server/request";
 import { track } from "@/server/activity";
 import { endTestPurchases, testPurchase } from "@/server/deep-dive";
 import { learnerPortal, requestRefund, startAllAccessCheckout, startCourseCheckout } from "@/server/learner-payments";
@@ -19,16 +19,11 @@ const backOf = (form: FormData) => {
   const slug = slugOf(form);
   return slug ? `/learn/${slug}` : "/deep-dive";
 };
-async function learner(back: string) {
-  const session = await currentSession();
-  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(back)}`);
-  return session.user;
-}
 const withError = (back: string, error: string) => `${back}?error=${encodeURIComponent(error)}#unlock`;
 
 export async function testPurchaseAction(form: FormData) {
   const back = backOf(form);
-  const user = await learner(back);
+  const user = await signedInUser(back);
   const what = form.get("what") === "all" ? "all" : { courseId: String(form.get("courseId") ?? "") };
   await testPurchase(user.id, what);
   await track("purchase.test", { user: user.id, details: { what: what === "all" ? "All access" : slugOf(form) } });
@@ -38,7 +33,7 @@ export async function testPurchaseAction(form: FormData) {
 
 export async function endTestPurchasesAction(form: FormData) {
   const back = backOf(form);
-  const user = await learner(back);
+  const user = await signedInUser(back);
   await endTestPurchases(user.id);
   await track("purchase.test_ended", { user: user.id });
   revalidatePath(back);
@@ -47,7 +42,7 @@ export async function endTestPurchasesAction(form: FormData) {
 
 export async function openWithPointsAction(form: FormData) {
   const back = backOf(form);
-  const user = await learner(back);
+  const user = await signedInUser(back);
   if (!POINTS_COURSES_OPEN) redirect(withError(back, "Courses can't be opened with points yet."));
   const out = await openWithPoints(user.id, slugOf(form));
   if ("error" in out) redirect(withError(back, out.error));
@@ -58,7 +53,7 @@ export async function openWithPointsAction(form: FormData) {
 
 export async function buyCourseAction(form: FormData) {
   const back = backOf(form);
-  const user = await learner(back);
+  const user = await signedInUser(back);
   let url: string;
   try {
     const out = await startCourseCheckout(user, slugOf(form) ?? "", form.get("code"), await siteOrigin());
@@ -74,7 +69,7 @@ export async function buyCourseAction(form: FormData) {
 
 export async function buyAllAccessAction(form: FormData) {
   const back = backOf(form);
-  const user = await learner(back);
+  const user = await signedInUser(back);
   let url: string;
   try {
     const out = await startAllAccessCheckout(user, form.get("interval"), form.get("code"), await siteOrigin(), back);
@@ -89,7 +84,7 @@ export async function buyAllAccessAction(form: FormData) {
 }
 
 export async function refundAction(form: FormData) {
-  const user = await learner("/account#purchases");
+  const user = await signedInUser("/account#purchases");
   let result: { error: string } | { ok: true };
   try {
     result = await requestRefund(user.id, String(form.get("purchase") ?? ""));
@@ -103,7 +98,7 @@ export async function refundAction(form: FormData) {
 }
 
 export async function learnerPortalAction() {
-  const user = await learner("/account#purchases");
+  const user = await signedInUser("/account#purchases");
   let url: string;
   try {
     const out = await learnerPortal(user.id, await siteOrigin());

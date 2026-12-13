@@ -7,7 +7,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const ref = lessonCheck(id);
   if (!ref) return Response.json({ error: "Assessment not found" }, { status: 404 });
-  const learner = await assessmentLearner({ create: false });
+  const learner = await assessmentLearner();
   if (!learner)
     return Response.json({ error: "Sign in to take the knowledge check." }, { status: 401, headers: privateHeaders });
   try {

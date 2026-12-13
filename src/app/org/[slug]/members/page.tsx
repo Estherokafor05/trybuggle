@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cancelInviteAction, removeMemberAction, roleAction } from "@/app/org/actions";
 import { InviteForm, JoinLinkForm } from "@/components/org/LinkForms";
-import { OrgShell, orgButton, orgCard, orgInput, orgOutline } from "@/components/org/OrgShell";
+import { OrgShell, orgCard, orgOutline } from "@/components/org/OrgShell";
 import { isActive, memberProgress, pendingInvites } from "@/server/organisations";
 import { loadOrg } from "@/server/org-page";
 

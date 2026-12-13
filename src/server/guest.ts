@@ -7,24 +7,13 @@ import { GUEST_COOKIE, guestIdFromValue } from "./guest-cookie";
 
 export { GUEST_COOKIE, guestIdFromCookieHeader } from "./guest-cookie";
 
-/** No module is open without an account any more. Kept so callers read clearly. */
-export function openToGuests(moduleSlug: string) {
-  void moduleSlug;
-  return false;
-}
-export function lessonOpenToGuests(lessonSlug: string) {
-  void lessonSlug;
-  return false;
-}
-
 /** The guest learner ID from the cookie, if any. Safe to call while rendering. */
 export async function guestId() {
   return guestIdFromValue((await cookies()).get(GUEST_COOKIE)?.value);
 }
 
 /** Who is taking an assessment, for Route Handlers. Learning needs an account. */
-export async function assessmentLearner(options: { create: boolean }) {
-  void options;
+export async function assessmentLearner() {
   const session = await currentSession();
   return session ? { id: session.user.id, signedIn: true } : null;
 }

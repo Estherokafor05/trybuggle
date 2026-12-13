@@ -1,6 +1,5 @@
 import { track } from "@/server/activity";
 import {
-  cleanName,
   ESSENTIALS,
   essentialsStatus,
   getCertificate,
@@ -8,10 +7,11 @@ import {
   hasFinalAssessment,
   issueEssentialsCertificate,
   moduleRequirements,
+  nameFromRequest,
   renameCertificate,
   renameEssentialsCertificate,
 } from "@/server/certificates";
-import { learnerId, privateHeaders, sameOrigin, smallJSON } from "@/server/request";
+import { learnerId, privateHeaders } from "@/server/request";
 
 // The signed-in learner's own certificates. Never another learner's.
 // "essentials" is the Essentials certificate. A module slug reads a module
@@ -47,20 +47,6 @@ export async function GET(_request: Request, { params }: Context) {
   }
 }
 
-async function nameFrom(request: Request) {
-  if (!sameOrigin(request)) return { response: Response.json({ error: "Invalid request origin" }, { status: 403 }) };
-  try {
-    const body = await smallJSON(request);
-    if (!body || Object.keys(body).some((k) => k !== "name"))
-      return { response: Response.json({ error: "Invalid request" }, { status: 400 }) };
-    const clean = await cleanName(body.name);
-    if ("error" in clean) return { response: Response.json({ error: clean.error }, { status: 400 }) };
-    return { name: clean.name };
-  } catch {
-    return { response: Response.json({ error: "Invalid request" }, { status: 400 }) };
-  }
-}
-
 // Issues the Essentials certificate once, after the server confirms every module.
 export async function POST(request: Request, { params }: Context) {
   const user = await learnerId();
@@ -72,7 +58,7 @@ export async function POST(request: Request, { params }: Context) {
       { error: "Modules no longer have their own certificate. Complete every module to earn the Essentials certificate." },
       { status: 410, headers: privateHeaders },
     );
-  const input = await nameFrom(request);
+  const input = await nameFromRequest(request);
   if ("response" in input) return input.response;
   try {
     const result = await issueEssentialsCertificate(user, input.name);
@@ -90,7 +76,7 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!user) return Response.json({ error: "Sign in required" }, { status: 401, headers: privateHeaders });
   const { slug } = await params;
   if (!known(slug)) return Response.json({ error: "Not found" }, { status: 404 });
-  const input = await nameFrom(request);
+  const input = await nameFromRequest(request);
   if ("response" in input) return input.response;
   try {
     const certificate =
