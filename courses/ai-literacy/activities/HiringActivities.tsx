@@ -8,7 +8,9 @@ import {
   Idea,
   Instruction,
   Reflection,
+  RadioRow,
   Story,
+  Verdict,
   activityButton,
   answer,
   primaryButton,
@@ -39,43 +41,6 @@ function AminaStory({ children }: { children: ReactNode }) {
     <Story who="Amina" face={<AminaFace />}>
       {children}
     </Story>
-  );
-}
-function Verdict({ right, children }: { right: boolean; children: ReactNode }) {
-  return (
-    <p role="status" className={`mt-2 rounded-xl p-3 text-sm leading-relaxed ${right ? "bg-mint/60" : "bg-peach/60"}`}>
-      <b>{right ? "✓ Right." : "↺ Not quite."}</b> {children}
-    </p>
-  );
-}
-function TwoWay({
-  name,
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  name: string;
-  legend: ReactNode;
-  options: { id: string; label: string }[];
-  value?: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="font-semibold">{legend}</legend>
-      <div className={`mt-3 grid gap-2 ${options.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-        {options.map((o) => (
-          <label
-            key={o.id}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 ${value === o.id ? "border-brand bg-lavender/60" : "border-line hover:bg-canvas"}`}
-          >
-            <input type="radio" name={name} className="size-5 shrink-0 accent-brand" checked={value === o.id} onChange={() => onChange(o.id)} />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 const jobDescription = [
@@ -199,7 +164,7 @@ function Facts({ state, change }: { state: ActivityState; change: Change }) {
           const right = chosen === (c.inJob ? "in" : "out");
           return (
             <li key={c.id} className="rounded-2xl border border-line bg-white p-4">
-              <TwoWay
+              <RadioRow
                 name={`claim-${c.id}`}
                 legend={`AI summary: “${c.text}”`}
                 options={[
@@ -262,7 +227,7 @@ function Questions({ state, change }: { state: ActivityState; change: Change }) 
           const right = chosen === (q.keep ? "keep" : "remove");
           return (
             <li key={q.id} className="rounded-2xl border border-line bg-white p-4">
-              <TwoWay
+              <RadioRow
                 name={`question-${q.id}`}
                 legend={
                   <span className={chosen === "remove" ? "line-through opacity-60" : ""}>
@@ -408,7 +373,7 @@ function Checking({ state, change, slug, scope, prompts }: { state: ActivityStat
           const chosen = answer(state, s.id);
           return (
             <li key={s.id} className="rounded-2xl border border-line bg-white p-4">
-              <TwoWay name={`level-${s.id}`} legend={s.text} options={levels} value={chosen} onChange={(id) => change(withAnswer(state, s.id, id))} />
+              <RadioRow name={`level-${s.id}`} legend={s.text} options={levels} value={chosen} onChange={(id) => change(withAnswer(state, s.id, id))} />
               {chosen && <Verdict right={chosen === s.level}>{chosen === s.level ? s.why : "Think about what could go wrong, and who would be affected."}</Verdict>}
             </li>
           );

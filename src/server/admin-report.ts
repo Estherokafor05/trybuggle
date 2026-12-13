@@ -149,7 +149,6 @@ export async function weeklyReport(opts: { weeks?: number; now?: Date } = {}) {
   };
 }
 
-export type WeeklyReport = Awaited<ReturnType<typeof weeklyReport>>;
 
 export const money = (cents: number, currency = "usd") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: currency.toUpperCase(), maximumFractionDigits: cents % 100 ? 2 : 0 }).format(cents / 100);

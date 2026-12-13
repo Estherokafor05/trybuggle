@@ -1,6 +1,6 @@
-# AGENTS.md : AI Literacy Learning Platform
+# AGENT.md : AI Literacy Learning Platform
 
-**Current Essentials release.** The welcome is public. Published lessons and final assessments require a free account and can be taken in any order. Each check shows its configured question count, pass mark and retry policy. The Essentials and its certificate are free. See the current release in `README.md` for access and pricing. Earlier decisions below describe previous versions.
+**Current release.** The welcome is public. Essentials lessons and final assessments need a free account and can be taken in any order. Each check shows its configured question count, pass mark and retry policy. The Essentials and its certificate are free. Deep Dive courses are paid after their free chapters. Organisations and opening courses with points are built but switched off (`src/lib/features.ts`). See `README.md` for access and pricing. Decisions that later ones replaced are listed under "Superseded" in section 4.
 
 ## 1. Mission
 
@@ -8,7 +8,7 @@ Build a reliable, accessible AI literacy learning platform for people with littl
 
 The platform bridges the gap between technical AI knowledge and everyday understanding.
 
-This is a broad public education initiative. One specialist programme sits alongside it: **AI for Testers** (`/testers`), an early-access course for software testers, open to Testers Connect members first (approved by the user, 16 Nov 2026). Its six-module outline lives in `src/content/testers.ts`; early-access sign-ups are stored in `waitlist_signups`. The rest of the platform stays general-audience.
+This is a broad public education initiative. One specialist programme sits alongside it: **AI for Testers**, a Deep Dive course for software testers (first approved as an early-access course for Testers Connect members, 16 Nov 2026). Since 10 Dec 2026 it lives in the Deep Dive: `/testers` redirects to `/deep-dive#ai-for-testers`, and the early-access form is gone. Until the course is published in the lesson builder, the Deep Dive shows it as coming soon with the 7 chapters in `src/content/testers.ts`. Its chapters are loaded by `scripts/load-ai-for-testers.ts` from `scripts/ai-for-testers/`. The rest of the platform stays general-audience.
 
 The primary goal is to help learners understand AI through plain-language explanations, visual learning, guided practice, and verified assessments.
 
@@ -63,12 +63,12 @@ If requirements are missing, ambiguous, or contradictory:
 - Learners must achieve the approved passing score before progressing.
 - Learners can review material and retry failed assessments.
 - Assessment results must be validated and stored securely on the server.
-- A final Module 1 assessment is required.
+- Each Essentials module ends with a final assessment.
 
 ### Certification
 
-- Only Module 1, Foundations of Artificial Intelligence, awards a certificate at initial launch.
-- Certificates are awarded only after all Module 1 requirements are satisfied.
+- One free Essentials certificate after every Essentials module, including each final assessment (see 4A). Module certificates issued before that still show and verify.
+- Each finished Deep Dive course earns its own certificate.
 - Certificate type: Certificate of Completion.
 - Certificates must not claim external accreditation.
 - Certificate eligibility must be verified server-side.
@@ -92,39 +92,43 @@ This branch builds the new learning platform described in the Functional Require
 - Anyone can browse the site; starting any lesson, check or assessment needs an account. Sign-in returns the learner to the page they were on.
 - Sign-in: a normal login page with email and password, plus Google. Other sign-in methods are linked from Settings; accounts are never merged automatically because emails match.
 - Admin accounts are separate from learner accounts, with their own protected admin area. Admins are invited, never self-registered, and a learner account never gains admin rights.
-- Each course has Essentials (10 modules, free) and Deep Dive (chapters, each with 8 to 12 units, paid at one price for all chapters, price set by admins). Learners must finish each module, chapter and unit before the next opens.
+- Each course has Essentials (10 modules, free) and Deep Dive (chapters, each with 8 to 12 units, paid at one price for all chapters, price set by admins). Essentials steps can now be taken in any order; the path only recommends one (8 Dec 2026). Deep Dive lessons still open one at a time, in order.
+- The Deep Dive does not need the Essentials (10 Dec 2026). Its foundation course, "What is AI", is open to everyone; every other Deep Dive course opens once "What is AI" is finished. Each course's first chapters are free.
 - Free Essentials certificate after all 10 modules; full standard certificate after the whole Deep Dive. Both get a public verification page and an Add to LinkedIn button.
 - Payments through Stripe, for Deep Dive and organisation plans only. Admins set a general percentage discount on the Deep Dive price and create discount codes. A Deep Dive purchase is refundable until the learner opens Chapter 1 and answers one question.
 - Learners are 15 or over. The forum has no private messages.
-- Organisations choose Platform only, Buggle content only, or Both, each at its own price.
+- Organisations choose Platform only, Buggle content only, or Both, each at its own price. For launch, organisations are hidden behind `NEXT_PUBLIC_ORGANISATIONS` (9 Dec 2026); teams buy gift codes in bulk on the Gift page instead.
+- Inviting friends earns points. Opening Deep Dive courses with points is hidden behind `NEXT_PUBLIC_POINTS_COURSES` until the idea is agreed (9 Dec 2026).
+- Learners and admins stay signed in until 7 days without using the site (9 Dec 2026). Admins still need their authenticator app to sign in.
 - Styles, fonts and colours never change: every new screen follows `DESIGN_SYSTEM.md` and is mobile responsive.
 - Course content lives in `courses/`, separate from the platform in `src/`; see `courses/README.md`.
 
-Workflow on this branch: each build step goes into its own pull request against `lms-platform`. Never merge this branch into `main` or deploy it to production without the user's explicit approval. The standing deployment approval in Gate 4 applies to `main` only.
+Workflow on this branch: each build step goes into its own pull request against `lms-platform`. Never merge this branch into `main` or deploy it to production without the user's explicit approval for that merge. It was first merged into `main` with approval on 9 Dec 2026 (pull request #59); that approval does not carry over to later merges. The standing deployment approval in Gate 4 applies to `main` only.
 
 ## 4. Product Decisions
 
 ### Approved
 
-- Minimum passing score: 70% by default, including the Module 1 final assessment. On lms-platform this is a per-check setting in the `assessments` table (with tries and shuffling); see README.
-- On lms-platform, every lesson, final assessment and module opens only after the previous one is passed (strict order).
+- Minimum passing score: 70% by default. Each check's pass mark, tries and shuffling are settings in the `assessments` table; see README.
 - Maximum lesson duration: eight minutes. Module planned content: 30 to 60 minutes, with a one-hour cap.
-- All of Module 1 (lessons, guides, knowledge checks and the final assessment) is open without an account. Learners sign up only to get their certificate. Guest results are still scored on the server against an anonymous cookie ID and move into the account at sign-up; never trust browser-submitted scores.
+- Never trust browser-submitted scores. Results earned as a guest before accounts were required are kept and move into the account on sign-in.
 - Accessibility target: WCAG 2.2 AA.
-- Buggle Learn is completely free. Every module, lesson, knowledge check, assessment and certificate is free, with no payments, paid tiers, subscriptions or paywalls. Do not add pricing, payment, upgrade or subscription prompts, and do not integrate a payment provider.
 - Start using AI (approved 19 Nov 2026, from learner feedback): after completing a module, the certificate page links to `/start-using-ai`, which gives a free starter plan for job, business or home, then an interest list for personal AI setup help (a separate paid service, planned). The list stores email + situation in `waitlist_signups` (list `ai-setup-help`). No payment is taken in the app and courses stay free; building checkout needs separate approval. Starter-plan wording in `src/content/use-ai.ts` awaits the user's review.
 - Questions per knowledge check: 5, with 4 correct to pass (decided 13 November 2026; the live Module 1 checks still have 10 until they are trimmed).
-- No fixed retry limit. After a failed assessment, learners review feedback and retry that assessment only; they do not restart lessons or modules, and completed progress is preserved.
-- All required Module 1 lessons and quizzes must be passed before certificate eligibility.
-- Module 1 awards the only certificate available at initial launch.
-- Certificate type: Foundations of Artificial Intelligence : Certificate of Completion.
-- Certificate uses the learner's confirmed name.
-- Sign-in: Google, plus email and password for the testing period (email and password not yet built).
-- All modules are free. A free account is needed for certificates and for saving progress across devices from Module 2 onwards.
+- No fixed retry limit by default; admins can set a tries limit per check. After a failed assessment, learners review feedback and retry that assessment only; they do not restart lessons or modules, and completed progress is preserved.
+- Certificate uses the learner's confirmed name. Learners enter it before the certificate is issued and can correct it later; the ID and completion date never change.
 
-### Recommended : Awaiting Approval
+### Superseded
 
-- Allow learners to confirm their certificate name before issuance.
+Kept so earlier work makes sense. Do not build to these.
+
+- Strict order for every lesson, final assessment and module: replaced for the Essentials by any order (8 Dec 2026). Deep Dive lessons still open in order.
+- All of Module 1 open without an account: replaced by FRD Version 2, where any lesson or check needs a free account.
+- Buggle Learn completely free, with no payment provider: replaced by FRD Version 2. The Essentials and its certificate stay free; Deep Dive courses, gift codes and organisation plans are paid through Stripe.
+- Module 1 awards the only certificate (Foundations of Artificial Intelligence : Certificate of Completion), after all Module 1 lessons and quizzes: replaced by the Essentials certificate and Deep Dive course certificates.
+- Sign-in with Google only, email and password not yet built: both are built.
+- A free account needed only for certificates and for saving progress from Module 2 onwards: replaced by FRD Version 2.
+- Awaiting approval, "Allow learners to confirm their certificate name before issuance": built.
 
 ## 5. Architecture Principles
 

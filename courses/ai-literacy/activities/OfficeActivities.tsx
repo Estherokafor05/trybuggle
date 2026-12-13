@@ -8,7 +8,9 @@ import {
   Idea,
   Instruction,
   Reflection,
+  RadioRow,
   Story,
+  Verdict,
   activityButton,
   answer,
   primaryButton,
@@ -44,49 +46,6 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
       <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">{label}</p>
       {children}
     </div>
-  );
-}
-function Verdict({ right, children }: { right: boolean; children: ReactNode }) {
-  return (
-    <p role="status" className={`mt-2 rounded-xl p-3 text-sm leading-relaxed ${right ? "bg-mint/60" : "bg-peach/60"}`}>
-      <b>{right ? "✓ Right." : "↺ Not quite."}</b> {children}
-    </p>
-  );
-}
-function RadioRow({
-  name,
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  name: string;
-  legend: ReactNode;
-  options: { id: string; label: string }[];
-  value?: string;
-  onChange: (id: string) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="font-semibold">{legend}</legend>
-      <div className={`mt-3 grid gap-2 ${options.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-        {options.map((o) => (
-          <label
-            key={o.id}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border-2 px-3 py-2 ${value === o.id ? "border-brand bg-lavender/60" : "border-line hover:bg-canvas"}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              className="size-5 shrink-0 accent-brand"
-              checked={value === o.id}
-              onChange={() => onChange(o.id)}
-            />
-            {o.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 

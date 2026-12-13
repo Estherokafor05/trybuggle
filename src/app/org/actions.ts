@@ -3,7 +3,7 @@
 // Owners and managers manage; only the owner buys or changes the plan.
 import { revalidatePath } from "next/cache";
 import { notFound, redirect, unstable_rethrow } from "next/navigation";
-import { currentSession } from "@/auth";
+import { signedInUser } from "@/server/request";
 import { ORGANISATIONS_OPEN } from "@/lib/features";
 import { track } from "@/server/activity";
 import { sendAccountEmail } from "@/server/email";
@@ -33,17 +33,12 @@ const go = (path: string, key: "notice" | "error", value: string) => {
   return `${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(value)}`;
 };
 
-async function signedIn(back: string) {
-  const session = await currentSession();
-  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(back)}`);
-  return session.user;
-}
 
 /** The organisation, if the learner may do this there. */
 async function orgAs(form: FormData, need: "member" | "manager" | "owner", page = "") {
   const slug = text(form, "org");
   const back = `/org/${slug}${page}`;
-  const user = await signedIn(back);
+  const user = await signedInUser(back);
   const found = await orgForMember(slug, user.id);
   if (!found) redirect("/dashboard");
   if (need === "manager" && !canManage(found.role)) redirect(go(back, "error", "Only the owner or a manager can do that."));
@@ -53,7 +48,7 @@ async function orgAs(form: FormData, need: "member" | "manager" | "owner", page 
 
 export async function createOrganisationAction(form: FormData) {
   if (!ORGANISATIONS_OPEN) notFound();
-  const user = await signedIn("/organisations/new");
+  const user = await signedInUser("/organisations/new");
   const result = await createOrganisation(user.id, form.get("name"));
   if ("error" in result) redirect(`/organisations/new?error=${encodeURIComponent(result.error)}`);
   await track("org.created", { user: user.id, org: (await orgForMember(result.slug, user.id))?.org.id, details: { name: String(form.get("name") ?? "") } });
@@ -209,7 +204,7 @@ export async function portalAction(form: FormData) {
 export async function acceptJoinAction(form: FormData) {
   if (!ORGANISATIONS_OPEN) notFound();
   const token = text(form, "token");
-  const user = await signedIn(`/join/${token}`);
+  const user = await signedInUser(`/join/${token}`);
   const result = await acceptJoin(token, { id: user.id, email: user.email ?? "" });
   if ("error" in result) {
     await track("org.join_failed", { user: user.id, details: { reason: result.error } });

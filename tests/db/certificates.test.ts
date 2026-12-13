@@ -49,8 +49,6 @@ after(async () => {
 
 const correctAnswers = (questions: { id: string; correct: string }[]) =>
   Object.fromEntries(questions.map((q) => [q.id, q.correct]));
-const wrongAnswers = (questions: { id: string; correct: string; options: { id: string }[] }[]) =>
-  Object.fromEntries(questions.map((q) => [q.id, q.options.find((o) => o.id !== q.correct)!.id]));
 const submission = (answers: Record<string, string>) => ({ version: 1, submissionKey: randomUUID(), answers });
 
 async function newLearner() {
