@@ -14,13 +14,14 @@ export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   return origin !== null && origin === new URL(request.url).origin;
 }
-export async function smallJSON(request: Request) {
+/** A JSON request body of at most `limit` characters (18,000 unless a route needs more). */
+export async function smallJSON(request: Request, limit = 18000) {
   if (!request.headers.get("content-type")?.includes("application/json"))
     throw new Error("Invalid content type");
-  if (Number(request.headers.get("content-length")) > 18000)
+  if (Number(request.headers.get("content-length")) > limit)
     throw new Error("Too large");
   const text = await request.text();
-  if (text.length > 18000) throw new Error("Too large");
+  if (text.length > limit) throw new Error("Too large");
   return JSON.parse(text);
 }
 /** Vercel Cron sends "Authorization: Bearer <CRON_SECRET>". */
