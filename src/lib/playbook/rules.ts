@@ -30,6 +30,8 @@ export const keys = {
   city: "profile.city",
   timezone: "profile.timezone",
   searchAnswer: "s1.search_answer",
+  firstAction: "s1.action.1",
+  secondAction: "s1.action.2",
 };
 // Step 2: positioning. Later steps reuse the statement and the 3 topics.
 export const BLANKS = ["audience", "outcome", "how", "proof"] as const;

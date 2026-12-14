@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { fill, stepOne, stepTwo, ui } from "@/content/career-playbook";
 import { BLANKS, EVIDENCE_BOXES, positioningStatement, stepTwoKeys } from "@/lib/playbook/rules";
 import { AnswerField, card, Hints, StepFooter, StepHeading } from "./parts";
+import { Assistant } from "./Assistant";
 import { usePlaybook } from "./PlaybookProvider";
 
 /** One numbered part of the step: its heading, the playbook's prompt, then the answer boxes. */
@@ -66,6 +67,7 @@ export function StepTwo() {
       <Part id="advantage" label={stepTwo.advantage.label} text={stepTwo.advantage.text}>
         <AnswerField answerKey={stepTwoKeys.advantage} multiline label={yourAnswer(stepTwo.advantage.label)} />
       </Part>
+      <Assistant task="position" />
       <Statement />
       <Part id="topics" label={stepTwo.topics.label} text={stepTwo.topics.text}>
         <ol className="grid gap-4 sm:grid-cols-3">

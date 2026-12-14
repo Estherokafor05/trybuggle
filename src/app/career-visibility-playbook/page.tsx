@@ -50,7 +50,7 @@ export default async function CareerPlaybookWelcome() {
       <SiteHeader />
       <main>
         {/* Hero */}
-        <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-brand-deep text-white">
+        <section aria-labelledby="hero-heading" className="playbook-grid relative overflow-hidden bg-brand-deep text-white">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
             {TILES.map(([top, left]) => (
               <span key={`${top}-${left}`} className="absolute size-16 bg-white/[0.07] sm:size-20" style={{ top: `${top}%`, left: `${left}%` }} />
@@ -61,7 +61,7 @@ export default async function CareerPlaybookWelcome() {
             <h1 id="hero-heading" className="mx-auto mt-5 max-w-[16ch] font-display text-[clamp(2.25rem,6vw,3.75rem)] font-extrabold leading-[1.05]">
               {meta.title}
             </h1>
-            <p className="mx-auto mt-5 max-w-[62ch] text-lg leading-relaxed">{welcome.promise}</p>
+            <p className="mx-auto mt-5 max-w-[62ch] text-lg leading-relaxed">{welcome.promise.split(". ")[0]}.</p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link href={cta.href} className={onHero}>
                 {cta.label}&nbsp;→
@@ -73,9 +73,19 @@ export default async function CareerPlaybookWelcome() {
               )}
             </div>
             {/* The real milestone bar, framed like a preview of the app. */}
-            <div className="mx-auto mt-10 max-w-[760px] rounded-[28px] bg-white/15 p-2 text-left sm:p-3">
-              <div className="rounded-3xl text-ink shadow-[0_24px_60px_-20px_rgba(15,10,60,0.45)]">
+            <div className="mx-auto mt-10 max-w-[860px] rounded-[28px] bg-white/15 p-2 text-left sm:p-3">
+              <div className="rounded-3xl bg-white p-2 text-ink shadow-[0_24px_60px_-20px_rgba(15,10,60,0.45)]">
                 <MilestoneBar completed={completed} />
+                <div className="grid gap-3 p-2 pt-4 sm:grid-cols-2 sm:p-4">
+                  {[ui.ai.step1, ui.ai.step2].map((title,i) => (
+                    <div key={title} className="rounded-2xl bg-canvas p-4">
+                      <p className="text-sm font-semibold text-brand-deep"><span aria-hidden="true">✦ </span>{fill(ui.stepOf, { n: i+1 })} · {ui.ai.example}</p>
+                      <h2 className="mt-2 font-display text-xl font-bold">{title}</h2>
+                      <p className="mt-1 text-sm leading-relaxed text-muted">{i ? ui.ai.sample2 : ui.ai.sample1}</p>
+                    </div>
+                  ))}
+                </div>
+                <p className="px-4 pb-4 text-center text-sm font-medium text-muted">{ui.ai.intro}</p>
               </div>
             </div>
           </div>
@@ -88,6 +98,7 @@ export default async function CareerPlaybookWelcome() {
               {ui.whyHeading}
             </h2>
             <div className="mt-4 space-y-3 leading-relaxed text-muted">
+              <p>{welcome.promise.split(". ").slice(1).join(". ")}</p>
               {welcome.why.map((p) => (
                 <p key={p}>{p}</p>
               ))}

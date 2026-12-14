@@ -98,7 +98,7 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   await expect(page.getByLabel("Notes: Positioning")).toHaveAccessibleDescription("Why this number? What you already have, and what is missing.");
 
   // Score all 8 areas; the two lowest become the priorities.
-  await expect(page.getByText("Score every area to see your priorities.")).toBeVisible();
+  await expect(page.getByText("Score all eight areas to see your two lowest scores.")).toBeVisible();
   const scores: [string, string][] = [
     ["Positioning", "3"],
     ["Proof of work", "1"],
@@ -113,7 +113,7 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   await expect(page.getByText("1 Invisible: none of it is in place yet.")).toBeVisible();
   await expect(page.getByText("4 Nearly: most of it is in place.")).toHaveCount(2);
   await page.getByLabel("Notes: Proof of work").fill("Nothing public yet.");
-  const priorities = page.getByRole("region", { name: "Your priorities" });
+  const priorities = page.getByRole("region", { name: "Your two lowest scores" });
   await expect(priorities.getByRole("listitem")).toHaveText(["Proof of work1/5", "Other online presence2/5"]);
 
   // The search test: tools open in a new tab; answers and accuracy are recorded.
@@ -207,4 +207,70 @@ test("Step 1 works at 200% zoom and by keyboard", async ({ browser }) => {
   await expect(positioning.getByRole("radio", { name: /^2 / })).toBeChecked();
   await axe(page);
   await context.close();
+});
+
+test("AI help shares only selected step inputs and saves reviewed edits", async ({ page, context }) => {
+  test.skip(!OPEN);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(context);
+  const endpoint = "/api/playbook/suggest";
+  const headers = { Origin: base };
+  const position = { task: "position", data: { problem: "Payments QA", result1: "Cut defects" } };
+  expect((await context.request.post(endpoint, { headers, data: position })).status()).toBe(403);
+  expect((await context.request.post(endpoint, { headers, data: { task: "audit", data: { name: "Private" } } })).status()).toBe(400);
+  const calls: {task: string; data: Record<string,string>}[] = [];
+  await page.route(endpoint, async route => {
+    const body = route.request().postDataJSON();
+    calls.push(body);
+    if (calls.length === 1) return route.fulfill({ status: 503, json: {} });
+    await route.fulfill({ json: body.task === "audit" ?
+      { summary: "My old role is still listed.", area1: "linkedin", area2:"proof", action1: "Refresh your headline.", action2: "Share a case study." } :
+      { audience: "banks", outcome: "reduce risk", how: "testing payments", proof: "", topic1: "Risk", topic2: "Quality", topic3: "Payments", story: "I test payments." } });
+  });
+  await page.goto(PLAYBOOK + "/step/1");
+  await page.getByLabel("Your role").fill("Private role");
+  await page.getByLabel("Your city").fill("Private city");
+  await page.getByLabel("Notes: Positioning").fill("Private note");
+  const order = await page.locator("main h2").allTextContents();
+  expect(order).toContain("Run the search test.");
+  expect(order.indexOf("Run the search test.")).toBeLessThan(order.indexOf("Your score (1-5)"));
+  for (const group of await page.getByRole("region", {name:"Your score (1-5)"}).getByRole("group").all())
+    await group.getByRole("radio", { name: /^3 / }).check();
+  await page.getByLabel("What came up: Google").fill("Old role");
+  for (const tool of ["Google", "LinkedIn", "ChatGPT", "Gemini"])
+    await page.getByRole("group", { name: "How accurate was it? " + tool }).getByRole("radio", { name: "Partly" }).check();
+  const generate = page.getByRole("button", { name: /Analyse my visibility|Draft my story and statement/ });
+  const apply = page.getByRole("button", { name: "Use selected answers" });
+  const panel = page.locator("#ai-help");
+  await panel.getByText("Review what you’ll share").click();
+  await expect(panel.getByText("Old role")).toBeVisible();
+  expect(calls).toHaveLength(0);
+  await generate.click();
+  await expect(panel.getByText(/AI help is unavailable/)).toBeVisible();
+  expect(JSON.stringify(calls)).not.toMatch(/Private|Test learner/);
+  expect(calls[0].data.googleResult).toBe("Old role");
+  await generate.click();
+  await expect(panel.getByLabel("First area and next action", {exact:true})).toHaveValue(/LinkedIn profile .*Refresh your headline/s);
+  await panel.getByRole("textbox").first().fill("An outdated role.");
+  await apply.click();
+  await expect(page.getByLabel(/What did the search test show/)).toHaveValue("An outdated role.");
+  await page.getByRole("button", { name: "Mark step complete" }).click();
+  await page.getByRole("link", { name: /Go to Step 2/ }).click();
+  await page.getByRole("textbox", { name: /2\.1 Your problem/ }).fill("Payments QA");
+  await page.getByLabel("Result 1", { exact: true }).fill("Cut defects");
+  await page.getByLabel("Audience", { exact: true }).fill("my teams");
+  await generate.click();
+  await expect(panel.getByRole("checkbox").first()).not.toBeChecked();
+  expect(calls[2]).toEqual(position);
+  await page.getByLabel("Result 1", { exact: true }).fill("Cut defects by 20%");
+  await expect(apply).toHaveCount(0);
+  await panel.getByRole("button", { name: "Generate again" }).click();
+  await panel.getByLabel("Career story", { exact: true }).fill("I help payments teams.");
+  await axe(page);
+  await apply.click();
+  await saved(page);
+  await page.reload();
+  await expect(page.getByLabel("Audience", { exact: true })).toHaveValue("my teams");
+  await expect(page.getByLabel("Topic 3", { exact: true })).toHaveValue("Payments");
+  await expect(page.getByRole("textbox", { name: /2\.6 Your career story/ })).toHaveValue("I help payments teams.");
 });
