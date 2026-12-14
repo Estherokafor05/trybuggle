@@ -71,22 +71,24 @@ export function priorities(state: PlaybookState): Area[] | null {
   return [...AREAS].sort((a, b) => scores[a]! - scores[b]! || AREAS.indexOf(a) - AREAS.indexOf(b)).slice(0, 2);
 }
 
-export type Missing = keyof typeof missingText | "notBuilt";
+export type Missing = keyof typeof missingText;
 
 /** Existing learners can reuse their search text. Never prefill scores or accuracy labels. */
 export function auditText(state: PlaybookState): string {
   const text = state.answers[keys.evidence];
   if (typeof text === "string") return text;
-  return TOOLS.map(tool => {
+  return TOOLS.map((tool) => {
     const result = row(state, "ai_checks", searchCheckId(tool))?.answer;
     return typeof result === "string" && result.trim() ? tool + " · " + result.trim() : "";
-  }).filter(Boolean).join("\n\n");
+  })
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 function stepOneMissing(state: PlaybookState): Missing[] {
   if (!auditText(state).trim()) return ["search"];
   const report = state.answers[keys.report];
-  if (Array.isArray(report) && report.length === 5 && report.every(item => item.trim())) return [];
+  if (Array.isArray(report) && report.length === 5 && report.every((item) => item.trim())) return [];
   return filled(state.answers[keys.searchAnswer]) ? [] : ["searchAnswer"];
 }
 
@@ -97,7 +99,12 @@ export function positioningStatement(state: PlaybookState): string | null {
     return typeof value === "string" ? value.trim() : "";
   };
   if (!BLANKS.every((b) => v(b))) return null;
-  return fill(stepTwo.statement.template, { audience: v("audience"), outcome: v("outcome"), "how you do it": v("how"), proof: v("proof") });
+  return fill(stepTwo.statement.template, {
+    audience: v("audience"),
+    outcome: v("outcome"),
+    "how you do it": v("how"),
+    proof: v("proof"),
+  });
 }
 
 /** Your 3 core topics, in order; blank ones are empty strings. */
@@ -126,7 +133,61 @@ function stepTwoMissing(state: PlaybookState): Missing[] {
 export function missingFor(n: number, state: PlaybookState): Missing[] {
   if (n === 1) return stepOneMissing(state);
   if (n === 2) return stepTwoMissing(state);
-  return ["notBuilt"];
+  const rows = (kind: Kind) => (state.lists[kind] ?? []).map((r) => r.data);
+  const has = (key: string) => filled(state.answers[key]);
+  const missing: Missing[] = [];
+  if (n === 3 && !rows("proof_items").some((d) => filled(d.title) && filled(d.approach) && filled(d.result)))
+    missing.push("proofItem");
+  if (n === 4 && !(has("headline") && has("about") && has("home"))) missing.push("profile");
+  if (
+    n === 5 &&
+    !rows("ai_checks").some((d) => d.step === 5 && d.cycle === state.cycle && d.tool && filled(d.answer) && d.accuracy)
+  )
+    missing.push("mirror");
+  if (n === 6) {
+    if (rows("ideas").filter((d) => filled(d.text) && d.topic && d.content_type).length < 3) missing.push("ideas");
+    if (!has("channel") || !has("time") || !has("start." + state.cycle)) missing.push("schedule");
+  }
+  if (n === 7) {
+    if (!rows("contacts").some((d) => filled(d.name) && filled(d.next_action))) missing.push("contact");
+    if (!has("ask")) missing.push("ask");
+  }
+  if (n === 8) {
+    if (!rows("talks").some((d) => d.kind === "idea" && filled(d.title) && filled(d.abstract))) missing.push("talk");
+    if (
+      !has("nextRung") ||
+      new Set(
+        rows("outlets")
+          .map((d) =>
+            String(d.outlet ?? "")
+              .trim()
+              .toLowerCase(),
+          )
+          .filter(Boolean),
+      ).size < 5
+    )
+      missing.push("pitch");
+  }
+  if (n === 9) {
+    if (
+      !rows("scorecard").some(
+        (d) =>
+          d.cycle === state.cycle &&
+          d.day === 0 &&
+          d.measure &&
+          (d.measure === "ai_accuracy" ? d.rating : typeof d.amount === "number"),
+      )
+    )
+      missing.push("measure");
+    if (
+      !rows("journal").some(
+        (d) =>
+          d.cycle === state.cycle && d.answers && typeof d.answers === "object" && Object.values(d.answers).some(filled),
+      )
+    )
+      missing.push("review");
+  }
+  return missing;
 }
 
 /** Step 1 is always open; every other step opens once the one before is finished. */

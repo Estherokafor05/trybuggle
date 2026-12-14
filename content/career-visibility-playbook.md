@@ -507,3 +507,27 @@ Track a few signals that show whether the right people are finding you, not vani
 - Shorten your text to 5,000 characters or fewer.
 - Your previous notes
 - Your analysis is ready.
+
+### Steps 3 to 9 completion guidance
+
+- Give one project a title and describe what you did and the result.
+- Review your headline and About draft, then choose a home base.
+- Record one result and flag anything to fix.
+- Save three ideas with topics and formats.
+- Choose a channel, posting time and first date.
+- Add one person and how you’ll reconnect.
+- Review your introduction request.
+- Add a talk title and a short description.
+- Choose your next speaking opportunity and add five outlets.
+- Record at least one starting figure for this cycle.
+- Write one thing you want to change or keep doing.
+
+### Next actions for Steps 3 to 9
+
+- Choose a result you’re proud of and show how you achieved it.
+- Review your profile drafts and choose where to share your work.
+- Check how a search or AI tool describes you. Turn a missing detail into a task.
+- Choose a channel, save three ideas and set a date to start.
+- Pick one person to reconnect with and make your request clear.
+- Plan one talk and find five audiences for it.
+- Record a starting point today. Return in 30 days to see what changed.

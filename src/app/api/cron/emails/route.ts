@@ -1,6 +1,8 @@
 // Daily emails: reminders to learners who've stopped, and the weekly summary
 // for the team (sent by the first run of each week, normally Monday).
 // Called by Vercel Cron, which sends "Authorization: Bearer <CRON_SECRET>".
+import { CAREER_PLAYBOOK_OPEN } from "@/lib/features";
+import { sendPlaybookReminders } from "@/server/playbook-reminders";
 import { originFor } from "@/lib/site-hosts";
 import { sendReminders, sendWeeklySummary } from "@/server/reminders";
 import { cronAuthorised, privateHeaders } from "@/server/request";
@@ -23,5 +25,6 @@ export async function GET(request: Request) {
     console.error("Weekly summary failed", error);
     result.summary = { error: "failed" };
   }
+  if (CAREER_PLAYBOOK_OPEN) result.playbook = await sendPlaybookReminders(origin).catch(() => ({ error: "failed" }));
   return Response.json(result, { headers: privateHeaders });
 }

@@ -264,6 +264,18 @@ export const ui = {
 
 /** What a "Done when" rule says is missing, in the playbook's words. */
 export const missingText = {
+  proofItem: "Give one project a title and describe what you did and the result.",
+  profile: "Review your headline and About draft, then choose a home base.",
+  mirror: "Record one result and flag anything to fix.",
+  ideas: "Save three ideas with topics and formats.",
+  schedule: "Choose a channel, posting time and first date.",
+  contact: "Add one person and how you’ll reconnect.",
+  ask: "Review your introduction request.",
+  talk: "Add a talk title and a short description.",
+  pitch: "Choose your next speaking opportunity and add five outlets.",
+  measure: "Record at least one starting figure for this cycle.",
+  review: "Write one thing you want to change or keep doing.",
+
   search: "Paste a search result or profile.",
   searchAnswer: "Analyse your visibility or add your own observation.",
   problem: "Answer 2.1: your problem and audience",
@@ -278,3 +290,5 @@ export const missingText = {
 export function fill(text: string, values: Record<string, string | number>) {
   return text.replace(/\[([a-z ]+)\]/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
+
+export const actions=["Choose a result you’re proud of and show how you achieved it.", "Review your profile drafts and choose where to share your work.", "Check how a search or AI tool describes you. Turn a missing detail into a task.", "Choose a channel, save three ideas and set a date to start.", "Pick one person to reconnect with and make your request clear.", "Plan one talk and find five audiences for it.", "Record a starting point today. Return in 30 days to see what changed."];

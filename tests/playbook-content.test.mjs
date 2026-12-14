@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { meta, missingText, stepOne, stepTwo, steps, ui, welcome } from "../src/content/career-playbook.ts";
+import { actions, meta, missingText, stepOne, stepTwo, steps, ui, welcome } from "../src/content/career-playbook.ts";
 
 const markdown = readFileSync(new URL("../content/career-visibility-playbook.md", import.meta.url), "utf8")
   .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // links keep their text
@@ -19,7 +19,7 @@ function strings(value, path = "") {
 }
 
 test("every word in the app comes from the playbook file", () => {
-  const all = strings({ meta, welcome, steps, stepOne, stepTwo, ui, missingText });
+  const all = strings({ actions, meta, welcome, steps, stepOne, stepTwo, ui, missingText });
   assert.ok(all.length > 100);
   for (const [path, text] of all) assert.ok(markdown.includes(text), `${path} is not in the playbook file: "${text}"`);
 });
@@ -30,5 +30,5 @@ test("the app has all 9 steps, in order, titled as in the playbook", () => {
 });
 
 test("no em dashes in learner copy", () => {
-  for (const [path, text] of strings({ meta, welcome, steps, stepOne, stepTwo, ui, missingText })) assert.ok(!text.includes("—"), path);
+  for (const [path, text] of strings({ actions, meta, welcome, steps, stepOne, stepTwo, ui, missingText })) assert.ok(!text.includes("—"), path);
 });

@@ -1,7 +1,8 @@
 "use client";
-// One playbook step. Steps 3 to 9 show their introduction until they're built.
-import { fill, ui } from "@/content/career-playbook";
-import { card, LiveMilestones, SaveStatus, StepFooter, StepHeading } from "./parts";
+import { Journey } from "./Journey";
+import Link from "next/link";
+import { BASE, fill, ui } from "@/content/career-playbook";
+import { LiveMilestones, SaveStatus, StepFooter, StepHeading } from "./parts";
 import { StepOne } from "./StepOne";
 import { StepTwo } from "./StepTwo";
 
@@ -19,19 +20,23 @@ export function StepScreen({ n }: { n: number }) {
     );
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex items-center justify-between">
+        <Link className="font-semibold text-brand-deep underline" href={BASE + "/dashboard"}>
+          ← My playbook
+        </Link>
         <SaveStatus />
       </div>
-      <LiveMilestones current={n} />
+
       {n === 2 ? (
         <StepTwo />
       ) : (
         <div className="space-y-6">
           <StepHeading n={n} />
-          <p className={card}>{ui.comingSoon}</p>
+          <Journey n={n} />
           <StepFooter n={n} />
         </div>
       )}
+      <LiveMilestones current={n} />
     </div>
   );
 }

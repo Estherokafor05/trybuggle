@@ -1,9 +1,10 @@
 "use client";
 // Building blocks for playbook screens: answers that save as you type, the
 // save status, hints, the live milestone bar and each step's footer.
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { BASE, fill, missingText, steps, ui } from "@/content/career-playbook";
+import { actions, BASE, fill, missingText, steps, ui } from "@/content/career-playbook";
 import { missingFor } from "@/lib/playbook/rules";
 import { MilestoneBar } from "./MilestoneBar";
 import { usePlaybook } from "./PlaybookProvider";
@@ -74,7 +75,11 @@ export function SaveStatus() {
   const text = { saved: ui.saved, saving: ui.saving, offline: ui.offline, failed: ui.saveFailed }[status];
   const warn = status === "offline" || status === "failed";
   return (
-    <p role="status" aria-live="polite" className={`text-sm ${warn ? "rounded-xl bg-peach px-3 py-2 text-ink" : "text-muted"}`}>
+    <p
+      role="status"
+      aria-live="polite"
+      className={`text-sm ${warn ? "rounded-xl bg-peach px-3 py-2 text-ink" : "text-muted"}`}
+    >
       {text}
     </p>
   );
@@ -87,12 +92,12 @@ export function LiveMilestones({ current }: { current?: number }) {
 /** What's left to finish a step, the "Mark step complete" button, and links to the steps either side. */
 export function StepFooter({ n }: { n: number }) {
   const { state, completeStep } = usePlaybook();
-  const [message, setMessage] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const finished = state.completed.includes(n);
-  const missing = missingFor(n, state).filter((m): m is keyof typeof missingText => m !== "notBuilt");
-  const built = !missingFor(n, state).includes("notBuilt");
+  const missing = missingFor(n, state);
+  const router = useRouter();
   const nextOpen = n < 9 && state.completed.includes(n);
 
   async function finish() {
@@ -101,15 +106,17 @@ export function StepFooter({ n }: { n: number }) {
       return;
     }
     setBusy(true);
-    const result = await completeStep(n);
+    const result = await completeStep(n).catch(() => ({ error: "offline" }));
     setBusy(false);
-    if ("ok" in result) setMessage({ tone: "ok", text: fill(ui.stepComplete, { n, next: n + 1 }) });
-    else setMessage({ tone: "error", text: result.error === "offline" ? ui.offline : ui.saveFailed });
+    if ("ok" in result) {
+      router.push(BASE + (n === 9 ? "/dashboard" : "/step/" + (n + 1)));
+      return;
+    } else setMessage(result.error === "offline" ? ui.offline : ui.saveFailed);
   }
 
   return (
     <div className="space-y-4">
-      {built && !finished && (
+      {!finished && (
         <div className={card}>
           {missing.length > 0 && (
             <div ref={listRef} tabIndex={-1} className="mb-4 focus-visible:outline-2 focus-visible:outline-brand-deep">
@@ -122,13 +129,13 @@ export function StepFooter({ n }: { n: number }) {
             </div>
           )}
           <button type="button" onClick={finish} disabled={busy} className={primary}>
-            {ui.markComplete}
+            {busy ? "Saving…" : n === 9 ? "Finish my playbook" : "Save and continue →"}
           </button>
         </div>
       )}
       {message && (
-        <p role="status" className={`rounded-2xl p-4 font-semibold ${message.tone === "ok" ? "bg-mint text-ink" : "bg-peach text-ink"}`}>
-          {message.text}
+        <p role="status" className="rounded-2xl p-4 font-semibold bg-peach text-ink">
+          {message}
         </p>
       )}
       <div className="flex flex-wrap justify-between gap-3">
@@ -151,21 +158,33 @@ export function StepFooter({ n }: { n: number }) {
 
 export function StepHeading({ n }: { n: number }) {
   const step = steps[n - 1];
-  if (n <= 2) return (
-    <header className="playbook-grid rounded-3xl bg-brand-deep px-5 py-8 text-center text-white sm:p-10">
-      <p className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-brand-deep">{fill(ui.stepOf, { n })}</p>
-      <h1 className="mx-auto mt-4 max-w-[24ch] font-display text-3xl font-bold leading-tight text-balance sm:text-4xl">{step.title}</h1>
-      <p className="mx-auto mt-3 max-w-[55ch] leading-relaxed">{step.intro}</p>
-      <a href="#ai-help" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/75 px-5 py-2 font-semibold hover:bg-white/10 focus-visible:outline-white">
-        <span aria-hidden="true">✦</span>{ui.ai.label}<span aria-hidden="true">↓</span>
-      </a>
-    </header>
-  );
+  if (n <= 2)
+    return (
+      <header className="playbook-grid rounded-3xl bg-brand-deep px-5 py-8 text-center text-white sm:p-10">
+        <p className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-brand-deep">
+          {fill(ui.stepOf, { n })}
+        </p>
+        <h1 className="mx-auto mt-4 max-w-[24ch] font-display text-3xl font-bold leading-tight text-balance sm:text-4xl">
+          {step.title}
+        </h1>
+        <p className="mx-auto mt-3 max-w-[55ch] leading-relaxed">{step.intro}</p>
+        <a
+          href="#ai-help"
+          className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/75 px-5 py-2 font-semibold hover:bg-white/10 focus-visible:outline-white"
+        >
+          <span aria-hidden="true">✦</span>
+          {ui.ai.label}
+          <span aria-hidden="true">↓</span>
+        </a>
+      </header>
+    );
   return (
-    <header className="space-y-3">
-      <p className="font-mono text-sm font-semibold text-brand-deep">{fill(ui.stepOf, { n })}</p>
-      <h1 className="font-display text-3xl font-bold text-ink sm:text-4xl">{step.title}</h1>
-      <p className="text-lg text-ink">{step.intro}</p>
+    <header className="playbook-grid space-y-3 rounded-3xl bg-brand-deep p-6 text-white sm:p-9">
+      <p className="inline-flex rounded-full bg-white px-4 py-1 text-sm font-semibold text-brand-deep">
+        {fill(ui.stepOf, { n })}
+      </p>
+      <h1 className="font-display text-3xl font-bold text-balance sm:text-4xl">{step.title}</h1>
+      <p className="max-w-[58ch] leading-relaxed">{actions[n - 3]}</p>
     </header>
   );
 }
