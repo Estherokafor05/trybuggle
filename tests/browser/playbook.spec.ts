@@ -72,7 +72,8 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   const milestones = page.getByRole("navigation", { name: "Your 9 milestones" });
   await expect(milestones.getByRole("link")).toHaveCount(1);
   await expect(milestones.getByRole("img", { name: /Step 2 of 9: .*Locked/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Create a free account to start/ })).toHaveAttribute("href", /\/sign-up\?callbackUrl=%2Fcareer-visibility-playbook%2Fstep%2F1/);
+  await expect(page.getByRole("link", { name: /Create a free account to start/ })).toHaveCount(4);
+  await expect(page.getByRole("link", { name: /Create a free account to start/ }).first()).toHaveAttribute("href", /\/sign-up\?callbackUrl=%2Fcareer-visibility-playbook%2Fstep%2F1/);
   await axe(page);
   await page.goto(`${PLAYBOOK}/step/1`);
   await expect(page).toHaveURL(/\/sign-in\?callbackUrl=/);
