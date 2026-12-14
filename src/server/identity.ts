@@ -44,5 +44,6 @@ export async function moveLearnerData(sql: Sql, from: string, to: string) {
     [from, to],
   );
   await sql.query("DELETE FROM certificates WHERE learner_id = $1", [from]);
+  await sql.query("UPDATE support_tickets SET learner_id = $2 WHERE learner_id = $1", [from, to]);
   await sql.query("DELETE FROM learners WHERE id = $1", [from]);
 }

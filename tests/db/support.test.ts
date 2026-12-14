@@ -230,11 +230,21 @@ describe("replies and the team's inbox", () => {
     assert.deepEqual((await support.ticketForTeam(b.number))!.others.map((o) => o.number), [a.number]);
   });
 
-  test("deleting an account deletes the requests sent while logged in", async () => {
+  test("deleting an account keeps the requests sent while logged in, unlinked, so the team can still answer", async () => {
     const ada = await person();
     const { number } = ok(await ask(ada));
     await accounts.deleteLearnerData(ada.id);
-    assert.equal(await support.ticketForTeam(number), null);
+    const t = (await support.ticketForTeam(number))!;
+    assert.ok(t, "the request is still there");
+    assert.equal(t.learnerId, null);
+    assert.equal(t.accountDeleted, true);
+    assert.equal(t.email, ada.email);
+    assert.ok(t.messages.length >= 1, "the message is still there");
+    const row = (await support.inbox("all", "nobody")).find((r) => r.number === number)!;
+    assert.equal(row.accountDeleted, true);
+    assert.equal(row.guest, false);
+    // The team can still reply by email.
+    ok(await support.teamReply(await teamMember(), number, { body: "Here's your answer." }, ORIGIN));
   });
 
   test("without an email key, requests still go through", async () => {

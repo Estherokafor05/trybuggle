@@ -45,7 +45,7 @@ export default function PrivacyPage() {
             Buggle Learn is in beta testing. This policy explains what information we collect
             while you use it and what we do with it. We collect as little as we can.
           </p>
-          <p className="mt-3 text-sm text-navy">Last updated: 5 December 2026</p>
+          <p className="mt-3 text-sm text-navy">Last updated: 14 December 2026</p>
         </header>
 
         <Section id="who" title="Who we are">
@@ -115,8 +115,9 @@ export default function PrivacyPage() {
               Your email address, your name if you give it, and your messages with our team. We use
               them only to help you. If you send a request without logging in, we also keep a
               scrambled code made from your network address for one day, to stop floods of
-              requests; it can&apos;t be turned back into the address. Deleting your account deletes
-              the requests you sent while logged in.
+              requests; it can&apos;t be turned back into the address. If you delete your account, we
+              keep the requests you sent so we can finish answering them, but they&apos;re no longer
+              linked to an account. To have them deleted too, ask us by email.
             </li>
             <li>
               If you choose to chat with us, the chat runs on Crisp. Nothing from Crisp loads until
