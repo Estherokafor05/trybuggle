@@ -2282,6 +2282,46 @@ test("lesson builder: two ways to learn, with steps and the new blocks, taken on
   }
 });
 
+test("lesson builder: uploading a video file ticks \"A video file I upload\" and saves", async ({ browser }) => {
+  needsOrgs();
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const slug = `qa-video-${randomUUID().slice(0, 8)}`;
+  const mp4 = { name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]) };
+  try {
+    const owner = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ownerId = await signIn(owner);
+    const [org] = await sql`INSERT INTO organisations(slug, name, plan, seats, status, created_by)
+      VALUES(${slug}, ${"QA Video " + slug}, 'platform', 3, 'test', ${ownerId}) RETURNING id`;
+    await sql`INSERT INTO organisation_members(org_id, user_id, role) VALUES(${org.id}, ${ownerId}, 'owner')`;
+    const page = await owner.newPage();
+    await page.goto(`/org/${slug}/courses`);
+    await page.getByLabel("Course title").fill("Video upload");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByText(/Course created/)).toBeVisible();
+    await page.getByLabel("New lesson title").fill("A clip");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await expect(page.getByText(/Lesson added/)).toBeVisible();
+
+    await page.getByRole("form", { name: "Add to Watch and listen" }).getByRole("button", { name: /^Video/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
+    const video = page.getByRole("listitem", { name: "Block 1: Video" });
+    // A new video block starts on the link option.
+    await expect(video.getByLabel("A YouTube or Vimeo link")).toBeChecked();
+    await video.getByLabel("Choose a file for Video file").setInputFiles(mp4);
+    await expect(video.getByLabel("A video file I upload")).toBeChecked();
+    await expect(video.getByText("All changes saved")).toBeVisible();
+    await expect(video.getByRole("alert")).toHaveCount(0);
+    // It stays an upload after a reload.
+    await page.reload();
+    await expect(page.getByRole("listitem", { name: "Block 1: Video" }).getByLabel("A video file I upload")).toBeChecked();
+    await owner.close();
+  } finally {
+    await sql`DELETE FROM courses WHERE organization_id IN (SELECT id::text FROM organisations WHERE slug = ${slug})`;
+    await sql`DELETE FROM organisations WHERE slug = ${slug}`;
+    await sql.end();
+  }
+});
+
 test("the header shows the learner's short name and photo; photos can be added and removed in settings", async ({ browser }) => {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ viewport });
