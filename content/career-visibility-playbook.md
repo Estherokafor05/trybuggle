@@ -504,7 +504,7 @@ Track a few signals that show whether the right people are finding you, not vani
 - We couldn’t analyse your results. Your text is still here. Try again or continue without AI.
 - Retry saving
 - Your session has expired. Sign in again to analyse your results.
-- Shorten your text to 5,000 characters or fewer.
+- Shorten your text to 20,000 characters or fewer.
 - Your previous notes
 - Your analysis is ready.
 

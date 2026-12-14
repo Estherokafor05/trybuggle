@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { BASE, fill, stepOne, steps, ui } from "@/content/career-playbook";
 import { inputs, parseDraft } from "@/lib/playbook/assistant";
+import { AUDIT_LIMIT } from "@/lib/playbook/schema";
 import { auditText, keys } from "@/lib/playbook/rules";
 import { AnswerField, card, inputClass, primary, secondary } from "./parts";
 import { usePlaybook } from "./PlaybookProvider";
@@ -67,11 +68,17 @@ export function StepOne() {
     .map((k) => String(answer(k) || ""))
     .filter(Boolean);
   const showReport = report && !editing;
-  const valid = !!text.trim() && text.length <= 5000;
+  const valid = !!text.trim() && text.length <= AUDIT_LIMIT;
+  const [manual, setManual] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const hasNote = !!String(answer(keys.searchAnswer) ?? "").trim();
 
   async function finish() {
-    if (done) return;
+    if (done || saving) return;
+    setSaving(true);
+    setError("");
     const result = await completeStep(1).catch(() => null);
+    setSaving(false);
     if (!result || !("ok" in result)) setError(ui.saveFailed);
   }
 
@@ -133,7 +140,7 @@ export function StepOne() {
               ))}
             </ol>
             {!done && !busy && (
-              <button type="button" className={secondary + " mt-4"} onClick={finish}>
+              <button type="button" className={secondary + " mt-4"} disabled={saving} onClick={finish}>
                 {copy.retry}
               </button>
             )}
@@ -154,15 +161,18 @@ export function StepOne() {
               value={text}
               placeholder={copy.example}
               disabled={!ready || busy}
-              aria-describedby="audit-hint audit-privacy"
-              maxLength={5000}
+              aria-describedby="audit-hint audit-count audit-privacy"
+              maxLength={AUDIT_LIMIT}
               onChange={(e) => {
                 setAnswer(keys.evidence, e.target.value);
                 setError("");
                 if (report) setAnswer(keys.report, []);
               }}
             />
-            {text.length > 5000 && <p role="alert">{copy.tooLong}</p>}
+            <p className="mt-1 text-right text-sm text-muted" id="audit-count">
+              {text.length.toLocaleString("en-GB")} / {AUDIT_LIMIT.toLocaleString("en-GB")}
+            </p>
+            {text.length > AUDIT_LIMIT && <p role="alert">{copy.tooLong}</p>}
             <p id="audit-privacy" className="my-3 text-sm leading-relaxed text-muted">
               {copy.privacy}
             </p>
@@ -170,7 +180,7 @@ export function StepOne() {
               type="button"
               className={primary + " w-full disabled:opacity-60 sm:w-auto"}
               onClick={analyse}
-              disabled={!ready || !valid || busy}
+              disabled={!ready || !valid || busy || saving}
             >
               <span aria-hidden="true">✦</span>
               {busy ? copy.busy : ui.ai.first}
@@ -181,18 +191,27 @@ export function StepOne() {
               </button>
             )}
             {!done && !busy && (
-              <details className="mt-4">
-                <summary className="cursor-pointer py-2 text-sm font-semibold text-brand-deep">{copy.manual}</summary>
-                <AnswerField answerKey={keys.searchAnswer} multiline label={copy.manualHint} />
-                <button
-                  type="button"
-                  disabled={!valid || !String(answer(keys.searchAnswer) || "").trim()}
-                  className={secondary + " mt-3"}
-                  onClick={finish}
-                >
-                  {ui.markComplete}
-                </button>
-              </details>
+              <div className="mt-4">
+                {!manual && !hasNote && !error && (
+                  <button type="button" className={secondary} onClick={() => setManual(true)}>
+                    {copy.manual}
+                  </button>
+                )}
+                {(manual || hasNote || error) && (
+                  <div className="space-y-3 rounded-2xl bg-canvas p-4">
+                    <h3 className="font-semibold">{copy.manual}</h3>
+                    <AnswerField answerKey={keys.searchAnswer} multiline label={copy.manualHint} />
+                    <button
+                      type="button"
+                      disabled={!valid || !hasNote || saving}
+                      className={secondary + " mt-3"}
+                      onClick={finish}
+                    >
+                      {saving ? ui.saving : ui.markComplete}
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
           </>
         )}

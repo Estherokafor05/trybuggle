@@ -1,7 +1,7 @@
 // The Career Visibility Playbook's rules, shared by the app and the server:
 // what each step needs before it can be marked complete ("Done when"), which
 // steps are open, what to do next, and your two priorities.
-import { TOOLS, AREAS, type Area, type Data, type Kind, type PlaybookRecord, type Value } from "./schema";
+import { AUDIT_EVIDENCE, AUDIT_REPORT, TOOLS, AREAS, type Area, type Data, type Kind, type PlaybookRecord, type Value } from "./schema";
 import { fill, missingText, stepTwo } from "@/content/career-playbook";
 
 export type Row = { id: string; data: Data };
@@ -29,8 +29,8 @@ export const keys = {
   role: "profile.role",
   city: "profile.city",
   timezone: "profile.timezone",
-  evidence: "s1.evidence",
-  report: "s1.report",
+  evidence: AUDIT_EVIDENCE,
+  report: AUDIT_REPORT,
   searchAnswer: "s1.search_answer",
   firstAction: "s1.action.1",
   secondAction: "s1.action.2",

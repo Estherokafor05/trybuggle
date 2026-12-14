@@ -70,8 +70,14 @@ test("reject duplicate or unknown recommendations, unexpected properties and inc
 test("Claude drafts Step 2 from submitted evidence and rejects truncated replies", async (t) => {
   const evidence = { problem: "Release quality", result1: "Cut incidents by 20%" };
   const draft = {
-    audience: "teams", outcome: "reduce incidents", how: "testing changes", proof: "",
-    topic1: "Testing", topic2: "Quality", topic3: "Releases", story: "I cut incidents by 20%.",
+    audience: "teams",
+    outcome: "reduce incidents",
+    how: "testing changes",
+    proof: "",
+    topic1: "Testing",
+    topic2: "Quality",
+    topic3: "Releases",
+    story: "I cut incidents by 20%.",
   };
   let calls = 0;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
@@ -87,4 +93,23 @@ test("Claude drafts Step 2 from submitted evidence and rejects truncated replies
   assert.deepEqual(await suggest("position", evidence, "fake-secret"), draft);
   await assert.rejects(suggest("position", evidence, "fake-secret"), /No draft/);
   assert.equal(calls, 2);
+});
+
+test("all six legacy results fit the audit without widening unrelated fields", async () => {
+  const { TOOLS, parseRecord, AUDIT_LIMIT } = await import("../../src/lib/playbook/schema");
+  const data = inputs("audit", {
+    answers: {},
+    lists: { ai_checks: TOOLS.map((tool) => ({ id: searchCheckId(tool), data: { answer: "x".repeat(3000) } })) },
+    cycle: 1,
+    completed: [],
+  });
+  assert.ok(data.evidence.length > 18000);
+  assert.ok(validInputs("audit", data));
+  const saved = (id: string, value: unknown) =>
+    parseRecord({ kind: "answers", id, data: { value }, updatedAt: new Date().toISOString() });
+  assert.ok(saved(keys.evidence, data.evidence));
+  assert.ok(saved(keys.report, ["x".repeat(700), "proof", "a", "linkedin", "b"]));
+  assert.equal(saved(keys.name, data.evidence), null);
+  assert.equal(saved(keys.evidence, "a".repeat(AUDIT_LIMIT + 1)), null);
+  assert.equal(validInputs("audit", { evidence: "a".repeat(AUDIT_LIMIT + 1) }), false);
 });

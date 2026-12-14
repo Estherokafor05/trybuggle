@@ -333,7 +333,8 @@ test("AI help shares only selected step inputs and saves reviewed edits", async 
   const input = page.getByRole("textbox", { name: "What did you find?" });
   await expect(page.getByRole("radio")).toHaveCount(0);
   await expect(page.getByRole("textbox")).toHaveCount(1);
-  await input.fill("Old role");
+  const longEvidence = "Old role. ".repeat(533) + "End";
+  await input.fill(longEvidence);
   const generate = page.getByRole("button", { name: /Analyse my visibility|Draft my story and statement/ });
   const apply = page.getByRole("button", { name: "Use selected answers" });
   const panel = page.locator("#ai-help");
@@ -341,8 +342,8 @@ test("AI help shares only selected step inputs and saves reviewed edits", async 
   expect(calls).toHaveLength(0);
   await generate.click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("couldn’t analyse");
-  await expect(input).toHaveValue("Old role");
-  expect(calls[0]).toEqual({ task: "audit", data: { evidence: "Old role" } });
+  await expect(input).toHaveValue(longEvidence);
+  expect(calls[0]).toEqual({ task: "audit", data: { evidence: longEvidence } });
   await generate.click();
   await expect(page.getByRole("heading", { name: "Two areas to improve" })).toBeVisible();
   await expect(page.getByText("Refresh your headline.")).toBeVisible();
@@ -371,4 +372,38 @@ test("AI help shares only selected step inputs and saves reviewed edits", async 
   await expect(page.getByLabel("Audience", { exact: true })).toHaveValue("my teams");
   await expect(page.getByLabel("Topic 3", { exact: true })).toHaveValue("Payments");
   await expect(page.getByRole("textbox", { name: /2\.6 Your career story/ })).toHaveValue("I help payments teams.");
+});
+
+test("returning learner with 5,324 combined characters can finish even if Claude fails", async ({ page, context }) => {
+  test.skip(!OPEN);
+  await signIn(context);
+  const first = "G".repeat(2900);
+  const prefix = "google · " + first + "\n\nlinkedin · ";
+  const second = "L".repeat(5324 - prefix.length);
+  const updatedAt = new Date().toISOString();
+  const seed = await context.request.post("/api/playbook/sync", {
+    headers: { Origin: base },
+    data: {
+      changes: [
+        { kind: "ai_checks", id: "c1-s1-google", updatedAt, data: { step: 1, answer: first } },
+        { kind: "ai_checks", id: "c1-s1-linkedin", updatedAt, data: { step: 1, answer: second } },
+        { kind: "answers", id: "s1.search_answer", updatedAt, data: { value: "Make my testing work easier to find." } },
+      ],
+    },
+  });
+  expect(seed.status()).toBe(200);
+  await page.route("/api/playbook/suggest", async (route) => {
+    expect(route.request().postDataJSON().data.evidence).toBe(prefix + second);
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await page.goto(PLAYBOOK + "/step/1");
+  const evidence = page.getByRole("textbox", { name: "What did you find?" });
+  await expect(evidence).toHaveValue(prefix + second);
+  const manual = page.getByRole("button", { name: "Mark step complete" });
+  await expect(manual).toBeEnabled();
+  await page.getByRole("button", { name: "Analyse my visibility" }).click();
+  await expect(page.getByText(/couldn’t analyse/)).toBeVisible();
+  await manual.click();
+  await page.getByRole("link", { name: /Go to Step 2/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Define your positioning and narrative");
 });

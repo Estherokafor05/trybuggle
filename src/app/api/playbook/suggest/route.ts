@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   if (!sameOrigin(request)) return reply(403);
   const user = await learnerId();
   if (!user) return reply(401);
-  const body = await smallJSON(request, 36000).catch(() => null);
+  const body = await smallJSON(request, 128_000).catch(() => null);
   const task = body?.task;
   if ((task !== "audit" && task !== "position") || !validInputs(task, body.data)) return reply(400);
   try {

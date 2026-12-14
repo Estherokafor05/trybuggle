@@ -112,23 +112,27 @@ export function PlaybookProvider({
     clearTimeout(timer.current);
     sending.current ??= (async () => {
       try {
-        while (Object.keys(saved.current.pending).length) {
-          setStatus("saving");
-          const batch = Object.values(saved.current.pending).slice(0, BATCH);
-          const res = await fetch("/api/playbook/sync", {
-            method: "POST",
-            credentials: "same-origin",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ changes: batch }),
-          });
-          if (!res.ok) throw new Error(String(res.status));
-          for (const sent of batch) {
-            const key = recordKey(sent.kind, sent.id);
-            if (saved.current.pending[key]?.updatedAt === sent.updatedAt) delete saved.current.pending[key];
+        // A click on Continue can share an in-flight autosave. Drain edits made
+        // while pulling server changes before telling completion it is safe to run.
+        do {
+          while (Object.keys(saved.current.pending).length) {
+            setStatus("saving");
+            const batch = Object.values(saved.current.pending).slice(0, BATCH);
+            const res = await fetch("/api/playbook/sync", {
+              method: "POST",
+              credentials: "same-origin",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ changes: batch }),
+            });
+            if (!res.ok) throw new Error(String(res.status));
+            for (const sent of batch) {
+              const key = recordKey(sent.kind, sent.id);
+              if (saved.current.pending[key]?.updatedAt === sent.updatedAt) delete saved.current.pending[key];
+            }
+            commit();
           }
-          commit();
-        }
-        await pull();
+          await pull();
+        } while (Object.keys(saved.current.pending).length);
         setStatus("saved");
         return true;
       } catch {

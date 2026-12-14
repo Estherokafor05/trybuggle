@@ -1,6 +1,6 @@
 import { ui } from "@/content/career-playbook";
 import { auditText, BLANKS, EVIDENCE_BOXES, keys, stepTwoKeys as two, type PlaybookState } from "./rules";
-import { AREAS } from "./schema";
+import { AREAS, AUDIT_LIMIT } from "./schema";
 
 export type Task = "audit" | "position";
 export const fields = {
@@ -38,7 +38,7 @@ export function validInputs(task: Task, raw: unknown): raw is Answers {
     task === "audit"
       ? ["evidence"]
       : ["problem", "advantage", ...Array.from({ length: EVIDENCE_BOXES }, (_, i) => "result" + (i + 1))];
-  if (!Object.entries(data).every(([k, v]) => allowed.includes(k) && typeof v === "string" && v.trim() && v.length <= 5000))
+  if (!Object.entries(data).every(([k, v]) => allowed.includes(k) && typeof v === "string" && v.trim() && v.length <= (task === "audit" ? AUDIT_LIMIT : 5000)))
     return false;
   if (task === "position") return !!data.problem && Object.keys(data).some((k) => k.startsWith("result"));
   return !!data.evidence;

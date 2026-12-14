@@ -2,6 +2,10 @@
 // Shared by the app (to save on the device) and the server (to check every
 // change before it is written). Tables are in migrations/029_career_playbook.sql.
 
+// Returning learners can have six 3,000-character results plus tool labels.
+export const AUDIT_LIMIT = 20_000;
+export const AUDIT_EVIDENCE = "s1.evidence";
+export const AUDIT_REPORT = "s1.report";
 export const TOOLS = ["google", "linkedin", "chatgpt", "gemini", "perplexity", "copilot"] as const;
 export const AI_TOOLS = ["chatgpt", "gemini", "perplexity", "copilot"] as const;
 export const ACCURACY = ["accurate", "partly", "wrong", "nothing"] as const;
@@ -253,7 +257,13 @@ export function parseRecord(raw: unknown): PlaybookRecord | null {
   if (typeof data !== "object" || Array.isArray(data)) return null;
   const clean: Data = {};
   for (const [key, value] of Object.entries(data as object)) {
-    if (!Object.hasOwn(columns, key) || !validValue(columns[key], value)) return null;
+    if (!Object.hasOwn(columns, key)) return null;
+    if (r.kind === "answers" && r.id === AUDIT_EVIDENCE && value !== null) {
+      if (!plainText(value, AUDIT_LIMIT)) return null;
+    } else if (r.kind === "answers" && r.id === AUDIT_REPORT && value !== null) {
+      // The Claude response validator accepts individual suggestions up to 2,500 characters.
+      if (!Array.isArray(value) || ![0, 5].includes(value.length) || !value.every(x => plainText(x, 2500))) return null;
+    } else if (!validValue(columns[key], value)) return null;
     if (r.kind === "reminder_prefs" && key === "time" && value !== null && !TIME.test(value as string)) return null;
     clean[key] = value as Value;
   }
