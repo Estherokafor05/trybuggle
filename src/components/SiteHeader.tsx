@@ -19,7 +19,7 @@ const NAV: { href: string; label: MessageKey; match: (path: string) => boolean }
   { href: "/dashboard", label: "nav.myLearning", match: (p) => p === "/dashboard" },
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ signUpReturnTo }: { signUpReturnTo?: string } = {}) {
   const pathname = usePathname() ?? "/";
   const t = useT();
   // The phone menu is open only on the page where it was opened, so it
@@ -125,7 +125,7 @@ export function SiteHeader() {
                 {t("nav.logIn")}
               </Link>
               <Link
-                href={`/sign-up?callbackUrl=${encodeURIComponent(pathname)}`}
+                href={`/sign-up?callbackUrl=${encodeURIComponent(signUpReturnTo ?? pathname)}`}
                 className="inline-flex min-h-11 items-center rounded-full bg-navy px-4 text-sm font-semibold text-white hover:bg-brand-deep"
               >
                 {t("nav.signUp")}
@@ -183,7 +183,7 @@ export function SiteHeader() {
               {t("nav.logIn")}
             </Link>
             <Link
-              href={`/sign-up?callbackUrl=${encodeURIComponent(pathname)}`}
+              href={`/sign-up?callbackUrl=${encodeURIComponent(signUpReturnTo ?? pathname)}`}
               onClick={() => setOpen(false)}
               className="flex min-h-12 items-center justify-center rounded-2xl bg-navy px-4 text-base font-semibold text-white hover:bg-brand-deep"
             >

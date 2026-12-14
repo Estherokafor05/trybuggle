@@ -75,79 +75,43 @@ test("Welcome, Steps 1 and 2 on a phone, saving, a second device, finishing step
   await expect(page.getByRole("link", { name: /Create a free account to start/ })).toHaveCount(4);
   await expect(page.getByRole("link", { name: /Create a free account to start/ }).first()).toHaveAttribute("href", /\/sign-up\?callbackUrl=%2Fcareer-visibility-playbook%2Fstep%2F1/);
   await axe(page);
-  await page.goto(`${PLAYBOOK}/step/1`);
+  await page.getByRole("link", {name:/Create a free account to start/}).first().click();
+  await expect(page.locator('form input[name="callbackUrl"]').first()).toHaveValue(PLAYBOOK + "/step/1");
+  await page.goto(PLAYBOOK + "/step/1");
   await expect(page).toHaveURL(/\/sign-in\?callbackUrl=/);
 
   // Signed in: Step 1 starts with the name on the account.
   const me = await signIn(context);
   await page.goto(`${PLAYBOOK}/step/1`);
   await expect(page.getByRole("heading", { name: "Audit your visibility today", level: 1 })).toBeVisible();
+  const evidence = page.getByRole("textbox", { name: "What did you find?" });
+  await expect(evidence).toBeEnabled();
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("button", {name: "Analyse my visibility"})).toBeDisabled();
+  await page.getByText("How do I find my results?").click();
   await expect(page.getByLabel("Your name")).toHaveValue("Test learner");
   await page.getByLabel("Your role").fill("Senior QA Engineer");
   await page.getByLabel("Your city").fill("Leeds");
   await expect(page.getByText("Who is Test learner, Senior QA Engineer in Leeds?")).toBeVisible();
-
-  // Trying to finish too early says what's left.
-  await page.getByRole("button", { name: "Mark step complete" }).click();
-  await expect(page.locator("div:focus", { hasText: "Still to do before you can finish this step:" })).toBeVisible();
-  await expect(page.getByText("Score all 8 areas")).toBeVisible();
-
-  // A guide explains the numbers, and each pick says what it means.
-  await expect(page.getByRole("heading", { name: "How to score" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Positioning", exact: true }).getByRole("radio", { name: "4 Nearly" })).toBeVisible();
-  await expect(page.getByLabel("Notes: Positioning")).toHaveAccessibleDescription("Why this number? What you already have, and what is missing.");
-
-  // Score all 8 areas; the two lowest become the priorities.
-  await expect(page.getByText("Score all eight areas to see your two lowest scores.")).toBeVisible();
-  const scores: [string, string][] = [
-    ["Positioning", "3"],
-    ["Proof of work", "1"],
-    ["LinkedIn profile", "4"],
-    ["Other online presence", "2"],
-    ["AI findability", "2"],
-    ["Content", "5"],
-    ["Network", "4"],
-    ["Speaking and media", "3"],
-  ];
-  for (const [area, score] of scores) await page.getByRole("group", { name: area, exact: true }).getByRole("radio", { name: new RegExp(`^${score} `) }).check();
-  await expect(page.getByText("1 Invisible: none of it is in place yet.")).toBeVisible();
-  await expect(page.getByText("4 Nearly: most of it is in place.")).toHaveCount(2);
-  await page.getByLabel("Notes: Proof of work").fill("Nothing public yet.");
-  const priorities = page.getByRole("region", { name: "Your two lowest scores" });
-  await expect(priorities.getByRole("listitem")).toHaveText(["Proof of work1/5", "Other online presence2/5"]);
-
-  // The search test: tools open in a new tab; answers and accuracy are recorded.
-  await expect(page.getByRole("link", { name: "Search Google" })).toHaveAttribute("href", /google\.com\/search\?q=Who%20is%20Test%20learner/);
-  await expect(page.getByRole("link", { name: "Open ChatGPT" })).toHaveAttribute("target", "_blank");
-  for (const tool of ["Google", "LinkedIn", "ChatGPT"]) {
-    await page.getByLabel(`What came up: ${tool}`).fill(`${tool}: only an old conference page.`);
-    await page.getByRole("group", { name: `How accurate was it? ${tool}` }).getByRole("radio", { name: "Partly" }).check();
-  }
-  await expect(page.getByText("Record what at least two AI assistants said")).toBeVisible();
-  await page.getByRole("group", { name: "How accurate was it? Gemini" }).getByRole("radio", { name: "Nothing found" }).check();
-  await page.getByLabel(/What did the search test show/).fill("Hardly anything, and my role was out of date.");
+  await expect(page.getByRole("link",{name:/Search Google/})).toHaveAttribute("href",/google\.com\/search/);
+  await evidence.fill("Google only shows an old conference page.");
   await saved(page);
   await axe(page);
-
-  // Answers survive a reload, and reach a second device.
   await page.reload();
-  await expect(page.getByLabel("Your city")).toHaveValue("Leeds");
-  await expect(page.getByRole("group", { name: "Proof of work", exact: true }).getByRole("radio", { name: /^1 / })).toBeChecked();
+  await expect(evidence).toHaveValue("Google only shows an old conference page.");
   const laptop = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await signIn(laptop, me);
   const other = await laptop.newPage();
-  await other.goto(`${PLAYBOOK}/step/1`);
-  await expect(other.getByLabel("Your role")).toHaveValue("Senior QA Engineer");
-  await expect(other.getByLabel("What came up: Google")).toHaveValue("Google: only an old conference page.");
+  await other.goto(PLAYBOOK+"/step/1");
+  await expect(other.getByRole("textbox", { name: "What did you find?" })).toHaveValue("Google only shows an old conference page.");
   await laptop.close();
-
-  // Finishing Step 1 opens Step 2; Step 3 stays locked.
+  await page.getByText("Continue without AI").click();
+  await page.getByLabel("Write one thing you want people to find more easily.").fill("My current role");
   await page.getByRole("button", { name: "Mark step complete" }).click();
-  await expect(page.getByText("Step 1 complete. Step 2 is now open.")).toBeVisible();
   await expect(milestones.getByRole("link", { name: /Step 1 of 9: .*Complete/ })).toBeVisible();
   await page.getByRole("link", { name: /Go to Step 2/ }).click();
   await expect(page.getByRole("heading", { name: "Define your positioning and narrative", level: 1 })).toBeVisible();
-  await page.goto(`${PLAYBOOK}/step/3`);
+  await page.goto(PLAYBOOK+"/step/3");
   await expect(page.getByText("Finish Step 2 to unlock this step.")).toBeVisible();
 
   // Step 2: positioning. The statement fills in as the blanks do.
@@ -199,12 +163,10 @@ test("Step 1 works at 200% zoom and by keyboard", async ({ browser }) => {
   await page.goto(`${PLAYBOOK}/step/1`);
   await expect(page.getByRole("heading", { name: "Audit your visibility today", level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  // Scores can be chosen with the keyboard: arrow keys move within an area.
-  const positioning = page.getByRole("group", { name: "Positioning", exact: true });
-  await positioning.getByRole("radio", { name: /^1 / }).focus();
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowRight");
-  await expect(positioning.getByRole("radio", { name: /^2 / })).toBeChecked();
+  const input = page.getByRole("textbox", { name: "What did you find?" });
+  await input.fill("Old headline");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", {name:"Analyse my visibility"})).toBeFocused();
   await axe(page);
   await context.close();
 });
@@ -228,34 +190,29 @@ test("AI help shares only selected step inputs and saves reviewed edits", async 
       { audience: "banks", outcome: "reduce risk", how: "testing payments", proof: "", topic1: "Risk", topic2: "Quality", topic3: "Payments", story: "I test payments." } });
   });
   await page.goto(PLAYBOOK + "/step/1");
-  await page.getByLabel("Your role").fill("Private role");
-  await page.getByLabel("Your city").fill("Private city");
-  await page.getByLabel("Notes: Positioning").fill("Private note");
-  const order = await page.locator("main h2").allTextContents();
-  expect(order).toContain("Run the search test.");
-  expect(order.indexOf("Run the search test.")).toBeLessThan(order.indexOf("Your score (1-5)"));
-  for (const group of await page.getByRole("region", {name:"Your score (1-5)"}).getByRole("group").all())
-    await group.getByRole("radio", { name: /^3 / }).check();
-  await page.getByLabel("What came up: Google").fill("Old role");
-  for (const tool of ["Google", "LinkedIn", "ChatGPT", "Gemini"])
-    await page.getByRole("group", { name: "How accurate was it? " + tool }).getByRole("radio", { name: "Partly" }).check();
+  const input = page.getByRole("textbox", { name: "What did you find?" });
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await expect(page.getByRole("textbox")).toHaveCount(1);
+  await input.fill("Old role");
   const generate = page.getByRole("button", { name: /Analyse my visibility|Draft my story and statement/ });
   const apply = page.getByRole("button", { name: "Use selected answers" });
   const panel = page.locator("#ai-help");
-  await expect(panel.getByText(/sends the answers listed here to Anthropic’s Claude/)).toBeVisible();
-  await panel.getByText("Review what you’ll share").click();
-  await expect(panel.getByText("Old role")).toBeVisible();
+  await expect(page.getByText(/sends only the text in this box to Anthropic’s Claude/)).toBeVisible();
   expect(calls).toHaveLength(0);
   await generate.click();
-  await expect(panel.getByText(/AI help is unavailable/)).toBeVisible();
-  expect(JSON.stringify(calls)).not.toMatch(/Private|Test learner/);
-  expect(calls[0].data.googleResult).toBe("Old role");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("couldn’t analyse");
+  await expect(input).toHaveValue("Old role");
+  expect(calls[0]).toEqual({task:"audit",data:{evidence:"Old role"}});
   await generate.click();
-  await expect(panel.getByLabel("First area and next action", {exact:true})).toHaveValue(/LinkedIn profile .*Refresh your headline/s);
-  await panel.getByRole("textbox").first().fill("An outdated role.");
-  await apply.click();
-  await expect(page.getByLabel(/What did the search test show/)).toHaveValue("An outdated role.");
-  await page.getByRole("button", { name: "Mark step complete" }).click();
+  await expect(page.getByRole("heading",{name:"Two areas to improve"})).toBeVisible();
+  await expect(page.getByText("Refresh your headline.")).toBeVisible();
+  await expect(page.getByText("Share a case study.")).toBeVisible();
+  await expect(apply).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Go to Step 2/ })).toBeVisible();
+  await axe(page);
+  await page.reload();
+  await expect(page.getByText("Refresh your headline.")).toBeVisible();
+  expect(calls).toHaveLength(2);
   await page.getByRole("link", { name: /Go to Step 2/ }).click();
   await page.getByRole("textbox", { name: /2\.1 Your problem/ }).fill("Payments QA");
   await page.getByLabel("Result 1", { exact: true }).fill("Cut defects");

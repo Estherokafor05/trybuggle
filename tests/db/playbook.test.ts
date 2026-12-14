@@ -158,14 +158,10 @@ test("steps finish in order, only when their 'Done when' rule is met", async () 
   assert.deepEqual(await playbook.completeStep(me, 2), { error: "locked" });
   const early = await playbook.completeStep(me, 1);
   assert.ok("error" in early && early.error === "notReady");
-  assert.deepEqual(early.missing, ["details", "scores", "search", "assistants", "searchAnswer"]);
-
-  // One AI assistant isn't enough.
-  const partial = stepOne().filter((r) => r.id !== searchCheckId("perplexity"));
-  await playbook.syncPlaybook(me, partial);
-  assert.deepEqual(await playbook.completeStep(me, 1), { error: "notReady", missing: ["assistants"] });
-
-  await playbook.syncPlaybook(me, stepOne());
+  assert.deepEqual(early.missing, ["search"]);
+  await playbook.syncPlaybook(me, [rec("answers", keys.evidence, { value: "Google still lists my previous role." })]);
+  assert.deepEqual(await playbook.completeStep(me, 1), { error: "notReady", missing: ["searchAnswer"] });
+  await playbook.syncPlaybook(me, [rec("answers", keys.report, { value: ["Old role", "linkedin", "Update headline", "proof", "Publish a case study"] })]);
   assert.deepEqual(await playbook.completeStep(me, 1), { ok: true, completed: [1] });
   assert.deepEqual(await playbook.completeStep(me, 1), { ok: true, completed: [1] }, "finishing twice is harmless");
   assert.deepEqual((await playbook.loadPlaybook(me)).completed, [1]);
@@ -185,7 +181,7 @@ test("steps finish in order, only when their 'Done when' rule is met", async () 
   assert.deepEqual(await playbook.completeStep(me, 3), { error: "notReady", missing: ["notBuilt"] });
 });
 
-test("Step 1's scores are kept as the Day 0 baseline of cycle 1", async () => {
+test("previously saved Day 0 scores are retained for existing learners", async () => {
   const me = await person();
   await playbook.syncPlaybook(me, stepOne());
   const { rows } = await db.query<{ area: string; cycle: number; day: number; score: number }>(

@@ -67,7 +67,7 @@ export function StepTwo() {
       <Part id="advantage" label={stepTwo.advantage.label} text={stepTwo.advantage.text}>
         <AnswerField answerKey={stepTwoKeys.advantage} multiline label={yourAnswer(stepTwo.advantage.label)} />
       </Part>
-      <Assistant task="position" />
+      <Assistant />
       <Statement />
       <Part id="topics" label={stepTwo.topics.label} text={stepTwo.topics.text}>
         <ol className="grid gap-4 sm:grid-cols-3">

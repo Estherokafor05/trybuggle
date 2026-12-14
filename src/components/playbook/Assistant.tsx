@@ -1,45 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { stepOne, ui } from "@/content/career-playbook";
-import {
-  fields,
-  inputLabels,
-  inputs,
-  parseDraft,
-  reviewLabels,
-  validInputs,
-  type Answers,
-  type Task,
-} from "@/lib/playbook/assistant";
+import { ui } from "@/content/career-playbook";
+import { fields, inputLabels, inputs, parseDraft, reviewLabels, validInputs, type Answers } from "@/lib/playbook/assistant";
 import { usePlaybook } from "./PlaybookProvider";
 import { inputClass, primary, secondary } from "./parts";
 
 const copy = ui.ai;
 
-export function Assistant({ task }: { task: Task }) {
+export function Assistant() {
+  const task = "position";
   const { state, ready, answer, setAnswer } = usePlaybook();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [draft, setDraft] = useState<Answers | null>(null);
   const [snapshot, setSnapshot] = useState("");
   const [selected, setSelected] = useState<Record<string, boolean>>({});
-  const audit = task === "audit";
   const targets: Answers = fields[task];
   const data = inputs(task, state);
-  const labels = inputLabels(task);
-  const names = reviewLabels(task);
+  const labels = inputLabels();
+  const names = reviewLabels();
   const prior = Object.fromEntries(Object.entries(targets).map(([k, id]) => [k, String(answer(id) ?? "")]));
   const current = JSON.stringify({ data, prior });
   const body = JSON.stringify({ task, data });
   const changed = draft && snapshot !== current;
-  const need = !validInputs(task, data)
-    ? audit
-      ? copy.auditNeed
-      : copy.positionNeed
-    : new TextEncoder().encode(body).length > 36000
-      ? copy.long
-      : "";
+  const need = !validInputs(task, data) ? copy.positionNeed : new TextEncoder().encode(body).length > 36000 ? copy.long : "";
   const picked = Object.keys(targets).filter((k) => selected[k] && draft?.[k].trim());
 
   async function generate() {
@@ -59,13 +44,6 @@ export function Assistant({ task }: { task: Task }) {
       if (!response.ok) throw new Error();
       const result = parseDraft(task, await response.json());
       if (!result) throw new Error();
-      if (audit) {
-        for (const n of [1, 2]) {
-          const id = result["area" + n];
-          const label = stepOne.areas.find((a) => a.id === id)!.label;
-          result["action" + n] = label + " (" + data[id] + "/5)\n" + result["action" + n];
-        }
-      }
       setDraft(result);
       setSelected(Object.fromEntries(Object.keys(targets).map((k) => [k, !prior[k].trim() && !!result[k]])));
     } catch {
@@ -95,7 +73,7 @@ export function Assistant({ task }: { task: Task }) {
       <h2 id="ai-heading" className="mt-3 font-display text-2xl font-bold text-ink">
         {copy[task]}
       </h2>
-      <p className="mt-2 text-ink">{audit ? copy.auditHint : copy.positionHint}</p>
+      <p className="mt-2 text-ink">{copy.positionHint}</p>
       {need ? (
         <p className="mt-4 font-medium text-muted">{need}</p>
       ) : (
@@ -116,7 +94,7 @@ export function Assistant({ task }: { task: Task }) {
       )}
       {(!draft || changed) && !need && (
         <button type="button" disabled={!ready || busy} className={primary + " mt-3 disabled:opacity-70"} onClick={generate}>
-          {busy ? copy.busy : changed ? copy.again : audit ? copy.first : copy.second}
+          {busy ? copy.busy : changed ? copy.again : copy.second}
         </button>
       )}
       <p role="status" className="mt-2 text-sm font-semibold text-ink">
@@ -137,7 +115,7 @@ export function Assistant({ task }: { task: Task }) {
               )}
               <textarea
                 id={"draft-" + k}
-                rows={k === "story" ? 6 : audit ? 4 : 2}
+                rows={k === "story" ? 6 : 2}
                 className={inputClass}
                 maxLength={5000}
                 value={draft[k]}
