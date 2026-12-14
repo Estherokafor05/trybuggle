@@ -176,7 +176,7 @@ export const ui = {
     failed: "We couldn’t analyse your results. Your text is still here. Try again or continue without AI.",
     retry: "Retry saving",
     signIn: "Your session has expired. Sign in again to analyse your results.",
-    tooLong: "Shorten your text to 5,000 characters or fewer.",
+    tooLong: "Shorten your text to 20,000 characters or fewer.",
     prior: "Your previous notes",
     ready: "Your analysis is ready.",
   },
