@@ -41,6 +41,7 @@ function Card({ t }: { t: Ticket }) {
         <span className="rounded-full bg-lavender px-2 py-0.5 text-[0.7rem] font-semibold text-brand-deep">{CATEGORIES[t.category]}</span>
         {t.priority === "high" && <Pill tone="pink">Urgent</Pill>}
         {t.guest && <span className="rounded-full bg-canvas px-2 py-0.5 text-[0.7rem] font-semibold text-muted ring-1 ring-line/80">not logged in</span>}
+        {t.accountDeleted && <span className="rounded-full bg-canvas px-2 py-0.5 text-[0.7rem] font-semibold text-muted ring-1 ring-line/80">account deleted</span>}
       </div>
       <p className="mt-2 font-semibold leading-snug text-ink">
         <span className="text-muted">#{t.number}</span> {t.subject}
@@ -169,6 +170,7 @@ export default async function AdminSupportPage({ searchParams }: { searchParams:
                 <span className="ph-mask block max-w-[14rem] truncate">
                   {t.name ?? t.email}
                   {t.guest && <span className="ml-1 text-xs text-muted">(not logged in)</span>}
+                  {t.accountDeleted && <span className="ml-1 text-xs text-muted">(account deleted)</span>}
                   {t.org && <span className="block truncate text-xs text-muted">{t.org}</span>}
                 </span>
               </Cell>

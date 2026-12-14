@@ -5,7 +5,7 @@ import { privateHeaders } from "@/server/request";
 // A knowledge check in a builder course, without the right answers.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const learner = await assessmentLearner({ create: false });
+  const learner = await assessmentLearner();
   if (!learner) return Response.json({ error: "Sign in to take the knowledge check." }, { status: 401, headers: privateHeaders });
   try {
     const out = await loadBuilderCheck(id, learner.id);

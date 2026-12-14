@@ -23,5 +23,7 @@ ALTER TABLE content_blocks ADD CONSTRAINT content_blocks_type_check CHECK (type 
   'text', 'image', 'video', 'short', 'audio', 'animation', 'story_film',
   'interactive', 'reflection', 'practice_quiz', 'download', 'embed', 'course_component',
   'part', 'explain', 'steps', 'compare', 'glossary', 'question', 'choice', 'chat', 'sort',
-  'ai_reply', 'order', 'spot', 'hotspots'
+  'ai_reply', 'order', 'spot', 'hotspots',
+  -- Code and Terminal commands (AI for Testers)
+  'code', 'terminal'
 ));

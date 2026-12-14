@@ -2,23 +2,18 @@
 // Gifts: buying one for a friend, using a gift code, and refunding an unused gift.
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { currentSession } from "@/auth";
+import { signedInUser } from "@/server/request";
 import { track } from "@/server/activity";
 import { redeemGift, refundGifts, startGiftCheckout } from "@/server/gifts";
 import { siteOrigin } from "@/server/site";
 
-async function learner(back: string) {
-  const session = await currentSession();
-  if (!session?.user?.id) redirect(`/sign-in?callbackUrl=${encodeURIComponent(back)}`);
-  return session.user;
-}
 const fail = (error: string, part: "buy" | "redeem" | "your-gifts") => {
   revalidatePath("/gift");
   return `/gift?error=${encodeURIComponent(error)}&part=${part}#${part}`;
 };
 
 export async function buyGiftAction(form: FormData) {
-  const user = await learner("/gift#buy");
+  const user = await signedInUser("/gift#buy");
   let url: string;
   try {
     const out = await startGiftCheckout(
@@ -38,7 +33,7 @@ export async function buyGiftAction(form: FormData) {
 }
 
 export async function redeemGiftAction(form: FormData) {
-  const user = await learner("/gift#redeem");
+  const user = await signedInUser("/gift#redeem");
   const out = await redeemGift(user.id, form.get("code"));
   if ("error" in out) {
     await track("gift.redeem_failed", { user: user.id, details: { reason: out.error } });
@@ -56,7 +51,7 @@ export async function redeemGiftAction(form: FormData) {
 }
 
 export async function refundGiftAction(form: FormData) {
-  const user = await learner("/gift#your-gifts");
+  const user = await signedInUser("/gift#your-gifts");
   let result: { error: string } | { ok: true };
   try {
     result = await refundGifts({ learner: user.id }, String(form.get("purchase") ?? ""));

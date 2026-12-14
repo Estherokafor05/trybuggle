@@ -4,8 +4,10 @@ import { randomInt, randomUUID } from "node:crypto";
 import { course, getModule, modules, stepLabel } from "@course";
 import { moduleAssessmentBank } from "@course/assessments";
 import { db } from "./database";
+import { deepDiveCourse } from "./learner-payments";
 import { unprintableCharacters } from "./certificate-pdf";
 import { coursePath, type PathStep } from "./progression";
+import { sameOrigin, smallJSON } from "./request";
 
 export type Requirement = {
   id: string;
@@ -62,6 +64,20 @@ export async function moduleRequirements(learner: string, moduleSlug: string) {
   return { module: mod, requirements, eligible, completedAt };
 }
 
+/** The certificate name from a same-origin JSON body of just { name }, or the error response to send. */
+export async function nameFromRequest(request: Request) {
+  if (!sameOrigin(request)) return { response: Response.json({ error: "Invalid request origin" }, { status: 403 }) };
+  try {
+    const body = await smallJSON(request);
+    if (!body || Object.keys(body).some((k) => k !== "name")) return { response: Response.json({ error: "Invalid request" }, { status: 400 }) };
+    const clean = await cleanName(body.name);
+    if ("error" in clean) return { response: Response.json({ error: clean.error }, { status: 400 }) };
+    return { name: clean.name };
+  } catch {
+    return { response: Response.json({ error: "Invalid request" }, { status: 400 }) };
+  }
+}
+
 /** Trims and checks a learner-chosen name. Returns an error message or the clean name. */
 export async function cleanName(raw: unknown): Promise<{ name: string } | { error: string }> {
   if (typeof raw !== "string") return { error: "Enter the name to show on your certificate." };
@@ -79,9 +95,6 @@ export async function cleanName(raw: unknown): Promise<{ name: string } | { erro
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const part = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
-function newCode(order: number) {
-  return `BL-M${order}-${part()}-${part()}`;
-}
 function toCertificate(row: Record<string, unknown>): Certificate {
   return {
     code: row.code as string,
@@ -94,28 +107,6 @@ function toCertificate(row: Record<string, unknown>): Certificate {
 export async function getCertificate(learner: string, moduleSlug: string) {
   const rows = await db()`SELECT code,learner_name,completed_on,issued_at FROM certificates WHERE learner_id=${learner} AND kind='module' AND module_slug=${moduleSlug}`;
   return rows[0] ? toCertificate(rows[0]) : null;
-}
-
-/**
- * Module certificates are no longer issued: one Essentials certificate comes
- * after every module (FRD Version 2). Kept for tests and for the record of how
- * the certificates issued before step 6 were made.
- */
-export async function issueCertificate(learner: string, moduleSlug: string, name: string) {
-  const status = await moduleRequirements(learner, moduleSlug);
-  if (!status.eligible) return { error: "Pass every knowledge check and the final assessment first." } as const;
-  const sql = db();
-  for (let attempt = 0; attempt < 5; attempt++) {
-    try {
-      const rows = await sql`INSERT INTO certificates(id,code,learner_id,module_slug,learner_name,completed_on,requirements) VALUES(${randomUUID()},${newCode(status.module.order)},${learner},${moduleSlug},${name},${status.completedAt!.slice(0, 10)},${sql.json(status.requirements)}) ON CONFLICT(learner_id,module_slug) DO NOTHING RETURNING code,learner_name,completed_on,issued_at`;
-      if (rows[0]) return { certificate: toCertificate(rows[0]) } as const;
-      return { certificate: (await getCertificate(learner, moduleSlug))! } as const;
-    } catch (error) {
-      // A certificate code collision is astronomically unlikely; retry with a new code.
-      if (!(error instanceof Error && /certificates_code_key/.test(error.message))) throw error;
-    }
-  }
-  throw new Error("Could not create a unique certificate ID");
 }
 
 /** Learners can correct the name; the ID and completion date never change. */
@@ -283,13 +274,6 @@ export async function verifyCertificate(raw: string): Promise<Verification | nul
 
 // ---------------------------------------------------------------------------
 // Deep Dive course certificates: one per finished Deep Dive course.
-
-/** A published Deep Dive course, by its address. */
-async function deepDiveCourse(slug: string) {
-  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return null;
-  const [row] = await db()`SELECT id, slug, title FROM courses WHERE slug = ${slug} AND kind = 'deep_dive' AND status = 'published' AND source = 'builder'`;
-  return row ? { id: row.id as string, slug: row.slug as string, title: row.title as string } : null;
-}
 
 /** When the learner finished every unit, or null if they haven't. */
 async function courseFinishedOn(learner: string, courseId: string) {

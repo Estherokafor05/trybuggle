@@ -61,7 +61,12 @@ export default async function AdminTicketPage({ params, searchParams }: Props) {
             </h2>
             <p className="mt-1 text-sm text-muted">
               Replies are emailed to <span className="ph-mask break-all font-semibold text-ink">{t.email}</span>
-              {t.learnerId ? " and shown in their account." : ". They didn't log in, so they'll only see it by email."} Never ask for passwords or card numbers.
+              {t.learnerId
+                ? " and shown in their account."
+                : t.accountDeleted
+                  ? ". They've deleted their account, so they'll only see it by email."
+                  : ". They didn't log in, so they'll only see it by email."}{" "}
+              Never ask for passwords or card numbers.
             </p>
             <form action={supportReplyAction} className="mt-3 grid gap-3">
               <input type="hidden" name="number" value={t.number} />
@@ -98,6 +103,8 @@ export default async function AdminTicketPage({ params, searchParams }: Props) {
                 <Link href={`/admin/learners/${encodeURIComponent(t.learnerId)}`} className="font-semibold text-navy underline underline-offset-4">
                   Open their learner page
                 </Link>
+              ) : t.accountDeleted ? (
+                <span className="text-muted">Sent while logged in. They&apos;ve since deleted their account.</span>
               ) : (
                 <span className="text-muted">Sent without logging in. The email address isn&apos;t confirmed.</span>
               )}

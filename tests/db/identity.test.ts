@@ -66,3 +66,20 @@ test("running it twice changes nothing more", async () => {
   const { rows } = await db.query("SELECT id FROM learners ORDER BY id");
   assert.deepEqual(rows, [{ id: "new" }]);
 });
+
+test("support requests move with the learner", async () => {
+  await db.query(`INSERT INTO support_tickets(learner_id, email, category, subject) VALUES('old', 'ada@example.com', 'other', 'A question')`);
+  await moveLearnerData(sql(), "old", "new");
+  const { rows } = await db.query<{ learner_id: string | null; account_deleted: boolean }>("SELECT learner_id, account_deleted FROM support_tickets");
+  assert.deepEqual(rows, [{ learner_id: "new", account_deleted: false }]);
+});
+
+test("the support link migration runs again without changing anything", async () => {
+  const sqlText = await readFile(new URL("030_keep_support_requests.sql", migrations), "utf8");
+  await db.exec(sqlText);
+  await db.exec(sqlText);
+  const { rows } = await db.query<{ confdeltype: string }>(
+    "SELECT confdeltype FROM pg_constraint WHERE conname = 'support_tickets_learner_id_fkey'",
+  );
+  assert.deepEqual(rows, [{ confdeltype: "n" }]);
+});

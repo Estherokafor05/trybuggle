@@ -64,7 +64,7 @@ const TOPICS: HelpTopic[] = [
     questions: [
       {
         q: "Can I take lessons in any order?",
-        a: "Yes. Log in and choose any available Essentials lesson. The order shown is our recommendation. The Deep Dive opens after you finish the Essentials, and the other AI courses open after \"What is AI\".",
+        a: "Yes. Log in and choose any available Essentials lesson. The order shown is our recommendation. You don't need to finish the Essentials to start the Deep Dive: \"What is AI\" is open to everyone, and the other AI courses open after it.",
       },
       {
         q: "I didn't pass a check. Can I try again?",

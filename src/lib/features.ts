@@ -17,3 +17,10 @@ export const ORGANISATIONS_OPEN = process.env.NEXT_PUBLIC_ORGANISATIONS === "ope
  * in Vercel for that environment and redeploy.
  */
 export const POINTS_COURSES_OPEN = process.env.NEXT_PUBLIC_POINTS_COURSES === "open";
+
+/**
+ * Whether the Career Visibility Playbook (/career-visibility-playbook) is open.
+ * Hidden while it's being built. To open it, set
+ * NEXT_PUBLIC_CAREER_PLAYBOOK=open in Vercel for that environment and redeploy.
+ */
+export const CAREER_PLAYBOOK_OPEN = process.env.NEXT_PUBLIC_CAREER_PLAYBOOK === "open";

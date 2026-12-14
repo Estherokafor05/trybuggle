@@ -7,7 +7,7 @@ import { privateHeaders, sameOrigin, smallJSON } from "@/server/request";
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!sameOrigin(request)) return Response.json({ error: "Invalid request origin" }, { status: 403 });
   const { id } = await params;
-  const learner = await assessmentLearner({ create: false });
+  const learner = await assessmentLearner();
   if (!learner) return Response.json({ error: "Please sign in again before submitting." }, { status: 401 });
   let body: unknown;
   try {

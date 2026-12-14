@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Inter } from "next/font/google";
 import { AnalyticsConsent } from "@/components/AnalyticsConsent";
 import { KeepSignedIn } from "@/components/KeepSignedIn";
+import { ClearDeviceOnSignOut } from "@/components/ClearDeviceOnSignOut";
 import { themeScript } from "@/components/theme/theme";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
         {children}
         <AnalyticsConsent />
         <KeepSignedIn />
+        <ClearDeviceOnSignOut />
       </body>
     </html>
   );

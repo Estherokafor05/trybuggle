@@ -79,7 +79,7 @@ const route = [
   { title: "Create a free account", body: "Create an account to start a lesson. You need to be 15 or over." },
   { title: "Choose a lesson", body: "New to AI? Start with Module 1. If you already use AI, you can jump to a topic that interests you." },
   { title: "Earn your certificate", body: "Finish every Essentials module to get your free certificate, with an ID anyone can check." },
-  { title: "Go deeper", body: "After the Essentials, explore the Deep Dive. The first chapter of “What is AI” is free." },
+  { title: "Go deeper", body: "Explore the Deep Dive whenever you like, with or without the Essentials. The first chapter of “What is AI” is free." },
 ];
 
 const audiences = [

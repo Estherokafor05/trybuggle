@@ -18,6 +18,7 @@ import { canTestPurchase } from "@/server/deep-dive";
 import { buyOptions } from "@/server/learner-payments";
 import { myFeedback } from "@/server/feedback";
 import { LessonFeedback } from "@/components/LessonFeedback";
+import { ComputerOnly } from "@/components/ComputerNotice";
 import { stripeConfigured } from "@/server/payments";
 
 type Props = { params: Promise<{ course: string; lesson: string }> };
@@ -104,6 +105,52 @@ export default async function LearnLessonPage({ params }: Props) {
     ? { href: "#knowledge-check", label: "Take the knowledge check" }
     : { href: "#finish", label: lesson.state === "done" ? "Go to the end of the lesson" : "Finish the lesson" };
 
+  const noun = course.deepDive ? "unit" : "lesson";
+  // A computer-only unit (a hands-on lab) shows phones a "Move to a computer" message instead.
+  const content = (
+    <>
+      <div className={two ? "mt-6 sm:mt-8" : "mt-8"}>
+        <LessonContent blocks={blocks} layout={lesson.layout} place={`${session.user.id.slice(0, 12)}:${lesson.id}`} next={finish} />
+      </div>
+      <div className="mt-10">
+        {lesson.assessmentId ? (
+          <KnowledgeCheck
+            slug={lesson.assessmentId}
+            signedIn
+            endpoint={`/api/builder-checks/${lesson.assessmentId}`}
+            kicker={two ? "Step 2 · Check it" : "Check it"}
+            intro={`${questionCount} ${questionCount === 1 ? "question" : "questions"} about this lesson. Get ${passMark(questionCount, settings?.pass_percent ?? 70)} or more right to finish it. ${tries}`}
+            afterPass={
+              <Link href={afterHref} className={`${primary} mt-3`}>
+                {afterLabel} <span aria-hidden="true" className="ml-2">→</span>
+              </Link>
+            }
+          />
+        ) : lesson.state === "done" ? (
+          <section id="finish" className="scroll-mt-24 rounded-3xl bg-mint p-5 sm:p-6">
+            {two && <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
+            <p className="font-semibold text-navy">✓ You&apos;ve finished this lesson.</p>
+            <Link href={afterHref} className={`${primary} mt-3`}>
+              {afterLabel} <span aria-hidden="true" className="ml-2">→</span>
+            </Link>
+          </section>
+        ) : (
+          <form id="finish" action={markDoneAction} className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 sm:p-6">
+            {two && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
+            <input type="hidden" name="course" value={slug} />
+            <input type="hidden" name="item" value={lesson.id} />
+            <p className="text-ink">
+              {two ? "Watched or read it all? Mark the lesson as done to open the next one." : "Read through everything above? Mark the lesson as done to open the next one."}
+            </p>
+            <button type="submit" className={`${primary} mt-3`}>
+              Mark as done
+            </button>
+          </form>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <>
       <SiteHeader />
@@ -132,46 +179,20 @@ export default async function LearnLessonPage({ params }: Props) {
           {lesson.summary && <p className="mt-3 max-w-[65ch] leading-relaxed text-ink">{lesson.summary}</p>}
           {lesson.minutes > 0 && <p className="mt-3 text-sm font-semibold text-navy">About {lesson.minutes} minutes</p>}
         </header>
-        <div className={two ? "mt-6 sm:mt-8" : "mt-8"}>
-          <LessonContent blocks={blocks} layout={lesson.layout} place={`${session.user.id.slice(0, 12)}:${lesson.id}`} next={finish} />
-        </div>
-        <div className="mt-10">
-          {lesson.assessmentId ? (
-            <KnowledgeCheck
-              slug={lesson.assessmentId}
-              signedIn
-              endpoint={`/api/builder-checks/${lesson.assessmentId}`}
-              kicker={two ? "Step 2 · Check it" : "Check it"}
-              intro={`${questionCount} ${questionCount === 1 ? "question" : "questions"} about this lesson. Get ${passMark(questionCount, settings?.pass_percent ?? 70)} or more right to finish it. ${tries}`}
-              afterPass={
-                <Link href={afterHref} className={`${primary} mt-3`}>
-                  {afterLabel} <span aria-hidden="true" className="ml-2">→</span>
-                </Link>
-              }
-            />
-          ) : lesson.state === "done" ? (
-            <section id="finish" className="scroll-mt-24 rounded-3xl bg-mint p-5 sm:p-6">
-              {two && <p className="text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
-              <p className="font-semibold text-navy">✓ You&apos;ve finished this lesson.</p>
-              <Link href={afterHref} className={`${primary} mt-3`}>
-                {afterLabel} <span aria-hidden="true" className="ml-2">→</span>
-              </Link>
-            </section>
-          ) : (
-            <form id="finish" action={markDoneAction} className="scroll-mt-24 rounded-3xl border border-line bg-white p-5 sm:p-6">
-              {two && <p className="mb-2 text-xs font-semibold uppercase tracking-[0.1em] text-navy">Step 2 · Finish</p>}
-              <input type="hidden" name="course" value={slug} />
-              <input type="hidden" name="item" value={lesson.id} />
-              <p className="text-ink">
-                {two ? "Watched or read it all? Mark the lesson as done to open the next one." : "Read through everything above? Mark the lesson as done to open the next one."}
-              </p>
-              <button type="submit" className={`${primary} mt-3`}>
-                Mark as done
-              </button>
-            </form>
-          )}
-        </div>
-        <LessonFeedback course={slug} lesson={lesson.slug} noun={course.deepDive ? "unit" : "lesson"} initial={feedback} />
+        {lesson.computerOnly ? (
+          <div className="mt-6 sm:mt-8">
+            <ComputerOnly
+              what={`This ${noun}`}
+              message={`This ${noun} is hands-on: you'll install tools and run them on your own computer. Open this page on a laptop or desktop computer to do it.`}
+              back={{ href: `/learn/${slug}`, label: "Back to the course" }}
+            >
+              {content}
+            </ComputerOnly>
+          </div>
+        ) : (
+          content
+        )}
+        <LessonFeedback course={slug} lesson={lesson.slug} noun={noun} initial={feedback} />
       </main>
       <SiteFooter />
     </>

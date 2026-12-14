@@ -131,7 +131,7 @@ export async function builderAction(_state: BuilderState, form: FormData): Promi
       go(coursePage, "lesson-deleted");
     case "item.save": {
       const layout = text(form, "layout") || undefined;
-      const out = await updateItem(b, item, { title: form.get("title"), summary: form.get("summary"), minutes: form.get("minutes"), layout });
+      const out = await updateItem(b, item, { title: form.get("title"), summary: form.get("summary"), minutes: form.get("minutes"), layout, computerOnly: form.get("computerOnly") === "on" });
       if ("error" in out) return out;
       await actor.log("builder.lesson_saved", course, { lesson: item, title: text(form, "title"), ...(layout ? { layout } : {}) });
       go(lessonPage, "lesson-saved");

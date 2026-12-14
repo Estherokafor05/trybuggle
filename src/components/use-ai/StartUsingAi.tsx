@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CopyButton } from "@/components/CopyButton";
 import type { SetupHelpResponse } from "@/app/api/setup-help/route";
 import { starterPlans, type Situation } from "@/content/use-ai";
 
@@ -74,7 +75,7 @@ export function StartUsingAi({ initial }: { initial: Situation | null }) {
               <h3 className="font-bold">Try this first prompt</h3>
               <p className="mt-1 text-sm text-muted">Replace the parts in [brackets] with your own details.</p>
               <p className="mt-3 rounded-xl border border-line bg-white p-4 leading-relaxed">{plan.firstPrompt}</p>
-              <CopyButton text={plan.firstPrompt} />
+              <CopyButton text={plan.firstPrompt} label="Copy prompt" copiedLabel="Copied ✓" className="mt-3 inline-flex min-h-11 items-center rounded-full border border-navy/25 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-lavender" />
             </div>
           </section>
 
@@ -82,27 +83,6 @@ export function StartUsingAi({ initial }: { initial: Situation | null }) {
         </>
       )}
     </>
-  );
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      className="mt-3 inline-flex min-h-11 items-center rounded-full border border-navy/25 bg-white px-5 py-2.5 text-sm font-semibold text-navy hover:bg-lavender"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(text);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2500);
-        } catch {
-          setCopied(false);
-        }
-      }}
-    >
-      <span aria-live="polite">{copied ? "Copied ✓" : "Copy prompt"}</span>
-    </button>
   );
 }
 

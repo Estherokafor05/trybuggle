@@ -1510,39 +1510,28 @@ test("Episode 2.1's film asks its approved question at 1:15", async ({ page, con
   await expect(dialog.getByText("✓ Right.")).toBeVisible();
 });
 
-test("AI for Testers page shows the programme and saves early-access sign-ups", async ({ browser }) => {
-  const email = `qa-waitlist-${randomUUID()}@example.com`;
-  const sql = postgres(localDatabaseUrl(), { max: 1 });
-  try {
-    for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
-      const context = await browser.newContext({ viewport });
-      const page = await context.newPage();
-      // Reached from the "choose a path" list.
-      await page.goto("/curriculum");
-      await page.getByRole("link", { name: "AI for Testers" }).click();
-      await expect(page).toHaveURL(/\/testers$/);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("You don't need Python to build with AI.");
-      await expect(page.getByRole("heading", { name: "Using AI and testing AI are two different jobs." })).toBeVisible();
-      await expect(page.locator("#curriculum ol > li")).toHaveCount(6);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      const consent = page.getByRole("button", { name: "No thanks" });
-      if (await consent.isVisible().catch(() => false)) await consent.click();
-      await page.waitForTimeout(600);
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+test("AI for Testers is in the Deep Dive, and the old /testers page leads there", async ({ browser }) => {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    // Reached from the "choose a path" list.
+    await page.goto("/curriculum");
+    await page.getByRole("link", { name: "AI for Testers" }).click();
+    await expect(page).toHaveURL(/\/deep-dive#ai-for-testers$/);
+    const card = page.locator("#ai-for-testers");
+    await expect(card.getByRole("heading", { name: "AI for Testers" })).toBeVisible();
+    await card.getByText("What's inside").click();
+    await expect(card.locator("ol > li")).toHaveCount(7);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const consent = page.getByRole("button", { name: "No thanks" });
+    if (await consent.isVisible().catch(() => false)) await consent.click();
+    await page.waitForTimeout(600);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-      await page.getByRole("link", { name: "Get early access" }).click();
-      await page.getByLabel("Email").fill(email.toUpperCase());
-      await page.getByLabel("Where you're starting from").selectOption("QA lead or manager");
-      await page.getByRole("button", { name: "Get early access" }).click();
-      await expect(page.getByText("You're on the list.")).toBeVisible();
-      await context.close();
-    }
-    // Stored once, lower-cased; signing up again only updated the row.
-    const rows = await sql`SELECT role FROM waitlist_signups WHERE list='ai-for-testers' AND email=${email}`;
-    expect(rows).toEqual([{ role: "QA lead or manager" }]);
-  } finally {
-    await sql`DELETE FROM waitlist_signups WHERE email=${email}`;
-    await sql.end();
+    // Old links to the early-access page land on the course card.
+    await page.goto("/testers");
+    await expect(page).toHaveURL(/\/deep-dive#ai-for-testers$/);
+    await context.close();
   }
 });
 
@@ -2293,6 +2282,46 @@ test("lesson builder: two ways to learn, with steps and the new blocks, taken on
   }
 });
 
+test("lesson builder: uploading a video file ticks \"A video file I upload\" and saves", async ({ browser }) => {
+  needsOrgs();
+  const sql = postgres(localDatabaseUrl(), { max: 1 });
+  const slug = `qa-video-${randomUUID().slice(0, 8)}`;
+  const mp4 = { name: "clip.mp4", mimeType: "video/mp4", buffer: Buffer.from([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x69, 0x73, 0x6f, 0x6d]) };
+  try {
+    const owner = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const ownerId = await signIn(owner);
+    const [org] = await sql`INSERT INTO organisations(slug, name, plan, seats, status, created_by)
+      VALUES(${slug}, ${"QA Video " + slug}, 'platform', 3, 'test', ${ownerId}) RETURNING id`;
+    await sql`INSERT INTO organisation_members(org_id, user_id, role) VALUES(${org.id}, ${ownerId}, 'owner')`;
+    const page = await owner.newPage();
+    await page.goto(`/org/${slug}/courses`);
+    await page.getByLabel("Course title").fill("Video upload");
+    await page.getByRole("button", { name: "Create course" }).click();
+    await expect(page.getByText(/Course created/)).toBeVisible();
+    await page.getByLabel("New lesson title").fill("A clip");
+    await page.getByRole("button", { name: "+ Add lesson" }).click();
+    await expect(page.getByText(/Lesson added/)).toBeVisible();
+
+    await page.getByRole("form", { name: "Add to Watch and listen" }).getByRole("button", { name: /^Video/ }).click();
+    await expect(page.getByText("Block added.")).toBeVisible();
+    const video = page.getByRole("listitem", { name: "Block 1: Video" });
+    // A new video block starts on the link option.
+    await expect(video.getByLabel("A YouTube or Vimeo link")).toBeChecked();
+    await video.getByLabel("Choose a file for Video file").setInputFiles(mp4);
+    await expect(video.getByLabel("A video file I upload")).toBeChecked();
+    await expect(video.getByText("All changes saved")).toBeVisible();
+    await expect(video.getByRole("alert")).toHaveCount(0);
+    // It stays an upload after a reload.
+    await page.reload();
+    await expect(page.getByRole("listitem", { name: "Block 1: Video" }).getByLabel("A video file I upload")).toBeChecked();
+    await owner.close();
+  } finally {
+    await sql`DELETE FROM courses WHERE organization_id IN (SELECT id::text FROM organisations WHERE slug = ${slug})`;
+    await sql`DELETE FROM organisations WHERE slug = ${slug}`;
+    await sql.end();
+  }
+});
+
 test("the header shows the learner's short name and photo; photos can be added and removed in settings", async ({ browser }) => {
   for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const context = await browser.newContext({ viewport });
@@ -2415,7 +2444,7 @@ test("dark mode: follows the device, can be switched and saved, and the main pag
   await context.close();
 });
 
-test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
+test("Deep Dive: What is AI is open without the Essentials, Chapter 1 is free, a test purchase opens the rest, then a certificate", async ({ browser }) => {
   test.setTimeout(120_000);
   const sql = postgres(localDatabaseUrl(), { max: 1 });
   const slug = `what-is-ai-${randomUUID().slice(0, 6)}`;
@@ -2434,30 +2463,18 @@ test("Deep Dive: What is AI opens after the Essentials, Chapter 1 is free, a tes
     }
 
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const id = await signIn(context);
+    await signIn(context);
     const page = await context.newPage();
 
-    // Before the Essentials: locked, and the page says what to do.
+    // No Essentials needed: "What is AI" opens straight from the Deep Dive.
     await page.goto("/deep-dive");
     await expect(page.getByRole("heading", { name: "The Deep Dive", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Start here/ })).toBeVisible();
-    await expect(page.getByRole("article").getByText("After the Essentials")).toBeVisible();
+    await expect(page.getByText("After the Essentials")).toHaveCount(0);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByRole("link", { name: /See what's inside/ }).click();
-    await expect(page.getByRole("heading", { name: /Finish the Essentials first/ })).toBeVisible();
+    await page.getByRole("link", { name: /Open course\s?: What is AI/ }).click();
 
-    // Finish the Essentials (results put straight into the test database).
-    for (const lessonSlug of Object.keys(assessmentBank)) {
-      await sql`INSERT INTO learning_lessons(slug, title) VALUES(${lessonSlug}, ${lessonSlug}) ON CONFLICT DO NOTHING`;
-      await sql`INSERT INTO assessment_attempts(id, learner_id, lesson_slug, assessment_version, submission_key, answers, correct_count, question_count, feedback, pass_percent)
-        VALUES(${randomUUID()}, ${id}, ${lessonSlug}, 1, ${randomUUID()}, '{}', 5, 5, '[]', 70)`;
-    }
-    for (const moduleSlug of Object.keys(moduleAssessmentBank))
-      await sql`INSERT INTO module_assessment_attempts(id, learner_id, module_slug, assessment_version, submission_key, answers, question_count, correct_count, feedback, pass_percent)
-        VALUES(${randomUUID()}, ${id}, ${moduleSlug}, 1, ${randomUUID()}, '{}', 5, 5, '[]', 70)`;
-
-    // Now it opens: Chapter 1 is free, Chapter 2 is paid.
-    await page.reload();
+    // Chapter 1 is free, Chapter 2 is paid.
     await expect(page.getByRole("heading", { name: /Unlock the whole course/ })).toBeVisible();
     await expect(page.getByText("The first chapter is free.", { exact: false })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Chapter 1: How AI learns" })).toBeVisible();

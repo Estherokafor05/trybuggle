@@ -46,7 +46,7 @@ export async function courseForLearner(slug: string, user: string | null) {
     : null;
   const [sections, items] = await Promise.all([
     sql`SELECT id, title FROM course_sections WHERE course_id = ${c.id} ORDER BY position`,
-    sql`SELECT i.id, i.section_id, i.slug, i.title, i.summary, i.estimated_minutes, i.layout, a.id AS assessment_id,
+    sql`SELECT i.id, i.section_id, i.slug, i.title, i.summary, i.estimated_minutes, i.layout, i.computer_only, a.id AS assessment_id,
           (SELECT count(*) FROM assessment_questions q WHERE q.assessment_id = a.id)::int AS questions,
           EXISTS (SELECT 1 FROM content_blocks k WHERE k.item_id = i.id) AS has_blocks,
           (EXISTS (SELECT 1 FROM builder_completions d WHERE d.item_id = i.id AND d.learner_id = ${user ?? ""})
@@ -74,6 +74,7 @@ export async function courseForLearner(slug: string, user: string | null) {
         summary: i.summary as string,
         minutes: i.estimated_minutes as number,
         layout: i.layout as "one" | "two",
+        computerOnly: Boolean(i.computer_only),
         assessmentId: (i.questions as number) > 0 ? (i.assessment_id as string) : null,
         state,
       };

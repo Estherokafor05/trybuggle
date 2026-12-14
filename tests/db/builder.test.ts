@@ -211,6 +211,22 @@ describe("learning a builder course", () => {
     assert.ok((await learn.visibleCourses(null)).some((c) => c.slug === course.slug));
   });
 
+  test("a lesson can need a computer, and learners see that in the outline", async () => {
+    const learner = await person();
+    const course = await publishedCourse("Hands-on course");
+    const details = { title: "What to do next", summary: "", minutes: 10 };
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, false);
+    ok(await builder.updateItem(admin, course.second, { ...details, computerOnly: true }));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, true);
+    // Saving without the setting (an older form) leaves it as it was.
+    ok(await builder.updateItem(admin, course.second, details));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, true);
+    const view = (await learn.courseForLearner(course.slug, learner)) as Exclude<Awaited<ReturnType<typeof learn.courseForLearner>>, null | { signInNeeded: true }>;
+    assert.deepEqual(view.lessons.map((l) => l.computerOnly), [false, true]);
+    ok(await builder.updateItem(admin, course.second, { ...details, computerOnly: false }));
+    assert.equal((await builder.lessonFor(admin, course.second))!.computerOnly, false);
+  });
+
   test("lessons open one at a time: a check to pass, or mark as done", async () => {
     const learner = await person();
     const course = await publishedCourse("In order course");
@@ -381,6 +397,9 @@ describe("lesson builder, version 2", () => {
     // An audio file can't stand in for a video.
     const video = ok(await builder.addBlock(admin, item, "video"));
     assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "upload", mediaId: id }))), /didn't finish uploading/);
+    // With a file and no link, the video counts as uploaded even if the link
+    // option is still ticked; the file is checked the same way.
+    assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: id }))), /didn't finish uploading/);
     // Files from another course can't be used either.
     const other = await lesson("Another");
     const foreign = ok(await builder.addBlock(admin, other.item, "audio"));
@@ -388,6 +407,22 @@ describe("lesson builder, version 2", () => {
     const file = (await media.mediaFile(id))!;
     assert.equal(file.type, "audio/mpeg");
     assert.deepEqual([...((await media.mediaBytes(id, 1, 2)) ?? [])], [0x44, 0x33]);
+  });
+
+  test("a video with an uploaded file and no link saves as an upload, whichever option is ticked", async () => {
+    const { course, item } = await lesson("Upload choice");
+    const start = (await media.startUpload(course, { name: "clip.mp4", type: "video/mp4", size: 8, want: "video" })) as { id: string };
+    ok(await media.storeDirect(start.id, new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70])));
+    const video = ok(await builder.addBlock(admin, item, "video"));
+    ok(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: start.id, title: "Clip" })));
+    const saved = (await builder.lessonFor(admin, item))!.blocks[0].data;
+    assert.equal(saved.source, "upload");
+    assert.equal(saved.mediaId, start.id);
+    // A link still wins when there is one.
+    ok(await builder.updateBlock(admin, video.id, form({ source: "link", url: "https://youtu.be/dQw4w9WgXcQ", mediaId: start.id, title: "Clip" })));
+    assert.equal((await builder.lessonFor(admin, item))!.blocks[0].data.source, "link");
+    // No file and no link is still an error.
+    assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: "" }))), /YouTube or Vimeo/);
   });
 
   test("a narrated story keeps its scenes; files no block uses any more are deleted, shared ones are kept", async () => {
@@ -546,6 +581,39 @@ describe("two ways to learn", () => {
     const parts = spotParts(byId.get(spot.id)!.data.text);
     assert.deepEqual(parts.map((p) => p.kind), ["text", "mistake", "text", "mistake"]);
     assert.deepEqual(parts[1], { kind: "mistake", text: "It was built in 1999.", why: "It was finished in 1889." });
+  });
+
+  test("Code and Terminal commands keep code as typed", async () => {
+    const { item } = await lesson("Code blocks");
+    const add = async (kind: string, fields: Record<string, string>) => {
+      const { id } = ok(await builder.addBlock(admin, item, kind));
+      return { id, out: await builder.updateBlock(admin, id, form(fields)) };
+    };
+    assert.match(err((await add("code", { code: "  \n\n " })).out), /Paste the code/);
+    assert.match(err((await add("code", { code: Array(201).fill("x").join("\n") })).out), /up to 200 lines/);
+    const code = await add("code", {
+      title: "tests/login.spec.ts",
+      language: "TypeScript",
+      code: "\r\n\ntest('log in', async ({ page }) => {\r\n\tawait page.goto('/');   \r\n\r\n  await expect(page).toHaveTitle(/Shop/);\r\n});\n\n",
+    });
+    ok(code.out);
+
+    assert.match(err((await add("terminal", { commands: "" })).out), /commands to type/);
+    assert.match(err((await add("terminal", { commands: "$ npx playwright test" })).out), /Leave out the \$/);
+    const term = await add("terminal", { commands: "npm init playwright@latest\n\n  npx playwright test  ", output: "  3 passed (4.2s)\n" });
+    ok(term.out);
+
+    const l = (await builder.lessonFor(admin, item))!;
+    const byId = new Map(l.blocks.map((b) => [b.id, b]));
+    const c = byId.get(code.id)!;
+    assert.equal(c.type, "code");
+    // Indentation inside stays; tabs become two spaces; trailing spaces and outer blank lines go.
+    assert.equal(c.data.code, "test('log in', async ({ page }) => {\n  await page.goto('/');\n\n  await expect(page).toHaveTitle(/Shop/);\n});");
+    assert.deepEqual([c.data.title, c.data.language], ["tests/login.spec.ts", "TypeScript"]);
+    const t = byId.get(term.id)!;
+    assert.equal(t.type, "terminal");
+    assert.equal(t.data.commands, "npm init playwright@latest\nnpx playwright test");
+    assert.equal(t.data.output, "  3 passed (4.2s)");
   });
 
   test("Explore a picture needs a picture from this course, described, with named points", async () => {

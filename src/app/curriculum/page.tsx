@@ -27,7 +27,7 @@ const PATHS: { name: string; note: string; href?: string; status?: string }[] = 
   { name: "Sales and Customer Service", note: "Replies, follow-ups and complaints" },
   { name: "Nurses", note: "Handovers, families and safe care" },
   { name: "Teachers", note: "Lesson plans, feedback and fair marking" },
-  { name: "AI for Testers", note: "Agents for QA work, and how to test AI features", href: "/testers", status: "Early access" },
+  { name: "AI for Testers", note: "Agents for QA work, and how to test AI features", href: "/deep-dive#ai-for-testers", status: "Deep Dive · coming soon" },
 ];
 
 const TRACK_COLOURS: Record<Track, string> = {

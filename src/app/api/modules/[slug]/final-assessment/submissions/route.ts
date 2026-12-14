@@ -10,7 +10,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const { slug } = await params;
   const ref = finalCheck(slug);
   if (!ref) return Response.json({ error: "Assessment not found" }, { status: 404 });
-  const learner = await assessmentLearner({ create: false });
+  const learner = await assessmentLearner();
   if (!learner)
     return Response.json({ error: "Please sign in again before submitting." }, { status: 401 });
   let body: unknown;

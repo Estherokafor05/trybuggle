@@ -45,7 +45,7 @@ function NextCard({ next, name }: { next: NextStep; name: string }) {
                 secondary: { label: "See what's coming", href: "/curriculum" },
               }
           : next.kind === "certificate"
-            ? { mood: "cheer", title: `You finished the Essentials${hi}!`, text: "Get your Essentials certificate. It also opens the Deep Dive.", cta: "Get my certificate" }
+            ? { mood: "cheer", title: `You finished the Essentials${hi}!`, text: "Get your Essentials certificate, then go further in the Deep Dive.", cta: "Get my certificate" }
             : next.kind === "foundation"
               ? { mood: "cheer", title: `On to the Deep Dive${hi}`, text: `"${next.title}" comes next. Its first chapter is free.`, cta: `Open ${next.title}` }
               : { mood: "cheer", title: `Look how far you've come${hi}`, text: "Pick your next AI course in the Deep Dive.", cta: "Explore the Deep Dive" };
@@ -205,7 +205,7 @@ function Journey({ data, signedIn }: { data: Welcome; signedIn: boolean }) {
                       Open now →
                     </Link>
                   )
-                  : "🔒 Opens after the Essentials"}
+                  : "🔒 Not open yet"}
           </p>
         </Stage>
         <Stage step={3} title="More AI courses" tag="Paid" tone="bg-blush" certificate="A certificate for each course">

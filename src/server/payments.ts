@@ -125,7 +125,7 @@ export async function simulatePlan(org: Organisation, input: { plan: unknown; se
 const statusFrom = (s: Stripe.Subscription.Status): Organisation["status"] =>
   s === "active" || s === "trialing" ? "active" : s === "past_due" || s === "unpaid" || s === "incomplete" ? "past_due" : "cancelled";
 
-function periodEnd(subscription: Stripe.Subscription) {
+export function periodEnd(subscription: Stripe.Subscription) {
   const fromItem = (subscription.items?.data?.[0] as { current_period_end?: number } | undefined)?.current_period_end;
   const fromSub = (subscription as unknown as { current_period_end?: number }).current_period_end;
   const seconds = fromItem ?? fromSub;

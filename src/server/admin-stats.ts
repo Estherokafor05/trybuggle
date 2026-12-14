@@ -82,7 +82,6 @@ export async function overviewCharts() {
   };
 }
 
-export type OverviewCharts = Awaited<ReturnType<typeof overviewCharts>>;
 
 /** Percentage change, or null when there's nothing to compare with. */
 export function change(now: number, before: number) {
