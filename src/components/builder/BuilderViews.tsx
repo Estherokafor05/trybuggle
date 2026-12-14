@@ -1930,6 +1930,7 @@ function BlockFields({
             want="video"
             name="mediaId"
             value={data.mediaId ?? ""}
+            selects={{ name: "source", value: "upload" }}
             label="Video file"
             hint="MP4 or WebM. 720p keeps files small."
           />

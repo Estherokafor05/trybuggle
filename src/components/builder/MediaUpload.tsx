@@ -76,6 +76,7 @@ export function MediaUpload({
   onChange,
   record = false,
   alt = "",
+  selects,
 }: {
   actor: string;
   course: string;
@@ -88,6 +89,8 @@ export function MediaUpload({
   onChange?: (id: string) => void;
   record?: boolean;
   alt?: string;
+  /** A radio button in the same form to tick once a file is uploaded, like "A video file I upload". */
+  selects?: { name: string; value: string };
 }) {
   const [value, setValue] = useState(initial);
   const [progress, setProgress] = useState<number | null>(null);
@@ -122,8 +125,14 @@ export function MediaUpload({
     setProgress(0);
     const out = await uploadFile(file, { actor, course, want }, setProgress);
     setProgress(null);
-    if ("error" in out) setError(out.error ?? "The upload didn't finish. Try again.");
-    else set(out.id!);
+    if ("error" in out) return setError(out.error ?? "The upload didn't finish. Try again.");
+    if (selects) {
+      const radio = hidden.current?.form?.querySelector<HTMLInputElement>(
+        `input[type="radio"][name="${selects.name}"][value="${selects.value}"]`,
+      );
+      if (radio) radio.checked = true;
+    }
+    set(out.id!);
   }
 
   async function startRecording() {

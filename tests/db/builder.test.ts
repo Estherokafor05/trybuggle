@@ -397,6 +397,9 @@ describe("lesson builder, version 2", () => {
     // An audio file can't stand in for a video.
     const video = ok(await builder.addBlock(admin, item, "video"));
     assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "upload", mediaId: id }))), /didn't finish uploading/);
+    // With a file and no link, the video counts as uploaded even if the link
+    // option is still ticked; the file is checked the same way.
+    assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: id }))), /didn't finish uploading/);
     // Files from another course can't be used either.
     const other = await lesson("Another");
     const foreign = ok(await builder.addBlock(admin, other.item, "audio"));
@@ -404,6 +407,22 @@ describe("lesson builder, version 2", () => {
     const file = (await media.mediaFile(id))!;
     assert.equal(file.type, "audio/mpeg");
     assert.deepEqual([...((await media.mediaBytes(id, 1, 2)) ?? [])], [0x44, 0x33]);
+  });
+
+  test("a video with an uploaded file and no link saves as an upload, whichever option is ticked", async () => {
+    const { course, item } = await lesson("Upload choice");
+    const start = (await media.startUpload(course, { name: "clip.mp4", type: "video/mp4", size: 8, want: "video" })) as { id: string };
+    ok(await media.storeDirect(start.id, new Uint8Array([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70])));
+    const video = ok(await builder.addBlock(admin, item, "video"));
+    ok(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: start.id, title: "Clip" })));
+    const saved = (await builder.lessonFor(admin, item))!.blocks[0].data;
+    assert.equal(saved.source, "upload");
+    assert.equal(saved.mediaId, start.id);
+    // A link still wins when there is one.
+    ok(await builder.updateBlock(admin, video.id, form({ source: "link", url: "https://youtu.be/dQw4w9WgXcQ", mediaId: start.id, title: "Clip" })));
+    assert.equal((await builder.lessonFor(admin, item))!.blocks[0].data.source, "link");
+    // No file and no link is still an error.
+    assert.match(err(await builder.updateBlock(admin, video.id, form({ source: "link", url: "", mediaId: "" }))), /YouTube or Vimeo/);
   });
 
   test("a narrated story keeps its scenes; files no block uses any more are deleted, shared ones are kept", async () => {

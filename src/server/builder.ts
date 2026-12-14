@@ -638,7 +638,10 @@ export async function updateBlock(b: Builder, blockId: string, form: FormData): 
     const title = oneLine(form.get("title"), 160) || "Video";
     const extra = { title, caption: oneLine(form.get("caption"), 300), transcript: clean(form.get("transcript"), 20000) };
     const mediaId = oneLine(form.get("mediaId"), 40);
-    if (form.get("source") === "upload") {
+    // An uploaded file with no link counts as "A video file I upload", even if
+    // the link option is still ticked.
+    const uploaded = form.get("source") === "upload" || (Boolean(mediaId) && !oneLine(form.get("url"), 400));
+    if (uploaded) {
       if (!mediaId) return { error: "Upload a video file, or choose \"YouTube or Vimeo link\"." };
       data = { source: "upload", mediaId, ...extra };
       media.push({ id: mediaId, kind: "video" });
