@@ -105,7 +105,8 @@ export async function syncPlaybook(learner: string, changes: PlaybookRecord[]): 
         touched.add(change.kind);
       }
       for (const kind of touched) {
-        const [{ n }] = await tx`SELECT count(*)::int AS n FROM ${tx(KINDS[kind].table)} WHERE learner_id = ${learner} AND deleted_at IS NULL`;
+        const [{ n }] =
+          await tx`SELECT count(*)::int AS n FROM ${tx(KINDS[kind].table)} WHERE learner_id = ${learner} AND deleted_at IS NULL`;
         if (n > KINDS[kind].limit) throw new TooMany(kind);
       }
       return { ok: true } as const;
@@ -129,7 +130,9 @@ export async function completeStep(learner: string, n: number): Promise<Complete
   return db().begin(async (tx) => {
     await lock(tx, learner);
     await start(tx, learner);
-    const done = (await tx`SELECT step FROM playbook_step_progress WHERE learner_id = ${learner}`).map((s) => Number(s.step));
+    const done = (await tx`SELECT step FROM playbook_step_progress WHERE learner_id = ${learner}`).map((s) =>
+      Number(s.step),
+    );
     if (!isOpen(n, done)) return { error: "locked" } as const;
     if (!done.includes(n)) {
       const records: PlaybookRecord[] = [];
@@ -143,6 +146,22 @@ export async function completeStep(learner: string, n: number): Promise<Complete
       done.push(n);
     }
     return { ok: true, completed: done.sort((a, b) => a - b) } as const;
+  });
+}
+
+/** Start another review without clearing the learner’s work or prior measurements. */
+export async function nextCycle(learner: string, expected: number) {
+  return db().begin(async (tx) => {
+    await lock(tx, learner);
+    const [current] = await tx`SELECT max(number) AS cycle FROM playbook_cycles WHERE learner_id=${learner}`;
+    if (current.cycle !== expected || expected >= 100) return false;
+    const removed = await tx`DELETE FROM playbook_step_progress WHERE learner_id=${learner} AND step=9 RETURNING step`;
+    if (!removed.length) return false;
+    await tx`UPDATE playbook_cycles SET completed_at=now() WHERE learner_id=${learner} AND number=${expected}`;
+    await tx`INSERT INTO playbook_cycles(learner_id,number) VALUES(${learner},${expected + 1})`;
+    await tx`INSERT INTO playbook_answers(learner_id,id,value,updated_at)
+     VALUES(${learner},${"start." + (expected + 1)},to_jsonb(current_date::text),now()) ON CONFLICT DO NOTHING`;
+    return true;
   });
 }
 

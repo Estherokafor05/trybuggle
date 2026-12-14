@@ -13,7 +13,14 @@ const DEBOUNCE = 800;
 const RETRY = 15_000;
 const BATCH = 100;
 
-type Saved = { v: number; seq: number; records: Record<string, PlaybookRecord>; pending: Record<string, PlaybookRecord>; completed: number[]; cycle: number };
+type Saved = {
+  v: number;
+  seq: number;
+  records: Record<string, PlaybookRecord>;
+  pending: Record<string, PlaybookRecord>;
+  completed: number[];
+  cycle: number;
+};
 export type SaveStatus = "saved" | "saving" | "offline" | "failed";
 
 type Playbook = {
@@ -21,11 +28,13 @@ type Playbook = {
   status: SaveStatus;
   /** True once the device copy has been read (and, when online, refreshed). */
   ready: boolean;
+  offlineKey: string;
   answer: (key: string) => Value | undefined;
   setAnswer: (key: string, value: Value) => void;
   row: (kind: Kind, id: string) => Data | undefined;
   updateRow: (kind: Kind, id: string, changes: Data) => void;
   removeRow: (kind: Kind, id: string) => void;
+  restart: () => Promise<boolean>;
   completeStep: (n: number) => Promise<{ ok: true } | { error: string; missing?: string[] }>;
 };
 
@@ -62,7 +71,11 @@ export function PlaybookProvider({
   const storageKey = `${PLAYBOOK_STORAGE_PREFIX}${user}`;
   const saved = useRef<Saved>(empty(completed));
   // What the screen shows: a copy of the saved playbook, replaced on every change.
-  const [snap, setSnap] = useState<Pick<Saved, "records" | "completed" | "cycle">>(() => ({ records: {}, completed, cycle: 1 }));
+  const [snap, setSnap] = useState<Pick<Saved, "records" | "completed" | "cycle">>(() => ({
+    records: {},
+    completed,
+    cycle: 1,
+  }));
   const [status, setStatus] = useState<SaveStatus>("saved");
   const [ready, setReady] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -170,6 +183,7 @@ export function PlaybookProvider({
       window.removeEventListener("online", online);
       document.removeEventListener("visibilitychange", hidden);
       clearTimeout(timer.current);
+      if (Object.keys(saved.current.pending).length) void flush();
     };
     // Runs once per learner; completed and accountName are starting values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,6 +197,7 @@ export function PlaybookProvider({
       state,
       status,
       ready,
+      offlineKey: storageKey + ".offline",
       answer: (key) => s.records[recordKey("answers", key)]?.data.value ?? undefined,
       setAnswer: (key, v) => put({ kind: "answers", id: key, updatedAt: now(), data: { value: v } }),
       row: (kind, id) => {
@@ -195,6 +210,16 @@ export function PlaybookProvider({
         put({ kind, id, updatedAt: now(), data: { ...(before && !before.deleted ? before.data : {}), ...changes } });
       },
       removeRow: (kind, id) => put({ kind, id, updatedAt: now(), deleted: true, data: {} }),
+      restart: async () => {
+        if (!(await flush())) return false;
+        const response = await fetch("/api/playbook/cycle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cycle: s.cycle }),
+        });
+        await pull();
+        return response.ok;
+      },
       completeStep: async (n) => {
         if (!(await flush())) return { error: "offline" };
         const res = await fetch(`/api/playbook/steps/${n}/complete`, { method: "POST", credentials: "same-origin" });
@@ -205,7 +230,7 @@ export function PlaybookProvider({
         return { ok: true };
       },
     };
-  }, [snap, status, ready, put, flush, commit]);
+  }, [snap, status, ready, put, flush, commit, pull, storageKey]);
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

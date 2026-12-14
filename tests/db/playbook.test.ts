@@ -6,7 +6,18 @@ import { after, before, test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import { parseRecord, type PlaybookRecord } from "../../src/lib/playbook/schema";
-import { baselineId, coreTopics, isOpen, keys, nextStep, positioningStatement, priorities, searchCheckId, stateFrom, stepTwoKeys } from "../../src/lib/playbook/rules";
+import {
+  baselineId,
+  coreTopics,
+  isOpen,
+  keys,
+  nextStep,
+  positioningStatement,
+  priorities,
+  searchCheckId,
+  stateFrom,
+  stepTwoKeys,
+} from "../../src/lib/playbook/rules";
 
 const migrations = new URL("../../migrations/", import.meta.url);
 const port = 60000 + Math.floor(Math.random() * 900);
@@ -34,13 +45,21 @@ after(async () => {
 
 async function person() {
   const id = randomUUID();
-  await db.query(`INSERT INTO auth_user(id, name, email, "emailVerified") VALUES($1, 'Ada Test', $2, true)`, [id, `${id}@example.com`]);
+  await db.query(`INSERT INTO auth_user(id, name, email, "emailVerified") VALUES($1, 'Ada Test', $2, true)`, [
+    id,
+    `${id}@example.com`,
+  ]);
   await db.query(`INSERT INTO learners(id) VALUES($1)`, [id]);
   return id;
 }
 let clock = Date.parse("2026-12-01T09:00:00Z");
 const at = () => new Date((clock += 1000)).toISOString();
-const rec = (kind: PlaybookRecord["kind"], id: string, data: PlaybookRecord["data"], extra: Partial<PlaybookRecord> = {}): PlaybookRecord => ({
+const rec = (
+  kind: PlaybookRecord["kind"],
+  id: string,
+  data: PlaybookRecord["data"],
+  extra: Partial<PlaybookRecord> = {},
+): PlaybookRecord => ({
   kind,
   id,
   updatedAt: at(),
@@ -59,7 +78,14 @@ function stepOne(): PlaybookRecord[] {
       rec("self_scores", baselineId(area), { cycle: 1, day: 0, area, score: (i % 5) + 1, notes: null }),
     ),
     ...["google", "linkedin", "chatgpt", "perplexity"].map((tool) =>
-      rec("ai_checks", searchCheckId(tool), { cycle: 1, step: 1, tool, prompt: "who_is", answer: "Not much", accuracy: "partly" }),
+      rec("ai_checks", searchCheckId(tool), {
+        cycle: 1,
+        step: 1,
+        tool,
+        prompt: "who_is",
+        answer: "Not much",
+        accuracy: "partly",
+      }),
     ),
   ];
 }
@@ -99,7 +125,13 @@ test("a new playbook starts empty, in cycle 1, with only Step 1 open", async () 
 test("changes save, load back, and a device can ask for only what changed", async () => {
   const me = await person();
   const first = await playbook.loadPlaybook(me);
-  assert.deepEqual(await playbook.syncPlaybook(me, [rec("answers", keys.name, { value: "Ada" }), rec("contacts", "c1", { name: "Grace", group: "champions", last_contact_on: "2026-11-30", next_action: null })]), { ok: true });
+  assert.deepEqual(
+    await playbook.syncPlaybook(me, [
+      rec("answers", keys.name, { value: "Ada" }),
+      rec("contacts", "c1", { name: "Grace", group: "champions", last_contact_on: "2026-11-30", next_action: null }),
+    ]),
+    { ok: true },
+  );
   const all = await playbook.loadPlaybook(me);
   assert.equal(all.records.length, 2);
   const contact = all.records.find((r) => r.kind === "contacts")!;
@@ -108,14 +140,21 @@ test("changes save, load back, and a device can ask for only what changed", asyn
   assert.equal(changed.records.length, 2, "both are newer than the first load");
   await playbook.syncPlaybook(me, [rec("answers", keys.role, { value: "QA lead" })]);
   const later = await playbook.loadPlaybook(me, all.seq);
-  assert.deepEqual(later.records.map((r) => r.id), [keys.role], "only the new change");
+  assert.deepEqual(
+    later.records.map((r) => r.id),
+    [keys.role],
+    "only the new change",
+  );
   assert.deepEqual((await playbook.loadPlaybook(me, later.seq)).records, [], "nothing new");
 });
 
 test("the latest change wins, even if an older one arrives after it", async () => {
   const me = await person();
   const newer = rec("answers", keys.city, { value: "Leeds" });
-  const older = { ...rec("answers", keys.city, { value: "York" }), updatedAt: new Date(Date.parse(newer.updatedAt) - 60_000).toISOString() };
+  const older = {
+    ...rec("answers", keys.city, { value: "York" }),
+    updatedAt: new Date(Date.parse(newer.updatedAt) - 60_000).toISOString(),
+  };
   await playbook.syncPlaybook(me, [newer]);
   await playbook.syncPlaybook(me, [older]);
   const { records } = await playbook.loadPlaybook(me);
@@ -124,7 +163,9 @@ test("the latest change wins, even if an older one arrives after it", async () =
 
 test("a deletion blanks the row and reaches other devices", async () => {
   const me = await person();
-  await playbook.syncPlaybook(me, [rec("ideas", "i1", { text: "Why I stopped chasing coverage", topic: 1, content_type: "point_of_view" })]);
+  await playbook.syncPlaybook(me, [
+    rec("ideas", "i1", { text: "Why I stopped chasing coverage", topic: 1, content_type: "point_of_view" }),
+  ]);
   const before = await playbook.loadPlaybook(me);
   await playbook.syncPlaybook(me, [rec("ideas", "i1", {}, { deleted: true })]);
   assert.deepEqual((await playbook.loadPlaybook(me)).records, [], "gone from a full load");
@@ -132,7 +173,8 @@ test("a deletion blanks the row and reaches other devices", async () => {
   assert.equal(changes.records.length, 1);
   assert.equal(changes.records[0].deleted, true);
   assert.equal(changes.records[0].data.text, null, "the words are not kept");
-  const [row] = (await db.query<{ text: string | null }>(`SELECT text FROM playbook_ideas WHERE learner_id = $1`, [me])).rows;
+  const [row] = (await db.query<{ text: string | null }>(`SELECT text FROM playbook_ideas WHERE learner_id = $1`, [me]))
+    .rows;
   assert.equal(row.text, null);
 });
 
@@ -148,9 +190,17 @@ test("nobody sees or changes another person's playbook", async () => {
 test("each list has a limit, and a batch over it saves nothing", async () => {
   const me = await person();
   const many = Array.from({ length: 51 }, (_, i) => rec("companies", `co${i}`, { company: `Company ${i}` }));
-  assert.deepEqual(await playbook.syncPlaybook(me, [rec("answers", keys.name, { value: "Ada" }), ...many]), { error: "tooMany", kind: "companies" });
+  assert.deepEqual(await playbook.syncPlaybook(me, [rec("answers", keys.name, { value: "Ada" }), ...many]), {
+    error: "tooMany",
+    kind: "companies",
+  });
   assert.deepEqual((await playbook.loadPlaybook(me)).records, [], "the whole batch was undone");
-  await assert.rejects(playbook.syncPlaybook(me, Array.from({ length: 201 }, (_, i) => rec("answers", `x.${i}`, { value: "x" }))));
+  await assert.rejects(
+    playbook.syncPlaybook(
+      me,
+      Array.from({ length: 201 }, (_, i) => rec("answers", `x.${i}`, { value: "x" })),
+    ),
+  );
 });
 
 test("steps finish in order, only when their 'Done when' rule is met", async () => {
@@ -161,7 +211,9 @@ test("steps finish in order, only when their 'Done when' rule is met", async () 
   assert.deepEqual(early.missing, ["search"]);
   await playbook.syncPlaybook(me, [rec("answers", keys.evidence, { value: "Google still lists my previous role." })]);
   assert.deepEqual(await playbook.completeStep(me, 1), { error: "notReady", missing: ["searchAnswer"] });
-  await playbook.syncPlaybook(me, [rec("answers", keys.report, { value: ["Old role", "linkedin", "Update headline", "proof", "Publish a case study"] })]);
+  await playbook.syncPlaybook(me, [
+    rec("answers", keys.report, { value: ["Old role", "linkedin", "Update headline", "proof", "Publish a case study"] }),
+  ]);
   assert.deepEqual(await playbook.completeStep(me, 1), { ok: true, completed: [1] });
   assert.deepEqual(await playbook.completeStep(me, 1), { ok: true, completed: [1] }, "finishing twice is harmless");
   assert.deepEqual((await playbook.loadPlaybook(me)).completed, [1]);
@@ -173,12 +225,15 @@ test("steps finish in order, only when their 'Done when' rule is met", async () 
     error: "notReady",
     missing: ["problem", "evidence", "advantage", "statement", "topics", "story"],
   });
-  await playbook.syncPlaybook(me, stepTwo().filter((r) => r.id !== stepTwoKeys.evidence(4) && r.id !== stepTwoKeys.blank("proof")));
+  await playbook.syncPlaybook(
+    me,
+    stepTwo().filter((r) => r.id !== stepTwoKeys.evidence(4) && r.id !== stepTwoKeys.blank("proof")),
+  );
   assert.deepEqual(await playbook.completeStep(me, 2), { error: "notReady", missing: ["evidence", "statement"] });
   await playbook.syncPlaybook(me, stepTwo());
   assert.deepEqual(await playbook.completeStep(me, 2), { ok: true, completed: [1, 2] });
   // Step 3 is open, but can't be finished until it's built.
-  assert.deepEqual(await playbook.completeStep(me, 3), { error: "notReady", missing: ["notBuilt"] });
+  assert.deepEqual(await playbook.completeStep(me, 3), { error: "notReady", missing: ["proofItem"] });
 });
 
 test("previously saved Day 0 scores are retained for existing learners", async () => {
@@ -198,14 +253,21 @@ test("previously saved Day 0 scores are retained for existing learners", async (
 
 test("the positioning statement and topics are built from Step 2's answers", () => {
   const state = stateFrom(stepTwo(), [1], 1);
-  assert.equal(positioningStatement(state), "I help fintech teams to release with confidence by risk-based testing. I have done this at two UK banks.");
+  assert.equal(
+    positioningStatement(state),
+    "I help fintech teams to release with confidence by risk-based testing. I have done this at two UK banks.",
+  );
   assert.deepEqual(coreTopics(state), ["Risk-based testing", "Testing payments", "AI in QA"]);
   assert.equal(positioningStatement(stateFrom(stepTwo().slice(0, 8), [1], 1)), null);
 });
 
 test("your priorities are your two lowest scores, once all 8 are scored", () => {
   const records = stepOne().filter((r) => r.kind === "self_scores");
-  assert.deepEqual(priorities(stateFrom(records, [], 1)), ["positioning", "content"], "both score 1: ties go to the area listed first");
+  assert.deepEqual(
+    priorities(stateFrom(records, [], 1)),
+    ["positioning", "content"],
+    "both score 1: ties go to the area listed first",
+  );
   assert.equal(priorities(stateFrom(records.slice(1), [], 1)), null);
   assert.equal(nextStep([1]), 2);
   assert.equal(nextStep([1, 2, 3, 4, 5, 6, 7, 8, 9]), null);
@@ -216,7 +278,13 @@ test("deleting an account deletes the playbook", async () => {
   await playbook.syncPlaybook(me, stepOne());
   await playbook.completeStep(me, 1);
   await accounts.deleteLearnerData(me);
-  for (const table of ["playbook_answers", "playbook_self_scores", "playbook_ai_checks", "playbook_step_progress", "playbook_cycles"]) {
+  for (const table of [
+    "playbook_answers",
+    "playbook_self_scores",
+    "playbook_ai_checks",
+    "playbook_step_progress",
+    "playbook_cycles",
+  ]) {
     const { rows } = await db.query(`SELECT 1 FROM ${table} WHERE learner_id = $1`, [me]);
     assert.equal(rows.length, 0, table);
   }
@@ -241,5 +309,59 @@ test("only well-formed changes are accepted", () => {
     { kind: "reminder_prefs", id: "whenever", updatedAt: good.updatedAt, data: { enabled: true } },
   ];
   for (const raw of bad) assert.equal(parseRecord(raw), null, JSON.stringify(raw));
-  assert.ok(parseRecord({ kind: "reminder_prefs", id: "posting", updatedAt: good.updatedAt, data: { enabled: true, time: "09:00" } }));
+  assert.ok(
+    parseRecord({
+      kind: "reminder_prefs",
+      id: "posting",
+      updatedAt: good.updatedAt,
+      data: { enabled: true, time: "09:00" },
+    }),
+  );
+});
+
+test("new cycles keep the prior measurements, require completion and reject stale requests", async () => {
+  const me = await person();
+  await playbook.syncPlaybook(me, [
+    rec("scorecard", "metric-1-0-profile_views", { cycle: 1, day: 0, measure: "profile_views", amount: 0 }),
+  ]);
+  assert.equal(await playbook.nextCycle(me, 1), false);
+  await db.query("INSERT INTO playbook_step_progress(learner_id, step) SELECT $1,generate_series(1,9)", [me]);
+  assert.equal(await playbook.nextCycle(me, 1), true);
+  assert.equal(await playbook.nextCycle(me, 1), false);
+  const loaded = await playbook.loadPlaybook(me, 0);
+  assert.equal(loaded.cycle, 2);
+  assert.equal(loaded.records.find((record) => record.kind === "scorecard")?.data.amount, 0);
+  assert.deepEqual(await playbook.completeStep(me, 9), { error: "notReady", missing: ["measure", "review"] });
+});
+test("exports require permission and exclude private projects, anonymised links and unapproved quotes", async () => {
+  const { pagesFor } = await import("../../src/lib/playbook/download");
+  const state = stateFrom(
+    [
+      rec("proof_items", "one", { title: "Secret", public: "no", in_portfolio: true }),
+      rec("proof_items", "two", { title: "Story", public: "anonymised", in_portfolio: true, links: ["Private URL"] }),
+      rec("proof_items", "three", { title: "Draft", public: "yes", in_portfolio: false }),
+      rec("endorsers", "quote", { status: "asked", quote: "Not approved" }),
+    ],
+    [],
+    1,
+  );
+  const pages = pagesFor(state, false, true);
+  assert.deepEqual(pages[1], ["Story"]);
+  assert.doesNotMatch(pages.flat().join(" "), /Private|Secret|Draft|Not approved/);
+});
+test("reminders use the publishing date, a second day and 30 and 90 day checkpoints", async () => {
+  const { nextDue } = await import("../../src/lib/playbook/plan");
+  assert.equal(nextDue("posting", "2026-12-15", "2026-12-14", "Wednesday"), "2026-12-16");
+  assert.equal(nextDue("check_in", "2026-12-14", "2026-12-14", ""), "2027-01-13");
+  assert.equal(nextDue("quarterly", "2026-12-14", "2026-12-14", ""), "2027-03-14");
+  const { validPushUrl, sendPlaybookReminders } = await import("../../src/server/playbook-reminders");
+  assert.equal(validPushUrl("https://fcm.googleapis.com/fcm/send/example"), true);
+  assert.equal(validPushUrl("https://fcm.googleapis.com.example.org/"), false);
+  const me = await person();
+  await playbook.syncPlaybook(me, [
+    rec("answers", "start.1", { value: "2026-12-14" }),
+    rec("reminder_prefs", "posting", { enabled: true }),
+  ]);
+  await db.query("INSERT INTO learner_preferences(learner_id,reminder_emails) VALUES ($1,false)", [me]);
+  assert.deepEqual(await sendPlaybookReminders("http://localhost", new Date("2026-12-14T09:00:00Z")), { sent: 0 });
 });
