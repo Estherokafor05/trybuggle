@@ -242,6 +242,7 @@ test("AI help shares only selected step inputs and saves reviewed edits", async 
   const generate = page.getByRole("button", { name: /Analyse my visibility|Draft my story and statement/ });
   const apply = page.getByRole("button", { name: "Use selected answers" });
   const panel = page.locator("#ai-help");
+  await expect(panel.getByText(/sends the answers listed here to Anthropic’s Claude/)).toBeVisible();
   await panel.getByText("Review what you’ll share").click();
   await expect(panel.getByText("Old role")).toBeVisible();
   expect(calls).toHaveLength(0);

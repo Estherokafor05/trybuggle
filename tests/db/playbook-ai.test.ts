@@ -41,18 +41,20 @@ test("only scores and recorded search findings are shared for the audit", () => 
   assert.ok(validInputs("position", { problem: "QA", result1: "Cut defects" }));
 });
 
-test("OpenAI receives an isolated structured request with no web tools", async (t) => {
+test("Claude receives an isolated structured request with no web tools", async (t) => {
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
-    assert.equal(url, "https://api.openai.com/v1/responses");
+    assert.equal(url, "https://api.anthropic.com/v1/messages");
     const request = JSON.parse(String(init.body));
     assert.equal(request.tools, undefined);
-    assert.equal(request.store, false);
-    assert.deepEqual(JSON.parse(request.input), audit);
-    assert.deepEqual(request.text.format.schema.properties.area1.enum, AREAS);
+    assert.equal(new Headers(init.headers).get("x-api-key"), "fake-secret");
+    assert.equal(new Headers(init.headers).get("anthropic-version"), "2023-06-01");
+    assert.equal(request.messages.length, 1);
+    assert.deepEqual(JSON.parse(request.messages[0].content), audit);
+    assert.deepEqual(request.output_config.format.schema.properties.area1.enum, AREAS);
     assert.ok(!JSON.stringify(request).includes("fake-secret"));
     return Response.json({
-      status: "completed",
-      output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(recommendations) }] }],
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: JSON.stringify(recommendations) }],
     });
   });
   assert.deepEqual(await suggest("audit", audit, "fake-secret"), recommendations);
@@ -63,4 +65,26 @@ test("reject duplicate or unknown recommendations, unexpected properties and inc
   assert.equal(parseDraft("audit", { ...recommendations, area2: "new" }), null);
   assert.equal(parseDraft("audit", { ...recommendations, extra: "ignore" }), null);
   assert.equal(parseDraft("position", { story: "only a story" }), null);
+});
+
+test("Claude drafts Step 2 from submitted evidence and rejects truncated replies", async (t) => {
+  const evidence = { problem: "Release quality", result1: "Cut incidents by 20%" };
+  const draft = {
+    audience: "teams", outcome: "reduce incidents", how: "testing changes", proof: "",
+    topic1: "Testing", topic2: "Quality", topic3: "Releases", story: "I cut incidents by 20%.",
+  };
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, "https://api.anthropic.com/v1/messages");
+    const request = JSON.parse(String(init.body));
+    assert.deepEqual(JSON.parse(request.messages[0].content), evidence);
+    assert.deepEqual(request.output_config.format.schema.required.sort(), Object.keys(draft).sort());
+    return Response.json({
+      stop_reason: ++calls === 1 ? "end_turn" : "max_tokens",
+      content: [{ type: "text", text: JSON.stringify(draft) }],
+    });
+  });
+  assert.deepEqual(await suggest("position", evidence, "fake-secret"), draft);
+  await assert.rejects(suggest("position", evidence, "fake-secret"), /No draft/);
+  assert.equal(calls, 2);
 });

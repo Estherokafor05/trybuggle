@@ -479,11 +479,11 @@ Track a few signals that show whether the right people are finding you, not vani
 - Optional AI help
 - Where could you improve?
 - Turn your results into a career story
-- OpenAI compares your pasted results with your eight scores, picks two areas to improve and explains what to try first.
+- Claude compares your pasted results with your eight scores, picks two areas to improve and explains what to try first.
 - Use your answers above to draft your positioning statement, three core topics and a 60-second story.
 - Paste at least one search result and score all eight areas first.
 - Add your problem and audience in 2.1 and at least one result in 2.2 first.
-- Generating a draft sends the answers listed here to OpenAI. Remove names and private details from your text first. You can finish this step without AI.
+- Generating a draft sends the answers listed here to Anthropic’s Claude. Remove names and private details from your text first. You can finish this step without AI.
 - Review what you’ll share
 - Writing your draft…
 - Review your draft

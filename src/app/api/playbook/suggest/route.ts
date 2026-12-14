@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   if ((task !== "audit" && task !== "position") || !validInputs(task, body.data)) return reply(400);
   try {
     if (task === "position" && !isOpen(2, await completedSteps(user))) return reply(403);
-    const key = process.env.OPENAI_API_KEY;
+    const key = process.env.ANTHROPIC_API_KEY;
     if (!key) return reply(503);
     if (!(await takeTurn(user))) return reply(429);
     return reply(200, await suggest(task, body.data, key));
