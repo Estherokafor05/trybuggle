@@ -22,7 +22,11 @@ This playbook walks you through 9 steps that make your work visible to the peopl
 
 ## Step 1. Audit your visibility today
 
-Start with an honest baseline so you know where to spend your effort. Score each area from 1 (invisible) to 5 (strong), then circle the two lowest scores. Those are your priorities.
+Paste what you find online, then score yourself across eight areas. Compare both to decide what to improve first.
+
+**Run the search test.** Look yourself up the way recruiters and hiring managers do: Google (including its AI Overview and AI Mode), LinkedIn search, and at least two AI assistants such as ChatGPT, Gemini, Perplexity or Copilot. Ask each: "Who is \[your name\], \[your role\] in \[your city\]?" Paste the results from each search below. Mark how accurate each one is and leave out private information.
+
+Score each area from 1 (invisible) to 5 (strong).
 
 | Area | What a 5 looks like | Your score (1-5) | Notes |
 | --- | --- | --- | --- |
@@ -34,8 +38,6 @@ Start with an honest baseline so you know where to spend your effort. Score each
 | Content | You publish something useful at least twice a month |  |  |
 | Network | People outside your company would refer you without being asked |  |  |
 | Speaking and media | You have spoken, been quoted or appeared on a podcast in the last 12 months |  |  |
-
-**Run the search test.** Look yourself up the way recruiters and hiring managers do: Google (including its AI Overview and AI Mode), LinkedIn search, and at least two AI assistants such as ChatGPT, Gemini, Perplexity or Copilot. Ask each: "Who is \[your name\], \[your role\] in \[your city\]?" Write down what comes up, what is missing and what is wrong.
 
 **Your answer:** What did the search test show? What was missing or wrong?
 
@@ -374,7 +376,7 @@ Track a few signals that show whether the right people are finding you, not vani
 - Why visibility matters now
 - How the app works
 - 9 milestones. Each step unlocks when you finish the one before, and you can always go back to change a finished step.
-- Your answers save as you type, and only you can see them.
+- Your answers save as you type. You decide whether to share them for AI help.
 - Start Step 1
 - Continue my playbook
 - Create a free account to start
@@ -427,9 +429,9 @@ Track a few signals that show whether the right people are finding you, not vani
 - Partly
 - Wrong
 - Nothing found
-- Your priorities
-- The app marks your two lowest scores.
-- Score every area to see your priorities.
+- Your two lowest scores
+- These scores are your starting point. Your search results may reveal other gaps.
+- Score all eight areas to see your two lowest scores.
 
 **Step 2**
 
@@ -470,3 +472,47 @@ Track a few signals that show whether the right people are finding you, not vani
 - Next action
 - Continue Step [n]: [title]
 - Your progress
+
+
+### Optional AI help for Steps 1 and 2
+
+- Optional AI help
+- Where could you improve?
+- Turn your results into a career story
+- OpenAI compares your pasted results with your eight scores, picks two areas to improve and explains what to try first.
+- Use your answers above to draft your positioning statement, three core topics and a 60-second story.
+- Paste at least one search result and score all eight areas first.
+- Add your problem and audience in 2.1 and at least one result in 2.2 first.
+- Generating a draft sends the answers listed here to OpenAI. Remove names and private details from your text first. You can finish this step without AI.
+- Review what you’ll share
+- Writing your draft…
+- Review your draft
+- Check every detail. Edit the suggestions and select what to use. Existing answers start unchecked.
+- Use selected answers
+- Discard draft
+- Selected answers added. You can edit them in the form.
+- AI help is unavailable right now. Your answers are unchanged. Try again later or keep writing.
+- You’ve reached the hourly AI limit. You can keep writing and try again later.
+- Your answers have changed. Generate a fresh draft to use the new details.
+- Rating
+- Career story
+- Problem and audience
+- Your advantage
+- Current answer
+- Use suggestion
+- Shorten your answers before generating a draft.
+- AI can help you interpret your audit and draft your career story. You choose what to share and what to keep.
+- Analyse my visibility
+- Draft my story and statement
+- Add a real organisation or setting for your proof.
+- Your answers save as you type. You decide whether to share them for AI help.
+- Generate again
+- See what people find
+- Put your work into words
+- Example
+- Your search results show your old role. Update the headline on your public profile first.
+- I help payments teams release with confidence by testing the riskiest customer journeys first.
+- First area and next action
+- Second area and next action
+- Your audit and next steps
+- Optional

@@ -1,28 +1,29 @@
 "use client";
-// Step 1: Audit your visibility today. Your details, the 8-area self-score
-// (your Day 0 baseline), the search test and your two priorities.
+// Step 1: Audit your visibility today. Search first, then record the Day 0
+// scores and review suggested improvements.
 import { CopyButton } from "@/components/CopyButton";
 import { fill, stepOne, ui } from "@/content/career-playbook";
 import { baseline, baselineId, keys, priorities, searchCheckId } from "@/lib/playbook/rules";
 import { ACCURACY, type Area } from "@/lib/playbook/schema";
 import { AnswerField, card, Hints, inputClass, secondary, StepFooter, StepHeading } from "./parts";
+import { Assistant } from "./Assistant";
 import { usePlaybook } from "./PlaybookProvider";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 function Details() {
   return (
-    <section aria-labelledby="details-heading" className={card}>
-      <h2 id="details-heading" className="font-display text-xl font-bold text-ink">
+    <div className="mt-5">
+      <h3 className="font-display text-lg font-bold text-ink">
         {ui.details}
-      </h2>
+      </h3>
       <p className="mt-1 text-muted">{ui.detailsHint}</p>
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <AnswerField answerKey={keys.name} label={ui.name} autoComplete="name" />
         <AnswerField answerKey={keys.role} label={ui.role} autoComplete="organization-title" />
         <AnswerField answerKey={keys.city} label={ui.city} autoComplete="address-level2" />
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -200,6 +201,7 @@ function SearchTest() {
         {stepOne.searchTest.label}
       </h2>
       <p className="mt-2 text-ink">{stepOne.searchTest.text}</p>
+      <Details />
       <div className="mt-4 rounded-2xl bg-canvas p-4">
         <p className="font-mono text-base font-semibold text-navy">{question}</p>
         <CopyButton text={question} label={ui.copyQuestion} copiedLabel={ui.copied} className={`${secondary} mt-3`} />
@@ -210,18 +212,6 @@ function SearchTest() {
           <ToolCheck key={tool.id} tool={tool} />
         ))}
       </ul>
-      <div className="mt-5">
-        <AnswerField
-          answerKey={keys.searchAnswer}
-          multiline
-          label={
-            <>
-              <span className="block text-sm font-semibold uppercase tracking-[0.06em] text-muted">{stepOne.yourAnswer}</span>
-              {stepOne.searchAnswer}
-            </>
-          }
-        />
-      </div>
     </section>
   );
 }
@@ -236,7 +226,7 @@ function Priorities() {
       <h2 id="priorities-heading" className="font-display text-xl font-bold text-ink">
         {ui.prioritiesHeading}
       </h2>
-      <p className="mt-1 text-ink">{stepOne.lowest}</p>
+
       {top ? (
         <>
           <ol className="mt-3 space-y-2">
@@ -248,7 +238,7 @@ function Priorities() {
             ))}
           </ol>
           <p className="mt-3 text-ink">
-            {ui.prioritiesMarked} {stepOne.priorities}
+            {ui.prioritiesMarked}
           </p>
         </>
       ) : (
@@ -262,10 +252,29 @@ export function StepOne() {
   return (
     <div className="space-y-6">
       <StepHeading n={1} />
-      <Details />
-      <SelfScore />
       <SearchTest />
+      <SelfScore />
       <Priorities />
+      <Assistant task="audit" />
+      <section className={card} aria-labelledby="review-heading">
+        <h2 id="review-heading" className="font-display text-xl font-bold text-ink">{ui.ai.reviewAudit}</h2>
+        <div className="mt-5">
+          <AnswerField
+            answerKey={keys.searchAnswer}
+            multiline
+            label={
+              <>
+                <span className="block text-sm font-semibold uppercase tracking-[0.06em] text-muted">{stepOne.yourAnswer}</span>
+                {stepOne.searchAnswer}
+              </>
+            }
+          />
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <AnswerField answerKey={keys.firstAction} multiline hint={ui.ai.optional} label={ui.ai.action1} />
+          <AnswerField answerKey={keys.secondAction} multiline hint={ui.ai.optional} label={ui.ai.action2} />
+        </div>
+      </section>
       <Hints label={stepOne.stuck.label} questions={stepOne.stuck.questions} />
       <StepFooter n={1} />
     </div>

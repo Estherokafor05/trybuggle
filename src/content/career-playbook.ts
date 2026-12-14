@@ -37,7 +37,7 @@ export const welcome = {
 export type StepInfo = { n: number; title: string; intro: string };
 
 export const steps: StepInfo[] = [
-  { n: 1, title: "Audit your visibility today", intro: "Start with an honest baseline so you know where to spend your effort." },
+  { n: 1, title: "Audit your visibility today", intro: "Paste what you find online, then score yourself across eight areas. Compare both to decide what to improve first." },
   {
     n: 2,
     title: "Define your positioning and narrative",
@@ -90,7 +90,6 @@ export const steps: StepInfo[] = [
 
 export const stepOne = {
   scale: "Score each area from 1 (invisible) to 5 (strong)",
-  priorities: "Those are your priorities.",
   scoreLabel: "Your score (1-5)",
   notesLabel: "Notes",
   fiveLabel: "What a 5 looks like",
@@ -107,7 +106,7 @@ export const stepOne = {
   searchTest: {
     label: "Run the search test.",
     text: "Look yourself up the way recruiters and hiring managers do: Google (including its AI Overview and AI Mode), LinkedIn search, and at least two AI assistants such as ChatGPT, Gemini, Perplexity or Copilot.",
-    ask: "Write down what comes up, what is missing and what is wrong.",
+    ask: "Paste the results from each search below. Mark how accurate each one is and leave out private information.",
     question: "Who is [your name], [your role] in [your city]?",
   },
   tools: [
@@ -169,11 +168,52 @@ export const stepTwo = {
 
 /** Short wording for the app, from the "App text" section of the playbook file. */
 export const ui = {
+  ai: {
+    optional: "Optional",
+    reviewAudit: "Your audit and next steps",
+    action2: "Second area and next action",
+    action1: "First area and next action",
+    label: "Optional AI help",
+    audit: "Where could you improve?",
+    position: "Turn your results into a career story",
+    auditHint: "OpenAI compares your pasted results with your eight scores, picks two areas to improve and explains what to try first.",
+    positionHint: "Use your answers above to draft your positioning statement, three core topics and a 60-second story.",
+    auditNeed: "Paste at least one search result and score all eight areas first.",
+    positionNeed: "Add your problem and audience in 2.1 and at least one result in 2.2 first.",
+    privacy: "Generating a draft sends the answers listed here to OpenAI. Remove names and private details from your text first. You can finish this step without AI.",
+    preview: "Review what you’ll share",
+    busy: "Writing your draft…",
+    review: "Review your draft",
+    check: "Check every detail. Edit the suggestions and select what to use. Existing answers start unchecked.",
+    apply: "Use selected answers",
+    dismiss: "Discard draft",
+    done: "Selected answers added. You can edit them in the form.",
+    failed: "AI help is unavailable right now. Your answers are unchanged. Try again later or keep writing.",
+    limit: "You’ve reached the hourly AI limit. You can keep writing and try again later.",
+    changed: "Your answers have changed. Generate a fresh draft to use the new details.",
+    rating: "Rating",
+    story: "Career story",
+    problem: "Problem and audience",
+    advantage: "Your advantage",
+    existing: "Current answer",
+    use: "Use suggestion",
+    long: "Shorten your answers before generating a draft.",
+    intro: "AI can help you interpret your audit and draft your career story. You choose what to share and what to keep.",
+    first: "Analyse my visibility",
+    second: "Draft my story and statement",
+    proofHint: "Add a real organisation or setting for your proof.",
+    again: "Generate again",
+    step1: "See what people find",
+    step2: "Put your work into words",
+    example: "Example",
+    sample1: "Your search results show your old role. Update the headline on your public profile first.",
+    sample2: "I help payments teams release with confidence by testing the riskiest customer journeys first.",
+  },
   whyHeading: "Why visibility matters now",
   howHeading: "How the app works",
   howMilestones:
     "9 milestones. Each step unlocks when you finish the one before, and you can always go back to change a finished step.",
-  howSaving: "Your answers save as you type, and only you can see them.",
+  howSaving: "Your answers save as you type. You decide whether to share them for AI help.",
   start: "Start Step 1",
   continue: "Continue my playbook",
   signUp: "Create a free account to start",
@@ -215,9 +255,9 @@ export const ui = {
   cameUp: "What came up",
   howAccurate: "How accurate was it?",
   accuracy: { accurate: "Accurate", partly: "Partly", wrong: "Wrong", nothing: "Nothing found" },
-  prioritiesHeading: "Your priorities",
-  prioritiesMarked: "The app marks your two lowest scores.",
-  prioritiesWaiting: "Score every area to see your priorities.",
+  prioritiesHeading: "Your two lowest scores",
+  prioritiesMarked: "These scores are your starting point. Your search results may reveal other gaps.",
+  prioritiesWaiting: "Score all eight areas to see your two lowest scores.",
   result: "Result [n]",
   topic: "Topic [n]",
   blanks: { audience: "Audience", outcome: "Outcome", how: "How you do it", proof: "Proof" },

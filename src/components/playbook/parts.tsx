@@ -151,6 +151,16 @@ export function StepFooter({ n }: { n: number }) {
 
 export function StepHeading({ n }: { n: number }) {
   const step = steps[n - 1];
+  if (n <= 2) return (
+    <header className="playbook-grid rounded-3xl bg-brand-deep px-5 py-8 text-center text-white sm:p-10">
+      <p className="inline-flex rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-brand-deep">{fill(ui.stepOf, { n })}</p>
+      <h1 className="mx-auto mt-4 max-w-[24ch] font-display text-3xl font-bold leading-tight text-balance sm:text-4xl">{step.title}</h1>
+      <p className="mx-auto mt-3 max-w-[55ch] leading-relaxed">{step.intro}</p>
+      <a href="#ai-help" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/75 px-5 py-2 font-semibold hover:bg-white/10 focus-visible:outline-white">
+        <span aria-hidden="true">✦</span>{ui.ai.label}<span aria-hidden="true">↓</span>
+      </a>
+    </header>
+  );
   return (
     <header className="space-y-3">
       <p className="font-mono text-sm font-semibold text-brand-deep">{fill(ui.stepOf, { n })}</p>

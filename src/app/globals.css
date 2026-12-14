@@ -350,3 +350,11 @@ body > main {
   0%, 100% { transform: rotate(-4deg) scale(1); }
   50% { transform: rotate(4deg) scale(1.08); }
 }
+
+.playbook-grid {
+  --grid-line: color-mix(in srgb, var(--color-white) 12%, transparent);
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 5rem 5rem;
+  background-position: center top;
+}
