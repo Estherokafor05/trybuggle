@@ -22,26 +22,26 @@ This playbook walks you through 9 steps that make your work visible to the peopl
 
 ## Step 1. Audit your visibility today
 
-Paste what you find online, then score yourself across eight areas. Compare both to decide what to improve first.
+Paste what people find when they look you up. Get two ways to make your work easier to find and understand.
 
-**Run the search test.** Look yourself up the way recruiters and hiring managers do: Google (including its AI Overview and AI Mode), LinkedIn search, and at least two AI assistants such as ChatGPT, Gemini, Perplexity or Copilot. Ask each: "Who is \[your name\], \[your role\] in \[your city\]?" Paste the results from each search below. Mark how accurate each one is and leave out private information.
+**Run the search test.** Who is [your name], [your role] in [your city]?
 
-Score each area from 1 (invisible) to 5 (strong).
+Look up your name and role, then paste the text you find here. If nothing comes up, tell us where you searched.
 
-| Area | What a 5 looks like | Your score (1-5) | Notes |
-| --- | --- | --- | --- |
-| Positioning | A stranger can say what you do and for whom after reading one line |  |  |
-| Proof of work | 3+ public, specific examples of results you delivered |  |  |
-| LinkedIn profile | Complete, keyword-rich, recent activity, recommendations |  |  |
-| Other online presence | A personal site, portfolio, GitHub, Substack or similar that you own |  |  |
-| AI findability | ChatGPT or Perplexity describes you accurately when asked |  |  |
-| Content | You publish something useful at least twice a month |  |  |
-| Network | People outside your company would refer you without being asked |  |  |
-| Speaking and media | You have spoken, been quoted or appeared on a podcast in the last 12 months |  |  |
+| Area | What to look for |
+| --- | --- |
+| Positioning | A stranger can say what you do and for whom after reading one line |
+| Proof of work | 3+ public, specific examples of results you delivered |
+| LinkedIn profile | Complete, keyword-rich, recent activity, recommendations |
+| Other online presence | A personal site, portfolio, GitHub, Substack or similar that you own |
+| AI findability | ChatGPT or Perplexity describes you accurately when asked |
+| Content | You publish something useful at least twice a month |
+| Network | People outside your company would refer you without being asked |
+| Speaking and media | You have spoken, been quoted or appeared on a podcast in the last 12 months |
 
 **Your answer:** What did the search test show? What was missing or wrong?
 
-**Your answer:** Which two areas scored lowest?
+Claude suggests two improvements based on the pasted text. The learner can also write their own observation.
 
 If you are stuck, ask yourself:
 
@@ -408,31 +408,10 @@ Track a few signals that show whether the right people are finding you, not vani
 
 **Step 1**
 
-- How to score
-- For each area, read what a 5 looks like. Then pick the number closest to where you are today.
-- 1 Invisible: none of it is in place yet.
-- 2 A little: a small part of it is in place.
-- 3 Halfway: about half of it is in place.
-- 4 Nearly: most of it is in place.
-- 5 Strong: it matches what a 5 looks like.
-- Be honest. This is your starting point, not a test, and only you can see it.
-- In Notes, write why you picked that number: what you already have, and what is missing.
-- Why this number? What you already have, and what is missing.
-- Not scored yet
 - Search [tool]
 - Open [tool]
 - Copy the question
 - Copied
-- What came up
-- How accurate was it?
-- Accurate
-- Partly
-- Wrong
-- Nothing found
-- Your two lowest scores
-- These scores are your starting point. Your search results may reveal other gaps.
-- Score all eight areas to see your two lowest scores.
-
 **Step 2**
 
 - Result [n]
@@ -448,11 +427,8 @@ Track a few signals that show whether the right people are finding you, not vani
 
 - Mark step complete
 - Still to do before you can finish this step:
-- Fill in your name, role and city
-- Score all 8 areas
-- Record what Google and LinkedIn showed
-- Record what at least two AI assistants said
-- Answer: what did the search test show?
+- Paste a search result or profile.
+- Analyse your visibility or add your own observation.
 - Answer 2.1: your problem and audience
 - List at least 3 results
 - Answer 2.3: your unfair advantage
@@ -477,11 +453,8 @@ Track a few signals that show whether the right people are finding you, not vani
 ### Optional AI help for Steps 1 and 2
 
 - Optional AI help
-- Where could you improve?
 - Turn your results into a career story
-- Claude compares your pasted results with your eight scores, picks two areas to improve and explains what to try first.
 - Use your answers above to draft your positioning statement, three core topics and a 60-second story.
-- Paste at least one search result and score all eight areas first.
 - Add your problem and audience in 2.1 and at least one result in 2.2 first.
 - Generating a draft sends the answers listed here to Anthropic’s Claude. Remove names and private details from your text first. You can finish this step without AI.
 - Review what you’ll share
@@ -494,14 +467,13 @@ Track a few signals that show whether the right people are finding you, not vani
 - AI help is unavailable right now. Your answers are unchanged. Try again later or keep writing.
 - You’ve reached the hourly AI limit. You can keep writing and try again later.
 - Your answers have changed. Generate a fresh draft to use the new details.
-- Rating
 - Career story
 - Problem and audience
 - Your advantage
 - Current answer
 - Use suggestion
 - Shorten your answers before generating a draft.
-- AI can help you interpret your audit and draft your career story. You choose what to share and what to keep.
+- Get two areas to improve from your search results, then draft your career story.
 - Analyse my visibility
 - Draft my story and statement
 - Add a real organisation or setting for your proof.
@@ -514,5 +486,24 @@ Track a few signals that show whether the right people are finding you, not vani
 - I help payments teams release with confidence by testing the riskiest customer journeys first.
 - First area and next action
 - Second area and next action
-- Your audit and next steps
 - Optional
+
+### Visibility audit
+
+- What did you find?
+- How do I find my results?
+- Paste a search result, your LinkedIn About section or an AI assistant’s answer. One example is enough.
+- For example, Google shows my old job title and a talk I gave in 2023.
+- When you select Analyse my visibility, Buggle sends only the text in this box to Anthropic’s Claude. Remove private details first.
+- Look up your name and role, then paste the text you find here. If nothing comes up, tell us where you searched.
+- Analysing your visibility…
+- Two areas to improve
+- Edit my results
+- Continue without AI
+- Write one thing you want people to find more easily.
+- We couldn’t analyse your results. Your text is still here. Try again or continue without AI.
+- Retry saving
+- Your session has expired. Sign in again to analyse your results.
+- Shorten your text to 5,000 characters or fewer.
+- Your previous notes
+- Your analysis is ready.

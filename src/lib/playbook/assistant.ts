@@ -1,6 +1,6 @@
-import { stepOne, ui } from "@/content/career-playbook";
-import { baseline, BLANKS, EVIDENCE_BOXES, keys, searchCheckId, stepTwoKeys as two, type PlaybookState } from "./rules";
-import { ACCURACY, AREAS, TOOLS } from "./schema";
+import { ui } from "@/content/career-playbook";
+import { auditText, BLANKS, EVIDENCE_BOXES, keys, stepTwoKeys as two, type PlaybookState } from "./rules";
+import { AREAS } from "./schema";
 
 export type Task = "audit" | "position";
 export const fields = {
@@ -22,13 +22,7 @@ export function inputs(task: Task, state: PlaybookState): Answers {
     if (typeof value === "string" && value.trim()) data[key] = value.trim();
   }
   if (task === "audit") {
-    const scores = baseline(state);
-    for (const area of AREAS) if (scores[area]) data[area] = String(scores[area]);
-    for (const tool of TOOLS) {
-      const check = state.lists.ai_checks?.find((r) => r.id === searchCheckId(tool))?.data;
-      put(tool + "Rating", check?.accuracy);
-      put(tool + "Result", check?.answer);
-    }
+    put("evidence", auditText(state));
   } else {
     put("problem", state.answers[two.problem]);
     put("advantage", state.answers[two.advantage]);
@@ -42,40 +36,26 @@ export function validInputs(task: Task, raw: unknown): raw is Answers {
   const data = raw as Answers;
   const allowed: string[] =
     task === "audit"
-      ? [...AREAS, ...TOOLS.flatMap((t) => [t + "Rating", t + "Result"])]
+      ? ["evidence"]
       : ["problem", "advantage", ...Array.from({ length: EVIDENCE_BOXES }, (_, i) => "result" + (i + 1))];
   if (!Object.entries(data).every(([k, v]) => allowed.includes(k) && typeof v === "string" && v.trim() && v.length <= 5000))
     return false;
   if (task === "position") return !!data.problem && Object.keys(data).some((k) => k.startsWith("result"));
-  return (
-    AREAS.every((k) => /^[1-5]$/.test(data[k])) &&
-    TOOLS.every((t) => !data[t + "Rating"] || ACCURACY.some((a) => data[t + "Rating"] === a)) &&
-    TOOLS.some((t) => data[t + "Result"])
-  );
+  return !!data.evidence;
 }
 
-export function reviewLabels(task: Task): Answers {
-  if (task === "position")
-    return { ...ui.blanks, topic1: "Topic 1", topic2: "Topic 2", topic3: "Topic 3", story: ui.ai.story };
-  return { summary: stepOne.searchAnswer, action1: ui.ai.action1, action2: ui.ai.action2 };
+export function reviewLabels(): Answers {
+  return { ...ui.blanks, topic1: "Topic 1", topic2: "Topic 2", topic3: "Topic 3", story: ui.ai.story };
 }
 
-export function inputLabels(task: Task): Answers {
-  if (task === "position")
-    return {
-      problem: ui.ai.problem,
-      advantage: ui.ai.advantage,
-      ...Object.fromEntries(
-        Array.from({ length: EVIDENCE_BOXES }, (_, i) => ["result" + (i + 1), ui.result.replace("[n]", String(i + 1))]),
-      ),
-    };
-  return Object.fromEntries([
-    ...stepOne.areas.map((a) => [a.id, a.label]),
-    ...stepOne.tools.flatMap((t) => [
-      [t.id + "Rating", t.name + " · " + ui.ai.rating],
-      [t.id + "Result", t.name],
-    ]),
-  ]);
+export function inputLabels(): Answers {
+  return {
+    problem: ui.ai.problem,
+    advantage: ui.ai.advantage,
+    ...Object.fromEntries(
+      Array.from({ length: EVIDENCE_BOXES }, (_, i) => ["result" + (i + 1), ui.result.replace("[n]", String(i + 1))]),
+    ),
+  };
 }
 
 export function parseDraft(task: Task, value: unknown): Answers | null {

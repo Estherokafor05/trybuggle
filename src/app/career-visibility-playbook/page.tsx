@@ -47,7 +47,7 @@ export default async function CareerPlaybookWelcome() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader signUpReturnTo={step1} />
       <main>
         {/* Hero */}
         <section aria-labelledby="hero-heading" className="playbook-grid relative overflow-hidden bg-brand-deep text-white">

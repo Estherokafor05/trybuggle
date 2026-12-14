@@ -33,9 +33,12 @@ export async function POST(request: Request) {
   try {
     if (task === "position" && !isOpen(2, await completedSteps(user))) return reply(403);
     const key = process.env.ANTHROPIC_API_KEY;
-    if (!key) return reply(503);
+    if (!key?.trim()) {
+      console.warn("Playbook Claude key is missing");
+      return reply(503);
+    }
     if (!(await takeTurn(user))) return reply(429);
-    return reply(200, await suggest(task, body.data, key));
+    return reply(200, await suggest(task, body.data, key.trim()));
   } catch {
     return reply(503);
   }

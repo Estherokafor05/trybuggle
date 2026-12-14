@@ -6,7 +6,7 @@ import { baselineId, keys, searchCheckId, stepTwoKeys } from "../../src/lib/play
 import { suggest } from "../../src/server/playbook-ai";
 
 const scores = Object.fromEntries(AREAS.map((area) => [area, "3"]));
-const audit = { ...scores, googleResult: "Old role", googleRating: "partly" };
+const audit = { evidence: "google · Old role" };
 const recommendations = {
   summary: "My profile is old.",
   area1: "linkedin",
@@ -15,7 +15,7 @@ const recommendations = {
   action2: "Clarify role",
 };
 
-test("only scores and recorded search findings are shared for the audit", () => {
+test("audit sends just the visible evidence, including for returning learners", () => {
   const data = inputs("audit", {
     answers: { [keys.name]: "Private", [keys.city]: "City", [stepTwoKeys.problem]: "Private problem" },
     lists: {
@@ -29,10 +29,10 @@ test("only scores and recorded search findings are shared for the audit", () => 
   assert.ok(validInputs("audit", data));
   for (const invalid of [
     scores,
-    { ...audit, googleResult: " " },
+    { evidence: " " },
     { ...audit, proof: "6" },
     { ...audit, name: "Private" },
-    { ...audit, googleRating: "bad" },
+    { ...audit, googleRating: "partly" },
   ]) {
     assert.equal(validInputs("audit", invalid), false);
   }

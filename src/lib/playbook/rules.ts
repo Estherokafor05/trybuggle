@@ -1,7 +1,7 @@
 // The Career Visibility Playbook's rules, shared by the app and the server:
 // what each step needs before it can be marked complete ("Done when"), which
 // steps are open, what to do next, and your two priorities.
-import { AI_TOOLS, AREAS, type Area, type Data, type Kind, type PlaybookRecord, type Value } from "./schema";
+import { TOOLS, AREAS, type Area, type Data, type Kind, type PlaybookRecord, type Value } from "./schema";
 import { fill, missingText, stepTwo } from "@/content/career-playbook";
 
 export type Row = { id: string; data: Data };
@@ -29,6 +29,8 @@ export const keys = {
   role: "profile.role",
   city: "profile.city",
   timezone: "profile.timezone",
+  evidence: "s1.evidence",
+  report: "s1.report",
   searchAnswer: "s1.search_answer",
   firstAction: "s1.action.1",
   secondAction: "s1.action.2",
@@ -71,15 +73,21 @@ export function priorities(state: PlaybookState): Area[] | null {
 
 export type Missing = keyof typeof missingText | "notBuilt";
 
+/** Existing learners can reuse their search text. Never prefill scores or accuracy labels. */
+export function auditText(state: PlaybookState): string {
+  const text = state.answers[keys.evidence];
+  if (typeof text === "string") return text;
+  return TOOLS.map(tool => {
+    const result = row(state, "ai_checks", searchCheckId(tool))?.answer;
+    return typeof result === "string" && result.trim() ? tool + " · " + result.trim() : "";
+  }).filter(Boolean).join("\n\n");
+}
+
 function stepOneMissing(state: PlaybookState): Missing[] {
-  const missing: Missing[] = [];
-  if (![keys.name, keys.role, keys.city].every((k) => filled(state.answers[k]))) missing.push("details");
-  if (Object.keys(baseline(state)).length < AREAS.length) missing.push("scores");
-  const recorded = (tool: string) => filled(row(state, "ai_checks", searchCheckId(tool))?.accuracy);
-  if (!recorded("google") || !recorded("linkedin")) missing.push("search");
-  if (AI_TOOLS.filter(recorded).length < 2) missing.push("assistants");
-  if (!filled(state.answers[keys.searchAnswer])) missing.push("searchAnswer");
-  return missing;
+  if (!auditText(state).trim()) return ["search"];
+  const report = state.answers[keys.report];
+  if (Array.isArray(report) && report.length === 5 && report.every(item => item.trim())) return [];
+  return filled(state.answers[keys.searchAnswer]) ? [] : ["searchAnswer"];
 }
 
 /** "I help [audience] to [outcome] by [how you do it]. I have done this at [proof].", once all four blanks are filled. */
