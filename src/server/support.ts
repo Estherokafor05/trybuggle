@@ -258,7 +258,7 @@ export async function inbox(view: View, adminId: string, rawSearch: unknown = ""
       ? sql`AND t.number = ${number}`
       : sql`AND (lower(t.email) LIKE ${`%${search}%`} OR lower(t.subject) LIKE ${`%${search}%`} OR lower(coalesce(t.name, '')) LIKE ${`%${search}%`})`
     : sql``;
-  const rows = await sql`SELECT t.number, t.subject, t.category, t.status, t.priority, t.email, t.name, t.learner_id, t.created_at, t.updated_at,
+  const rows = await sql`SELECT t.number, t.subject, t.category, t.status, t.priority, t.email, t.name, t.learner_id, t.account_deleted, t.created_at, t.updated_at,
       a."name" AS assignee, o.name AS org_name,
       (SELECT count(*) FROM support_messages m WHERE m.ticket_id = t.id AND NOT m.internal)::int AS messages
     FROM support_tickets t LEFT JOIN "admin_user" a ON a."id" = t.assigned_to LEFT JOIN organisations o ON o.id = t.org_id
@@ -273,7 +273,8 @@ export async function inbox(view: View, adminId: string, rawSearch: unknown = ""
     priority: r.priority as "normal" | "high",
     email: r.email as string,
     name: (r.name as string | null) ?? null,
-    guest: !r.learner_id,
+    guest: !r.learner_id && !r.account_deleted,
+    accountDeleted: Boolean(r.account_deleted),
     org: (r.org_name as string | null) ?? null,
     assignee: (r.assignee as string | null) ?? null,
     messages: r.messages as number,
@@ -304,6 +305,7 @@ export async function ticketForTeam(raw: unknown) {
     email: t.email as string,
     name: (t.name as string | null) ?? null,
     learnerId: (t.learner_id as string | null) ?? null,
+    accountDeleted: Boolean(t.account_deleted),
     org: t.org_id ? { id: t.org_id as string, name: t.org_name as string, slug: t.org_slug as string } : null,
     assignedTo: (t.assigned_to as string | null) ?? null,
     at: iso(t.created_at)!,

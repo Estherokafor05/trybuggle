@@ -14,6 +14,9 @@ export async function deleteLearnerData(learner: string) {
     await forgetForumAuthor(tx, learner);
     // The activity log keeps what happened, but forgets who and where.
     await forgetActivity(tx, learner);
+    // Support requests stay so the team can still answer them; deleting the
+    // learner unlinks them. Mark them so the team knows why.
+    await tx`UPDATE support_tickets SET account_deleted = true WHERE learner_id = ${learner}`;
     const counts = {
       certificates: (await tx`DELETE FROM certificates WHERE learner_id=${learner}`).count,
       finalAssessments: (await tx`DELETE FROM module_assessment_attempts WHERE learner_id=${learner}`).count,
