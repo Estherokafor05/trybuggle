@@ -3,18 +3,24 @@ import { currentSession } from "@/auth";
 import { db } from "@/server/database";
 import { mediaBytes, mediaFile } from "@/server/builder-media";
 import { presign } from "@/server/r2";
+import { paidOnlyCourse } from "@/server/builder-media";
+import { entitlement } from "@/server/deep-dive";
 
 // A file in a builder lesson: an image, audio or video. Files from a published
-// Buggle Learn course are public; anything else is shown only to people who
-// can see that course. Files in R2 are sent as a link that expires in an hour.
+// Buggle Learn course are public, except files used only in a Deep Dive
+// course's paid chapters, which go only to learners who have that course
+// (and admins). Anything else is shown only to people who can see that course. Files in R2 are sent as a link that expires in an hour.
 // Audio and video kept in the database answer Range requests, so learners
 // can skip forwards and back.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const file = await mediaFile(id).catch(() => null);
   if (!file) return new Response(null, { status: 404 });
-  const open = file.published && !file.orgId;
-  if (!open && !(await mayView(file.orgId, file.published))) return new Response(null, { status: 404 });
+  const paidCourse = file.published && !file.orgId ? await paidOnlyCourse(id) : null;
+  const open = file.published && !file.orgId && !paidCourse;
+  if (paidCourse) {
+    if (!(await mayViewPaid(paidCourse))) return new Response(null, { status: 404 });
+  } else if (!open && !(await mayView(file.orgId, file.published))) return new Response(null, { status: 404 });
   const cache = open ? "public, max-age=300" : "private, max-age=300";
 
   if (file.storage === "r2") {
@@ -46,6 +52,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const bytes = await mediaBytes(id);
   if (!bytes) return new Response(null, { status: 404 });
   return new Response(Buffer.from(bytes), { headers: { ...common, "Content-Length": String(bytes.byteLength) } });
+}
+
+async function mayViewPaid(courseId: string) {
+  const session = await currentSession();
+  if (session?.user?.id && (await entitlement(session.user.id, courseId))) return true;
+  return Boolean((await currentAdmin())?.user.twoFactorEnabled);
 }
 
 async function mayView(orgId: string | null, published: boolean) {

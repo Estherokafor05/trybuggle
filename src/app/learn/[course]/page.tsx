@@ -160,8 +160,8 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
                     ) : (
                       "Up next"
                     )}
-                    {course.deepDive && !course.access?.entitled && l.state !== "done" && (
-                      <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${l.paid ? "bg-lavender" : "bg-mint"}`}>{l.paid ? "Paid" : "Free"}</span>
+                    {course.deepDive && !course.access?.entitled && !l.paid && l.state !== "done" && (
+                      <span className="ml-1 rounded-full bg-mint px-2 py-0.5 text-xs">Free</span>
                     )}
                     {l.minutes ? <span className="font-normal text-muted"> · {l.minutes} min</span> : null}
                   </span>

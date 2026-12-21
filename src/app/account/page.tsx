@@ -465,8 +465,9 @@ export default async function AccountPage({
               <details id="delete" className="mt-3 scroll-mt-24 rounded-2xl border-2 border-red-200 p-4" open={Boolean(confirm)}>
                 <summary className="flex min-h-11 cursor-pointer items-center font-bold text-ink">Delete your account</summary>
                 <p className="mt-2 leading-relaxed">
-                  This permanently deletes everything listed under My data, straight away, and signs you out. Your certificates will stop working, and an
-                  all-access subscription is cancelled so you&apos;re not charged again. It cannot be undone. You can always start again later with a new account.
+                  This permanently deletes everything listed under My data, straight away, and signs you out. Your certificates will stop working, including
+                  any you&apos;ve shared or added to LinkedIn: their check pages will say they can&apos;t be found. An all-access subscription is cancelled so
+                  you&apos;re not charged again. It cannot be undone. You can always start again later with a new account.
                 </p>
                 <form action={deleteAccountAction} className="mt-4">
                   <label className="flex min-h-11 cursor-pointer items-start gap-3 leading-relaxed">

@@ -4,6 +4,7 @@
 // automatically because two emails match.
 import { AUTH_HOSTS, fallbackOrigin } from "@/lib/site-hosts";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -16,6 +17,7 @@ import { INVITE_COOKIE, recordInvite } from "@/server/points";
 import { touchLastSeen, track } from "@/server/activity";
 import { legacyGoogleLearnerId, moveLearnerData, type Sql } from "@/server/identity";
 import { origin } from "@/server/request-origin";
+import { clearLock, isLocked, recordFailure } from "@/server/sign-in-lock";
 
 /** How someone signed in, in plain words, from the Better Auth endpoint that ran. */
 function signInMethod(path: string | undefined) {
@@ -99,7 +101,38 @@ export const auth = betterAuth({
   },
   verification: { modelName: "auth_verification" },
   // AUTH_RATE_LIMIT=off is only for local browser tests, which sign in many times a minute.
-  rateLimit: { enabled: process.env.AUTH_RATE_LIMIT !== "off", storage: "database", modelName: "auth_rate_limit" },
+  rateLimit: {
+    enabled: process.env.AUTH_RATE_LIMIT !== "off",
+    storage: "database",
+    modelName: "auth_rate_limit",
+    // At most 10 email sign-ins per 5 minutes from one address. Kept loose because
+    // many people can share one mobile network address.
+    customRules: { "/sign-in/email": { window: 300, max: 10 } },
+  },
+  // Wrong-password lockout per email (src/server/sign-in-lock.ts). Also applies to
+  // direct calls to the sign-in address, not only the form.
+  hooks: {
+    before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email" || process.env.AUTH_RATE_LIMIT === "off") return;
+      const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
+      if (await isLocked(email)) {
+        throw new APIError("TOO_MANY_REQUESTS", {
+          code: "ACCOUNT_LOCKED",
+          message: "Too many wrong passwords. Wait 15 minutes, or reset your password.",
+        });
+      }
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path !== "/sign-in/email" || process.env.AUTH_RATE_LIMIT === "off") return;
+      const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
+      const returned = ctx.context.returned;
+      if (returned instanceof APIError) {
+        if ((returned.body as { code?: string } | undefined)?.code === "INVALID_EMAIL_OR_PASSWORD") await recordFailure(email);
+      } else {
+        await clearLock(email);
+      }
+    }),
+  },
   // Vercel replaces x-forwarded-for with the visitor's real address, so limits count per visitor.
   advanced: { ipAddress: { ipAddressHeaders: ["x-forwarded-for"] } },
   emailAndPassword: {
@@ -115,6 +148,10 @@ export const auth = betterAuth({
         message: "Someone asked to reset the password for your Buggle Learn account. The link works for one hour.",
         action: { label: "Choose a new password", url },
       });
+    },
+    // A new password lifts any wrong-password pause.
+    async onPasswordReset({ user }) {
+      await clearLock(user.email);
     },
   },
   emailVerification: {
