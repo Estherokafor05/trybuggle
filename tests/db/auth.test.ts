@@ -69,6 +69,19 @@ describe("email and password", () => {
     assert.equal(sentLinks.length, 1);
   });
 
+  test("signing up with an email that has an account creates nothing and tells the owner", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    sentLinks.length = 0;
+    const again = await auth.api.signUpEmail({ body: { name: "Someone else", email: address, password: "another-long-password" } });
+    assert.equal(again.token, null, "it answers like a new sign-up, so it reveals nothing");
+    const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM auth_user WHERE lower(email) = lower($1)", [address]);
+    assert.equal(rows[0].n, 1, "still one account for the email");
+    for (let i = 0; i < 20 && sentLinks.length === 0; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(sentLinks.length, 1, "the owner gets one email");
+    assert.match(sentLinks[0], /\/sign-in$/, "pointing them to log in, not a new confirmation link");
+  });
+
   test("logging in needs a confirmed email", async () => {
     const address = email();
     await auth.api.signUpEmail({ body: { name: "Ada", email: address, password: "a-long-password" } });

@@ -2,7 +2,7 @@
 // Accounts are stored in the auth_* tables (migrations/006_better_auth.sql).
 // Other sign-in methods are linked from Settings; accounts are never merged
 // automatically because two emails match.
-import { AUTH_HOSTS, fallbackOrigin } from "@/lib/site-hosts";
+import { AUTH_HOSTS, fallbackOrigin, originFor } from "@/lib/site-hosts";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
@@ -147,6 +147,20 @@ export const auth = betterAuth({
         heading: "Reset your password",
         message: "Someone asked to reset the password for your Buggle Learn account. The link works for one hour.",
         action: { label: "Choose a new password", url },
+      });
+    },
+    // Sign-up with an email that already has an account answers like a new
+    // sign-up (so nobody can find out who has an account) and creates nothing.
+    // The real owner gets this note instead.
+    async onExistingUserSignUp({ user }, request) {
+      const site = originFor(request ? new URL(request.url).host : null);
+      await sendAccountEmail({
+        to: user.email,
+        subject: "Someone tried to sign up with your email",
+        heading: "You already have an account",
+        message:
+          "Someone just tried to create a Buggle Learn account with this email address. If it was you, log in instead, or reset your password if you've forgotten it. If it wasn't you, you can ignore this email: nothing has changed on your account.",
+        action: { label: "Log in to Buggle Learn", url: `${site}/sign-in` },
       });
     },
     // A new password lifts any wrong-password pause.
