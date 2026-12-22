@@ -9,6 +9,7 @@ import { LessonPreview } from "@/components/LessonPreview";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getBuiltLesson, getModule, journeyPosition, stepLabel } from "@course";
+import { LockedStep } from "@/components/LockedStep";
 import { ForumPeek } from "@/components/forum/ForumPeek";
 import { checkIntro, checkQuestions, settingsFor, defaultCheckSettings, lessonCheck } from "@/server/checks";
 import { pathStatus } from "@/server/progression";
@@ -83,7 +84,20 @@ export default async function LessonPage({
 
   const position = journeyPosition(lessonSlug, slug);
   const lessonLabel = stepLabel(mod.order, lessonIndex);
+  // Lessons open in order when STRICT_LESSON_ORDER is on. If the database can't be
+  // reached, the lesson still shows; the check itself enforces the order.
   const status = await pathStatus(session.user.id, slug);
+  if (status.locked[lessonSlug])
+    return (
+      <LockedStep
+        moduleSlug={slug}
+        moduleOrder={mod.order}
+        title={`${lessonLabel}: ${lesson.title}`}
+        finishFirst={status.locked[lessonSlug]}
+        done={status.done}
+        locked={Object.keys(status.locked)}
+      />
+    );
   const check = lessonCheck(lessonSlug);
   const [settings, questions] = check ? await Promise.all([settingsFor(check, session.user.id), checkQuestions(check)]) : [defaultCheckSettings, []];
   const intro = check
@@ -149,6 +163,7 @@ export default async function LessonPage({
             current={lessonSlug}
             moduleSlug={slug}
             done={status.done}
+            locked={Object.keys(status.locked)}
           />
         </div>
 
