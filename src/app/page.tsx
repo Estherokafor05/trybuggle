@@ -17,6 +17,7 @@ import { guestId } from "@/server/guest";
 import { passMark } from "@/lib/assessment-scoring";
 import { checkQuestions, checkSettings, lessonCheck } from "@/server/checks";
 import { continuePoint } from "@/server/progress";
+import { STRICT_LESSON_ORDER } from "@/lib/features";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +78,9 @@ const promises = [
 
 const route = [
   { title: "Create a free account", body: "Create an account to start a lesson. You need to be 15 or over." },
-  { title: "Choose a lesson", body: "New to AI? Start with Module 1. If you already use AI, you can jump to a topic that interests you." },
+  STRICT_LESSON_ORDER
+    ? { title: "Start with Lesson 1", body: "Lessons open in order: pass each short knowledge check to open the next one." }
+    : { title: "Choose a lesson", body: "New to AI? Start with Module 1. If you already use AI, you can jump to a topic that interests you." },
   { title: "Earn your certificate", body: "Finish every Essentials module to get your free certificate, with an ID anyone can check." },
   { title: "Go deeper", body: "Explore the Deep Dive whenever you like, with or without the Essentials. The first chapter of “What is AI” is free." },
 ];
@@ -207,7 +210,7 @@ export default async function Home() {
               See where AI shows up in work, study and everyday life. Learn how
               it works and how to use it thoughtfully, with no coding required.
             </p>
-            <div className="mt-6 grid gap-3 sm:max-w-[34rem] sm:grid-cols-2">
+            <div className={`mt-6 grid gap-3 ${STRICT_LESSON_ORDER ? "sm:max-w-[17rem]" : "sm:max-w-[34rem] sm:grid-cols-2"}`}>
               <Link
                 href="/welcome"
                 className="group flex flex-col rounded-2xl bg-navy p-4 text-white transition-colors hover:bg-brand-deep"
@@ -218,6 +221,8 @@ export default async function Home() {
                 </span>
                 <span className="mt-1 text-xs text-white/85">Module 1 · begins with a 2-minute welcome</span>
               </Link>
+              {/* Hidden while lessons open in order: Module 2 would only show locked lessons. */}
+              {!STRICT_LESSON_ORDER && (
               <Link
                 href="/modules/talking-to-ai"
                 className="group flex flex-col rounded-2xl border-2 border-navy/15 bg-white/85 p-4 text-ink transition-colors hover:border-brand"
@@ -228,6 +233,7 @@ export default async function Home() {
                 </span>
                 <span className="mt-1 text-xs text-muted">Module 2 · Talking to AI</span>
               </Link>
+              )}
             </div>
             <p className="mt-3 text-xs text-ink/75">
               The Essentials are free. Anyone can watch the welcome. You’ll need an account to take a lesson.

@@ -148,9 +148,20 @@ export default function PrivacyPage() {
 
         <Section id="not" title="What we do not collect">
           <List>
-            <li>We do not ask for payment details. Buggle Learn&apos;s courses are free.</li>
-            <li>We do not show adverts or use advertising trackers. We only collect usage data if you agree (see “Usage data” below).</li>
-            <li>No AI tool runs inside Buggle Learn, so nothing you type is sent to an AI company.</li>
+            <li>
+              The Essentials are free and never ask for payment details. Paid courses and plans are
+              paid through Stripe, and we never see or store your card details.
+            </li>
+            <li>
+              We do not show adverts or use advertising trackers. Everyone&apos;s visits are counted
+              anonymously, and fuller usage data is collected only if you agree (see “Usage data”
+              below).
+            </li>
+            <li>
+              Ask Buggle&apos;s explanations are written by our course team, not by AI, so nothing
+              you type is sent to an AI company. Ask AI is not available yet; we will update this
+              page before it opens.
+            </li>
           </List>
         </Section>
 
