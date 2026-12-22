@@ -5,9 +5,18 @@ import { useState } from "react";
 export function CopyCode({ code, label = "Gift code" }: { code: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      <code aria-label={label} className="select-all rounded-lg bg-white px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-navy ring-1 ring-line">
-        {code}
+    <span className="inline-flex max-w-full flex-wrap items-center gap-2">
+      <code aria-label={label} className="min-w-0 max-w-full select-all rounded-lg [overflow-wrap:anywhere] bg-white px-2.5 py-1 font-mono text-sm font-semibold tracking-wide text-navy ring-1 ring-line">
+        {/* A long link may wrap: let it break after its last "/" first. */}
+        {code.includes("/") ? (
+          <>
+            {code.slice(0, code.lastIndexOf("/") + 1)}
+            <wbr />
+            {code.slice(code.lastIndexOf("/") + 1)}
+          </>
+        ) : (
+          code
+        )}
       </code>
       <button
         type="button"

@@ -80,35 +80,34 @@ export function WelcomeIntro() {
       />
       <div className="grid md:grid-cols-[0.9fr_1.1fr] md:items-center">
         <div className="order-last px-6 pb-7 pt-2 sm:px-10 md:order-first md:py-12 lg:px-12">
-          <div
-            className="flex gap-1"
-            role="progressbar"
-            aria-label="Welcome progress"
-            aria-valuemin={1}
-            aria-valuemax={scenes.length}
-            aria-valuenow={index + 1}
-            aria-valuetext={`Part ${index + 1} of ${scenes.length}`}
-          >
-            {scenes.map((s) => {
+          {/* Each bar is a button: click one to jump to that part. */}
+          <div className="flex gap-1" role="group" aria-label={`Welcome parts, part ${index + 1} of ${scenes.length}`}>
+            {scenes.map((s, i) => {
               const fill = Math.max(
                 0,
                 Math.min(1, (time - s.start) / (s.end - s.start)),
               );
               return (
-                <span
+                <button
                   key={s.id}
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/70"
+                  type="button"
+                  onClick={() => seekTo(i)}
+                  aria-label={`Part ${i + 1}: ${s.headline}`}
+                  aria-current={i === index ? "step" : undefined}
+                  className="group flex-1 cursor-pointer py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy"
                 >
-                  <span
-                    className="block h-full rounded-full bg-navy"
-                    style={{ width: `${fill * 100}%` }}
-                  />
-                </span>
+                  <span className="block h-1.5 overflow-hidden rounded-full bg-white/70 transition-colors group-hover:bg-white">
+                    <span
+                      className="block h-full rounded-full bg-navy"
+                      style={{ width: `${fill * 100}%` }}
+                    />
+                  </span>
+                </button>
               );
             })}
           </div>
 
-          <div className="mt-6 min-h-[7.5rem] sm:min-h-[8.5rem]">
+          <div className="mt-4 min-h-[9rem] sm:min-h-[10rem]">
             <div key={scene.id} className="welcome-rise">
               <p className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-2 text-xs font-semibold text-ink">
                 <span
@@ -124,7 +123,7 @@ export function WelcomeIntro() {
           </div>
 
           {!started ? (
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <button
                 type="button"
                 onClick={() => void play()}
@@ -145,10 +144,10 @@ export function WelcomeIntro() {
           ) : (
             <>
               {/* One compact player: captions above, previous / play / next below. */}
-              <div className="rounded-2xl bg-navy p-3 text-white shadow-sm sm:p-4">
+              <div className="mt-5 rounded-2xl bg-navy p-3 text-white shadow-sm sm:p-4">
                 <p
                   aria-live="off"
-                  className="min-h-[4.75rem] px-1 text-[0.95rem] leading-relaxed sm:min-h-[3.5rem] sm:text-base"
+                  className="min-h-[7.75rem] px-1 text-[0.95rem] leading-relaxed sm:min-h-[6.5rem] sm:text-base"
                 >
                   {cue?.text ?? ""}
                 </p>

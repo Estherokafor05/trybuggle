@@ -647,7 +647,12 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
     expect(results.violations).toEqual([]);
 
     await page.getByRole("link", { name: "Take the knowledge check →" }).click();
-    await page.getByRole("button", { name: "Open the knowledge check" }).click();
+
+    // The link opens the check by itself: no second button to press.
+
+    await expect(page.locator("#knowledge-check input[type=radio]").first()).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Open the knowledge check" })).toHaveCount(0);
     const questions = assessmentBank["before-chatgpt"];
     expect(questions).toHaveLength(5);
     for (const q of questions)
@@ -772,7 +777,12 @@ test("Lessons 4 and 5: locked until earlier checks pass, every activity and acce
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await page.getByRole("link", { name: "Take the knowledge check →" }).click();
-    await page.getByRole("button", { name: "Open the knowledge check" }).click();
+
+    // The link opens the check by itself: no second button to press.
+
+    await expect(page.locator("#knowledge-check input[type=radio]").first()).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Open the knowledge check" })).toHaveCount(0);
     for (const q of assessmentBank["what-ai-can-do"])
       await expect(page.locator(`input[name="${q.id}"]`)).toHaveCount(q.options.length);
     await trackGuest(context);
@@ -3012,4 +3022,43 @@ test("password boxes have an eye button to show and hide the password", async ({
   await expect(box).toHaveAttribute("type", "password");
   await expect(box).toHaveValue("my-secret-words");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("test team fixes: invite link, header, welcome slides", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  await signIn(context);
+  const page = await context.newPage();
+
+  // Astha, Jovita and Chinmay: the invite link stays inside its card on a laptop.
+  await page.goto("/dashboard");
+  const card = page.locator('[aria-labelledby="invite-title"]');
+  await card.scrollIntoViewIfNeeded();
+  const [c, l] = await Promise.all([card.boundingBox(), page.locator('code[aria-label="My invite link"]').boundingBox()]);
+  expect(l!.x + l!.width).toBeLessThanOrEqual(c!.x + c!.width);
+
+  // Astha: "My learning" stays in the top bar while changing page.
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: boolean[] };
+    w.seen = [];
+    new MutationObserver(() => w.seen.push(!!document.querySelector('nav[aria-label="Main navigation"] a[href="/dashboard"]'))).observe(document.body, { subtree: true, childList: true });
+  });
+  await page.getByRole("navigation", { name: "Main navigation" }).first().getByRole("link", { name: "All modules" }).click();
+  await expect(page).toHaveURL(`${base}/curriculum`);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen.includes(false))).toBe(false);
+
+  // Jovita: the welcome slides keep the same height, and the bars jump to a part.
+  await page.goto("/welcome");
+  const ready = page.getByRole("heading", { name: /first lesson is ready/ });
+  const parts = page.getByRole("button", { name: /^Part \d+:/ });
+  await expect(parts).toHaveCount(11);
+  const tops = new Set<number>();
+  for (const i of [0, 4, 8, 10]) {
+    await parts.nth(i).click();
+    await page.evaluate(() => document.querySelector("audio")?.pause());
+    await expect(parts.nth(i)).toHaveAttribute("aria-current", "step");
+    tops.add(Math.round((await ready.boundingBox())!.y));
+  }
+  expect(tops.size).toBe(1);
+  await context.close();
 });
