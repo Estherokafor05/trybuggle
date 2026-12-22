@@ -60,6 +60,8 @@ export function journeyFor(moduleSlug: string): JourneyStep[] {
       href: `/modules/${mod.slug}/final-assessment`,
       available: true,
       free: false,
+      // About 35 seconds a question: 8 questions is about 5 minutes.
+      duration: `About ${Math.max(3, Math.round(finalQuestionCount[mod.slug] * 0.6))} minutes`,
     });
   return steps;
 }

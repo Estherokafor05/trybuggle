@@ -280,7 +280,7 @@ export default async function Home() {
                       {index + 1}
                     </span>
                     <span className="text-xs font-semibold text-muted">
-                      {step.id !== "final-assessment" && step.duration}
+                      {step.duration}
                     </span>
                   </span>
                   <span className="mt-4 block text-xs font-semibold uppercase tracking-[0.08em] text-brand-deep">

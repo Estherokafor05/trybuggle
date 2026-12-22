@@ -15,6 +15,7 @@ let builder: typeof import("../../src/server/builder");
 let learn: typeof import("../../src/server/builder-learn");
 let deep: typeof import("../../src/server/deep-dive");
 let certs: typeof import("../../src/server/certificates");
+let media: typeof import("../../src/server/builder-media");
 
 before(async () => {
   db = await PGlite.create();
@@ -31,6 +32,7 @@ before(async () => {
   learn = await import("../../src/server/builder-learn");
   deep = await import("../../src/server/deep-dive");
   certs = await import("../../src/server/certificates");
+  media = await import("../../src/server/builder-media");
 });
 after(async () => {
   await server.stop();
@@ -157,5 +159,39 @@ describe("the Deep Dive", () => {
     assert.equal(check?.title, "What is AI");
     assert.equal(check?.learnerName, "Chi Learner");
     assert.equal(await certs.courseCertificateStatus(chi, "not-a-course"), null);
+  });
+});
+
+describe("files in paid chapters", () => {
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+  async function file(courseId: string) {
+    const start = (await media.startUpload(courseId, { name: "p.png", type: "image/png", size: png.byteLength })) as { id: string };
+    ok(await media.storeDirect(start.id, png));
+    return start.id;
+  }
+  async function useIn(unit: string, mediaId: string) {
+    await db.query(`INSERT INTO content_blocks(item_id, position, type, data) VALUES($1, (SELECT coalesce(max(position), 0) + 1 FROM content_blocks WHERE item_id = $1), 'image', jsonb_build_object('mediaId', $2::text))`, [unit, mediaId]);
+  }
+
+  test("a file used only in paid chapters is kept for learners who have the course", async () => {
+    const course = await deepCourse("Files course", { free: 1 });
+    const inFree = await file(course.id);
+    const inPaid = await file(course.id);
+    const inBoth = await file(course.id);
+    const unused = await file(course.id);
+    await useIn(course.units[0], inFree);
+    await useIn(course.units[1], inPaid);
+    await useIn(course.units[0], inBoth);
+    await useIn(course.units[1], inBoth);
+    assert.equal(await media.paidOnlyCourse(inFree), null, "free chapter files stay open");
+    assert.equal(await media.paidOnlyCourse(inBoth), null, "a file also used in a free chapter stays open");
+    assert.equal(await media.paidOnlyCourse(inPaid), course.id);
+    assert.equal(await media.paidOnlyCourse(unused), course.id, "unused files in a Deep Dive course aren't public");
+  });
+
+  test("files in other courses are unaffected", async () => {
+    const { id } = ok(await builder.createCourse(admin, "Plain course"));
+    const f = await file(id);
+    assert.equal(await media.paidOnlyCourse(f), null);
   });
 });

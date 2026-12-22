@@ -2519,6 +2519,8 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await page.goto("/pricing");
     await expect(page.getByRole("heading", { name: /Free for everyone/ })).toBeVisible();
     await expect(page.getByText("Opening soon").first()).toBeVisible();
+    // No offer is mentioned while nothing can be bought.
+    await expect(page.getByText(/off your first purchase/)).toHaveCount(0);
     await sql`UPDATE learner_prices SET amount = CASE code WHEN 'course' THEN 2900 WHEN 'all_month' THEN 999 ELSE 7900 END, active = true`;
     await page.reload();
     await expect(page.getByText("$29.00", { exact: true })).toBeVisible();

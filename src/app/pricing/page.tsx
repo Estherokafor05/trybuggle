@@ -17,7 +17,9 @@ const soon = <span className="font-display text-xl font-bold text-navy">Opening 
 
 export default async function PricingPage() {
   const [prices, plans, o] = await Promise.all([learnerPrices().catch(() => null), listPlans({ activeOnly: true }).catch(() => []), offers().catch(() => null)]);
-  const sale = o && o.salePercent && o.saleEndsAt && new Date(o.saleEndsAt) > new Date() ? o : null;
+  // Offers are only mentioned once something can be bought.
+  const buyable = Boolean(prices && (prices.course?.active || prices.all_month?.active || prices.all_year?.active));
+  const sale = buyable && o && o.salePercent && o.saleEndsAt && new Date(o.saleEndsAt) > new Date() ? o : null;
   const lowest = plans.length ? plans.reduce((a, b) => (a.pricePerSeatYear <= b.pricePerSeatYear ? a : b)) : null;
   return (
     <>
@@ -29,7 +31,7 @@ export default async function PricingPage() {
           <h1 className="mt-2 text-[clamp(2rem,4.5vw,3rem)] font-bold leading-tight">Start free. Go deeper when you&apos;re ready.</h1>
           <p className="mt-3 max-w-[60ch] leading-relaxed text-ink">
             Prices are shown in US dollars; at checkout you pay in your own currency.
-            {o?.launchOn ? ` 🎉 ${o.launchPercent}% off your first purchase.` : ""}
+            {buyable && o?.launchOn ? ` 🎉 ${o.launchPercent}% off your first purchase.` : ""}
             {sale ? ` 🏷️ Sale: ${sale.salePercent}% off everything until ${new Date(sale.saleEndsAt!).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}.` : ""}
           </p>
         </header>
