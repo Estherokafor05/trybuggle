@@ -72,6 +72,13 @@ export default function PrivacyPage() {
               You can turn reminders off in Settings or from the link in any reminder.
             </li>
             <li>
+              The newsletter, only if you ask for it: by ticking the box when you sign up, pressing
+              Subscribe at the bottom of a page, or turning it on in Settings. If you aren&apos;t
+              signed in, we first email you a link to confirm. We keep your email address and when
+              you said yes, and send one email every two weeks. Every edition has a link to stop,
+              and you can also turn it off in Settings.
+            </li>
+            <li>
               Your password, if you choose one. We store it only in scrambled (hashed) form, so
               nobody, including us, can read it.
             </li>
@@ -219,7 +226,7 @@ export default function PrivacyPage() {
           <p>We share information only with the service providers that run Buggle Learn for us:</p>
           <List>
             <li>Google, if you choose to log in with Google, and to keep our early-access list in a Google Sheet.</li>
-            <li>Resend, which sends emails such as email confirmation, password reset and support replies.</li>
+            <li>Resend, which sends emails such as email confirmation, password reset, support replies and the newsletter, if you subscribe. It keeps newsletter subscribers&apos; email addresses and first names so it can send each edition.</li>
             <li>Stripe, which takes payments. We never see your full card details.</li>
             <li>Crisp, for live chat, only if you open the chat.</li>
             <li>Vercel, which hosts the website.</li>
@@ -251,7 +258,9 @@ export default function PrivacyPage() {
             Anonymous results that are never linked to an account are deleted automatically
             after {GUEST_RETENTION_MONTHS} months without any activity. Usage data and recordings
             are kept by PostHog for no longer than 12 months. Early-access sign-ups are deleted
-            within 12 months of the course opening, or sooner if you ask.
+            within 12 months of the course opening, or sooner if you ask. If you stop the newsletter,
+            we keep only a note that you said no, so you aren&apos;t added again by mistake; deleting your
+            account removes that too.
           </p>
         </Section>
 

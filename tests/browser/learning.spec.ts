@@ -2709,7 +2709,7 @@ test("invites and points: a learner shares their link, a friend signs up with it
     await expect(fpage.getByText(/Test invited you to Buggle Learn/)).toBeVisible();
     await fpage.getByLabel("I am 15 or over").check();
     await fpage.getByLabel("Name", { exact: true }).fill("Femi Friend");
-    await fpage.getByLabel("Email").fill(friendEmail);
+    await fpage.getByLabel("Email", { exact: true }).fill(friendEmail);
     await fpage.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await fpage.getByLabel("Type your password again").fill(PASSWORD);
     await fpage.getByRole("button", { name: "Create my account" }).click();
@@ -2877,11 +2877,12 @@ test("reminder emails: switch them off in Settings, or from the link in a remind
   const box = emails.getByRole("checkbox", { name: /Reminder emails/ });
   await expect(box).toBeChecked();
   await box.uncheck();
-  await emails.getByRole("button", { name: "Save" }).click();
+  // The Emails section has a form each for reminders and the newsletter: save the reminders one.
+  await box.locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(/Reminder emails are off/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
   await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).check();
-  await page.getByRole("region", { name: "Emails" }).getByRole("button", { name: "Save" }).click();
+  await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Reminder emails are on.")).toBeVisible();
 
   // The link in a reminder works without logging in, but only after pressing the button.
@@ -2971,7 +2972,7 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   const email = `qa-org-owner-${randomUUID()}@example.com`;
   await page.getByLabel("I am 15 or over").check();
   await page.getByLabel("Name", { exact: true }).fill("Ola Owner");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Type your password again").fill(PASSWORD);
   await page.getByRole("button", { name: "Create my account" }).click();
@@ -3060,5 +3061,40 @@ test("test team fixes: invite link, header, welcome slides", async ({ browser })
     tops.add(Math.round((await ready.boundingBox())!.y));
   }
   expect(tops.size).toBe(1);
+  await context.close();
+});
+
+test("newsletter: visitors confirm by email, signed-in learners subscribe in one click", async ({ browser }) => {
+  // A visitor: an email box in the footer, then "check your inbox" (nothing is subscribed yet).
+  const visitor = await browser.newContext();
+  const page = await visitor.newPage();
+  await page.goto("/curriculum");
+  const box = page.getByRole("region", { name: "The Buggle Learn newsletter" });
+  await box.getByLabel("Your email address").fill(`news-${Date.now()}@example.com`);
+  await box.getByRole("button", { name: "Subscribe" }).click();
+  await expect(box.getByText("Check your inbox and confirm to finish.")).toBeVisible();
+
+  // The sign-up page offers it, unticked.
+  await page.goto("/sign-up");
+  await expect(page.getByRole("checkbox", { name: /Send me the Buggle Learn newsletter/ })).not.toBeChecked();
+  await visitor.close();
+
+  // A signed-in learner: one click, then it shows as subscribed, and Settings agrees.
+  const context = await browser.newContext();
+  await signIn(context);
+  const me = await context.newPage();
+  await me.goto("/curriculum");
+  const footer = me.getByRole("region", { name: "The Buggle Learn newsletter" });
+  await footer.getByRole("button", { name: "Get the newsletter" }).click();
+  await expect(footer.getByText("You're subscribed")).toBeVisible();
+  await me.goto("/account#emails");
+  const toggle = me.getByRole("checkbox", { name: /The Buggle Learn newsletter/ });
+  await expect(toggle).toBeChecked();
+  // Turning it off in Settings.
+  await toggle.uncheck();
+  await toggle.locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
+  await expect(me.getByText("The newsletter is off.")).toBeVisible();
+  await me.goto("/curriculum");
+  await expect(me.getByRole("region", { name: "The Buggle Learn newsletter" }).getByRole("button", { name: "Get the newsletter" })).toBeVisible();
   await context.close();
 });

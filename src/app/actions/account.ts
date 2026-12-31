@@ -15,6 +15,7 @@ import { isLocale, LOCALE_COOKIE } from "@/i18n/locales";
 import { removePhoto, savePhoto } from "@/server/profile-photos";
 import { setLeaderboardHidden } from "@/server/rewards";
 import { setReminders } from "@/server/reminders";
+import { forgetSubscriber, subscribeLearner, unsubscribeLearner } from "@/server/newsletter";
 
 async function requireSession() {
   const session = await currentSession();
@@ -114,6 +115,8 @@ export async function deleteAccountAction(formData: FormData) {
   if (!(await cancelSubscriptionsFor(learner))) redirect("/account?confirm=billing#delete");
   await deleteEmptyOrganisations(learner);
   await track("account.deleted", { user: learner });
+  // Off the mailing list too: our record and the contact at Resend.
+  await forgetSubscriber(learner, session.user.email).catch((error) => console.error("Could not remove the newsletter subscriber", error));
   await deleteLearnerData(learner);
   const { internalAdapter } = await auth.$context;
   await internalAdapter.deleteUserSessions(learner);
@@ -170,6 +173,16 @@ export async function setRemindersAction(formData: FormData) {
   await setReminders(session.user.id, on);
   await track(on ? "settings.reminders_on" : "settings.reminders_off", { user: session.user.id });
   done("emails", { notice: on ? "REMINDERS_ON" : "REMINDERS_OFF" });
+}
+
+/** The newsletter switch in Settings: on subscribes with the account email, off stops it. */
+export async function setNewsletterAction(formData: FormData) {
+  const session = await requireSession();
+  const on = formData.get("newsletter") === "on";
+  if (on) await subscribeLearner(session.user.id, "account");
+  else await unsubscribeLearner(session.user.id);
+  await track(on ? "newsletter.subscribed" : "newsletter.unsubscribed", { user: session.user.id, details: { source: "account" } });
+  done("emails", { notice: on ? "NEWSLETTER_ON" : "NEWSLETTER_OFF" });
 }
 
 export async function setLeaderboardAction(formData: FormData) {

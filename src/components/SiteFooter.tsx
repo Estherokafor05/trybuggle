@@ -2,12 +2,14 @@
 import Link from "next/link";
 import { HtmlLang, useT } from "@/i18n/client";
 import { ORGANISATIONS_OPEN } from "@/lib/features";
+import { NewsletterSignup } from "@/components/NewsletterSignup";
 
 export function SiteFooter() {
   const t = useT();
   return (
     <footer className="mt-auto border-t border-line bg-white">
       <HtmlLang />
+      <NewsletterSignup />
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-4 px-4 py-6 text-sm text-muted sm:px-6">
         <Link href="/" className="font-display font-bold text-navy">
           Buggle Learn
