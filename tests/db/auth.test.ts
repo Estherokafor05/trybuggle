@@ -69,6 +69,19 @@ describe("email and password", () => {
     assert.equal(sentLinks.length, 1);
   });
 
+  test("signing up with an email that has an account creates nothing and tells the owner", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    sentLinks.length = 0;
+    const again = await auth.api.signUpEmail({ body: { name: "Someone else", email: address, password: "another-long-password" } });
+    assert.equal(again.token, null, "it answers like a new sign-up, so it reveals nothing");
+    const { rows } = await db.query<{ n: number }>("SELECT count(*)::int AS n FROM auth_user WHERE lower(email) = lower($1)", [address]);
+    assert.equal(rows[0].n, 1, "still one account for the email");
+    for (let i = 0; i < 20 && sentLinks.length === 0; i++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(sentLinks.length, 1, "the owner gets one email");
+    assert.match(sentLinks[0], /\/sign-in$/, "pointing them to log in, not a new confirmation link");
+  });
+
   test("logging in needs a confirmed email", async () => {
     const address = email();
     await auth.api.signUpEmail({ body: { name: "Ada", email: address, password: "a-long-password" } });
@@ -131,6 +144,55 @@ async function fetchRedirect(url: string) {
   const response = await auth.handler(new Request(url.replace(/^https?:\/\/[^/]+/, "http://localhost:3000")));
   return response.headers.get("location") ?? "";
 }
+
+describe("wrong-password lockout", () => {
+  const code = (c: string) => (error: { body?: { code?: string } }) => error.body?.code === c;
+  const wrong = (address: string) =>
+    assert.rejects(auth.api.signInEmail({ body: { email: address, password: "not-the-password" } }), code("INVALID_EMAIL_OR_PASSWORD"));
+
+  test("5 wrong passwords pause the account, even for the right password", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    for (let i = 0; i < 5; i++) await wrong(address);
+    await assert.rejects(auth.api.signInEmail({ body: { email: address, password: "a-long-password" } }), code("ACCOUNT_LOCKED"));
+    // Same email in capitals is the same account.
+    await assert.rejects(auth.api.signInEmail({ body: { email: address.toUpperCase(), password: "a-long-password" } }), code("ACCOUNT_LOCKED"));
+  });
+
+  test("a right password in between starts the count again", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    for (let i = 0; i < 4; i++) await wrong(address);
+    assert.ok((await auth.api.signInEmail({ body: { email: address, password: "a-long-password" } })).token);
+    for (let i = 0; i < 4; i++) await wrong(address);
+    assert.ok((await auth.api.signInEmail({ body: { email: address, password: "a-long-password" } })).token);
+  });
+
+  test("the pause ends after 15 minutes", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    for (let i = 0; i < 5; i++) await wrong(address);
+    await db.query("UPDATE auth_sign_in_lock SET locked_until = now() - interval '1 second' WHERE email = $1", [address]);
+    assert.ok((await auth.api.signInEmail({ body: { email: address, password: "a-long-password" } })).token);
+  });
+
+  test("resetting the password lifts the pause", async () => {
+    const address = email();
+    await signUpAndVerify(address);
+    for (let i = 0; i < 5; i++) await wrong(address);
+    sentLinks.length = 0;
+    await auth.api.requestPasswordReset({ body: { email: address, redirectTo: "/reset-password" } });
+    const token = new URL(sentLinks[0]).pathname.split("/").pop()!;
+    await auth.api.resetPassword({ body: { newPassword: "a-brand-new-password", token } });
+    assert.ok((await auth.api.signInEmail({ body: { email: address, password: "a-brand-new-password" } })).token);
+  });
+
+  test("an email with no account is paused the same way, so a pause reveals nothing", async () => {
+    const address = email();
+    for (let i = 0; i < 5; i++) await wrong(address);
+    await assert.rejects(auth.api.signInEmail({ body: { email: address, password: "anything-at-all" } }), code("ACCOUNT_LOCKED"));
+  });
+});
 
 describe("nobody loses progress", () => {
   test("linking a Google account brings over progress from the old sign-in", async () => {

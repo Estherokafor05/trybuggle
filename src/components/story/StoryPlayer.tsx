@@ -91,6 +91,8 @@ export function StoryPlayer({
         key={mobile ? "mobile" : "desktop"}
         ref={video}
         controls
+        controlsList="nodownload"
+        onContextMenu={(e) => e.preventDefault()}
         playsInline
         preload="metadata"
         className="block h-auto w-full bg-ivory"

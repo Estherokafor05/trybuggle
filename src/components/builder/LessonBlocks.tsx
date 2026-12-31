@@ -3,6 +3,7 @@
 // "Lesson part" blocks split the lesson into sections (Watch, Learn, Try it…),
 // listed at the top so learners can see the shape of the lesson.
 import { pointsOf } from "@/lib/builder-blocks";
+import { LessonAudio, LessonVideo } from "./MediaPlayers";
 import { NarratedStory, QuickQuestion, SortIt, YourChoice, type Scene } from "./InteractiveBlocks";
 import { AiReply, CodeBlock, ExplorePicture, PutInOrder, SpotMistakes, TerminalBlock } from "./MoreBlocks";
 import { TwoWays, type Step } from "./TwoWays";
@@ -322,7 +323,7 @@ function BlockView({ block, level }: { block: Block; level: Level }) {
         <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
           <p className={kicker}>Listen</p>
           {d.title && <H className="mt-1 text-xl font-bold">{d.title}</H>}
-          <audio controls preload="metadata" src={mediaUrl(d.mediaId)} className="mt-3 w-full" aria-label={d.title || "Recording"} />
+          <LessonAudio preload="metadata" src={mediaUrl(d.mediaId)} className="mt-3 w-full" aria-label={d.title || "Recording"} />
           <Transcript text={d.transcript} what="recording" />
         </section>
       );
@@ -334,7 +335,7 @@ function BlockView({ block, level }: { block: Block; level: Level }) {
       if (d.source === "upload")
         return (
           <figure>
-            <video controls preload="metadata" src={mediaUrl(d.mediaId)} aria-label={d.title || "Video"} className="aspect-video w-full rounded-3xl border border-line bg-deep-bg" />
+            <LessonVideo preload="metadata" src={mediaUrl(d.mediaId)} aria-label={d.title || "Video"} className="aspect-video w-full rounded-3xl border border-line bg-deep-bg" />
             {d.caption && <figcaption className="mt-2 text-sm text-muted">{d.caption}</figcaption>}
             <Transcript text={d.transcript} what="video" />
           </figure>

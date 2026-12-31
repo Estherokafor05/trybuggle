@@ -2,7 +2,8 @@
 // stored results. Read-only.
 import { getBuiltLesson, getModule, modules } from "@course";
 import { db } from "./database";
-import { coursePath, passedSteps, type PathStep } from "./progression";
+import { STRICT_LESSON_ORDER } from "@/lib/features";
+import { coursePath, passedSteps, startedSteps, type PathStep } from "./progression";
 import { finalCheck, lessonCheck } from "./checks";
 import { essentialsSkipsUnbuilt } from "./certificates";
 
@@ -33,7 +34,7 @@ export type ModuleSummary = {
   title: string;
   href: string;
   /** done: every step passed. comingSoon: nothing to take yet. */
-  state: "done" | "inProgress" | "notStarted" | "comingSoon";
+  state: "done" | "inProgress" | "notStarted" | "locked" | "comingSoon";
   done: number;
   total: number;
   minutesLeft: number;
@@ -53,8 +54,9 @@ export type Activity = {
 export async function learnerDashboard(learner: string) {
   const sql = db();
   const path = coursePath();
-  const [passed, certificates, recentRows, days] = await Promise.all([
+  const [passed, started, certificates, recentRows, days] = await Promise.all([
     passedSteps(learner),
+    STRICT_LESSON_ORDER ? startedSteps(learner) : Promise.resolve(new Set<string>()),
     sql`SELECT kind, module_slug, code FROM certificates WHERE learner_id=${learner}`,
     sql`
       SELECT 'lesson' AS kind, lesson_slug AS key, correct_count, question_count, passed, created_at
@@ -76,17 +78,23 @@ export async function learnerDashboard(learner: string) {
   );
   const essentialsCode = (certificates.find((r) => r.kind === "essentials")?.code as string) ?? null;
   const next = path.find((step) => !passed.has(step.key)) ?? null;
+  const nextIndex = next ? path.indexOf(next) : path.length;
 
   const summaries: ModuleSummary[] = [...modules]
     .sort((a, b) => a.order - b.order)
     .map((mod) => {
       const steps = path.filter((s) => s.moduleSlug === mod.slug);
       const done = steps.filter((s) => passed.has(s.key)).length;
+      const firstIndex = steps.length ? path.indexOf(steps[0]) : -1;
+      // Locked only with strict order on, and never once the learner has started something in it.
+      const locked = STRICT_LESSON_ORDER && firstIndex > nextIndex && !steps.some((s) => started.has(s.key));
       const state: ModuleSummary["state"] = !steps.length
         ? "comingSoon"
         : done === steps.length
           ? "done"
-          : done > 0
+          : locked
+            ? "locked"
+            : done > 0
               ? "inProgress"
               : "notStarted";
       return {

@@ -1,6 +1,6 @@
 // The help centre: common questions, in plain words. Keep answers true to
 // how Buggle Learn works today, and update them when something changes.
-import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN } from "@/lib/features";
+import { ORGANISATIONS_OPEN, POINTS_COURSES_OPEN, STRICT_LESSON_ORDER } from "@/lib/features";
 
 export type HelpTopic = {
   id: string;
@@ -64,7 +64,9 @@ const TOPICS: HelpTopic[] = [
     questions: [
       {
         q: "Can I take lessons in any order?",
-        a: "Yes. Log in and choose any available Essentials lesson. The order shown is our recommendation. You don't need to finish the Essentials to start the Deep Dive: \"What is AI\" is open to everyone, and the other AI courses open after it.",
+        a: STRICT_LESSON_ORDER
+          ? "Essentials lessons open in order: pass a lesson's knowledge check to open the next one, and pass a module's final assessment to open the next module. Lessons you've passed stay open to revisit. You don't need to finish the Essentials to start the Deep Dive: \"What is AI\" is open to everyone, and the other AI courses open after it."
+          : "Yes. Log in and choose any available Essentials lesson. The order shown is our recommendation. You don't need to finish the Essentials to start the Deep Dive: \"What is AI\" is open to everyone, and the other AI courses open after it.",
       },
       {
         q: "I didn't pass a check. Can I try again?",

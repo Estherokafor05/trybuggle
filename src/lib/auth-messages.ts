@@ -13,7 +13,8 @@ const messages: Record<string, string> = {
   AGE_REQUIRED: "Buggle Learn is for people aged 15 and over. Tick the box to confirm your age.",
   MISSING_FIELDS: "Fill in every field.",
   PASSWORDS_DIFFER: "The two passwords don't match.",
-  TOO_MANY_REQUESTS: "Too many tries in a short time. Wait a minute, then try again.",
+  TOO_MANY_REQUESTS: "Too many tries from here in a short time. Wait 5 minutes, then try again.",
+  ACCOUNT_LOCKED: "Too many wrong passwords, so this account is paused for 15 minutes. Wait, or reset your password to get in now.",
   GOOGLE_UNAVAILABLE: "Google sign-in isn't available right now. Use your email and password, or try again later.",
   signup_disabled:
     "No Buggle Learn account uses this Google account yet. Create an account below. If you learned with Buggle Learn before, your progress comes with you.",
@@ -56,5 +57,7 @@ export const notices: Record<string, string> = {
   PHOTO_SAVED: "Your photo has been saved.",
   REMINDERS_ON: "Reminder emails are on.",
   REMINDERS_OFF: "Reminder emails are off. You'll still get emails you need, such as password resets.",
+  NEWSLETTER_ON: "You're subscribed to the newsletter. It comes every two weeks.",
+  NEWSLETTER_OFF: "The newsletter is off. You can turn it back on any time.",
   PHOTO_REMOVED: "Your photo has been removed. Your initials show instead.",
 };

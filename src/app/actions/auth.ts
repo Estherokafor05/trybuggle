@@ -2,12 +2,15 @@
 // Sign-up, login, password reset and sign-out. These run on the server, so the
 // forms work without JavaScript and the age check cannot be skipped.
 import { APIError } from "better-auth/api";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth, currentSession } from "@/auth";
 import { track } from "@/server/activity";
 import { safeReturnPath } from "@/lib/paths";
 import { forgetGuest } from "@/server/guest";
+import { db } from "@/server/database";
+import { NEWSLETTER_COOKIE } from "@/server/newsletter-optin";
+import { subscribeLearner } from "@/server/newsletter";
 
 function field(formData: FormData, name: string) {
   const value = formData.get(name);
@@ -57,6 +60,12 @@ export async function signUpWithEmailAction(formData: FormData) {
     redirect(page("/sign-up", returnTo, { error: "MISSING_FIELDS" }));
   if (password !== formData.get("confirmPassword"))
     redirect(page("/sign-up", returnTo, { error: "PASSWORDS_DIFFER" }));
+  const wantsNewsletter = formData.get("newsletter") === "yes";
+  // Sign-up with an email that already has an account answers like a new one and
+  // creates nothing; the box must never subscribe that existing account.
+  const existed = wantsNewsletter
+    ? Boolean((await db()`SELECT 1 FROM auth_user WHERE lower(email) = lower(${email}) LIMIT 1`).length)
+    : true;
   try {
     await auth.api.signUpEmail({
       body: { name: name.slice(0, 80), email, password, callbackURL: returnTo },
@@ -65,6 +74,13 @@ export async function signUpWithEmailAction(formData: FormData) {
   } catch (error) {
     await track("signup.failed", { email, details: { method: "Email and password", reason: errorCode(error) } });
     redirect(page("/sign-up", returnTo, { error: errorCode(error) }));
+  }
+  if (wantsNewsletter && !existed) {
+    const [created] = await db()<{ id: string }[]>`SELECT id FROM auth_user WHERE lower(email) = lower(${email}) LIMIT 1`;
+    if (created)
+      await subscribeLearner(created.id, "signup")
+        .then(() => track("newsletter.subscribed", { user: created.id, details: { source: "signup" } }))
+        .catch((error) => console.error("Could not record the newsletter choice", error));
   }
   redirect(page("/sign-up/check-email", returnTo));
 }
@@ -75,6 +91,9 @@ async function continueWithGoogle(formData: FormData, mode: "sign-in" | "sign-up
   const from = mode === "sign-up" ? "/sign-up" : "/sign-in";
   if (mode === "sign-up" && formData.get("age") !== "15-plus")
     redirect(page("/sign-up", returnTo, { error: "AGE_REQUIRED" }));
+  // The newsletter box rides along to Google and back; it only counts if Google creates a new account.
+  if (mode === "sign-up" && formData.get("newsletter") === "yes")
+    (await cookies()).set(NEWSLETTER_COOKIE, "yes", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 30 * 60 });
   let url: string | undefined;
   try {
     const result = await auth.api.signInSocial({

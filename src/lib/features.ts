@@ -24,3 +24,12 @@ export const POINTS_COURSES_OPEN = process.env.NEXT_PUBLIC_POINTS_COURSES === "o
  * NEXT_PUBLIC_CAREER_PLAYBOOK=open in Vercel for that environment and redeploy.
  */
 export const CAREER_PLAYBOOK_OPEN = process.env.NEXT_PUBLIC_CAREER_PLAYBOOK === "open";
+
+/**
+ * Whether Essentials lessons open in order: each lesson, and each module's
+ * final assessment, opens after the knowledge check before it is passed.
+ * Lessons a learner has already started stay open either way. On by default.
+ * To let learners open any lesson, set NEXT_PUBLIC_LESSON_ORDER=any in Vercel
+ * for that environment and redeploy.
+ */
+export const STRICT_LESSON_ORDER = process.env.NEXT_PUBLIC_LESSON_ORDER !== "any";

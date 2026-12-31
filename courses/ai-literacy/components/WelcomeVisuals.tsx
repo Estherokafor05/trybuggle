@@ -180,7 +180,8 @@ function Hello() {
         </Pop>
       ))}
       <Pop delay={1.1}>
-        <text x="200" y="282" textAnchor="middle" fontSize="34" fontWeight="700" fill={C.navy} fontFamily="var(--font-display)" letterSpacing="-0.5">
+        <rect x="104" y="238" width="192" height="44" rx="22" fill={C.white} stroke={C.navy} strokeWidth="2" />
+        <text x="200" y="268" textAnchor="middle" fontSize="26" fontWeight="700" fill={C.navy} fontFamily="var(--font-display)" letterSpacing="-0.3">
           Buggle Learn
         </text>
       </Pop>
@@ -600,6 +601,8 @@ function ByTheEnd({ shown }: { shown: boolean[] }) {
   return (
     <Svg label="Three rising steps of confidence, with a learner reaching the top.">
       <Backdrop />
+      {/* Every step is there from the start, faint, and fills in as it's spoken,
+          so the slide never opens on an empty circle. */}
       {steps.map(([x, y, h, fill], i) =>
         shown[i] ? (
           <g key={i}>
@@ -609,7 +612,9 @@ function ByTheEnd({ shown }: { shown: boolean[] }) {
               <path d={`M${x + 42} ${y + 30}l6 6l11 -12`} stroke={C.white} strokeWidth="4" fill="none" strokeLinecap="round" />
             </Pop>
           </g>
-        ) : null,
+        ) : (
+          <rect key={i} x={x} y={y} width="100" height={h} rx="10" fill={fill} fillOpacity=".45" stroke={C.navy} strokeOpacity=".3" strokeWidth="2.5" strokeDasharray="7 6" />
+        ),
       )}
       {shown.map((on, i) =>
         on && (i === shown.lastIndexOf(true)) ? (

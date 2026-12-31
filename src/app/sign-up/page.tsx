@@ -90,6 +90,13 @@ export default async function SignUpPage({
           <input type="checkbox" name="age" value="15-plus" required className="mt-1 size-5 shrink-0 accent-brand" />
           I am 15 or over
         </label>
+        <label className="-mt-2 flex min-h-11 cursor-pointer items-start gap-3 leading-relaxed text-ink">
+          <input type="checkbox" name="newsletter" value="yes" className="mt-1 size-5 shrink-0 accent-brand" />
+          <span>
+            Send me the Buggle Learn newsletter
+            <span className="block text-sm text-muted">One real AI story and one safety habit, every two weeks. Stop any time.</span>
+          </span>
+        </label>
         {googleAuthConfigured && (
           <>
             <button type="submit" formAction={signUpWithGoogleAction} formNoValidate className={secondaryButton}>

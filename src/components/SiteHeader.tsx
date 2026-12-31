@@ -19,6 +19,12 @@ const NAV: { href: string; label: MessageKey; match: (path: string) => boolean }
   { href: "/dashboard", label: "nav.myLearning", match: (p) => p === "/dashboard" },
 ];
 
+// Who was signed in on the last page, so the next page's header starts from it
+// instead of blank. Without it, "My learning" and the learner's name vanish for
+// a moment on every page change and the tabs jump sideways.
+type Account = { name: string; image: string | null };
+let lastAccount: Account | null | undefined;
+
 export function SiteHeader({ signUpReturnTo }: { signUpReturnTo?: string } = {}) {
   const pathname = usePathname() ?? "/";
   const t = useT();
@@ -30,7 +36,13 @@ export function SiteHeader({ signUpReturnTo }: { signUpReturnTo?: string } = {})
   // Read the session in the browser so public pages can stay static.
   // Re-checked on every navigation, so the header updates after signing out.
   // undefined while checking, so "Log in" does not flash for signed-in learners.
-  const [account, setAccount] = useState<{ name: string; image: string | null } | null | undefined>(undefined);
+  const [account, setAccountState] = useState<Account | null | undefined>(lastAccount);
+  const setAccount = (next: Account | null | ((a: Account | null | undefined) => Account | null | undefined)) =>
+    setAccountState((a) => {
+      const value = typeof next === "function" ? next(a) : next;
+      lastAccount = value;
+      return value;
+    });
   useEffect(() => {
     let alive = true;
     fetch("/api/auth/get-session", { cache: "no-store" })

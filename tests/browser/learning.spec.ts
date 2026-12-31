@@ -567,6 +567,8 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
     await expect(guestPage.getByRole("heading", { name: "Log in", level: 1 })).toBeVisible();
   }
   await signIn(guest);
+  // Lessons open in order: pass Lesson 1 so Lesson 2 opens.
+  await passUpTo(guest, "ai-foundations", "ai-in-your-day");
   await guestPage.goto(lesson("ai-in-your-day"));
   await expect(guestPage.getByRole("link", { name: /Start Lesson 3/ })).toHaveAttribute("href", lesson("before-chatgpt"));
   await guest.close();
@@ -577,6 +579,7 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
   ]) {
     const context = await browser.newContext({ viewport });
     await signIn(context);
+    await passUpTo(context, "ai-foundations", "before-chatgpt");
     const page = await context.newPage();
     await page.goto(lesson("before-chatgpt"));
     await expect(
@@ -644,7 +647,12 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
     expect(results.violations).toEqual([]);
 
     await page.getByRole("link", { name: "Take the knowledge check →" }).click();
-    await page.getByRole("button", { name: "Open the knowledge check" }).click();
+
+    // The link opens the check by itself: no second button to press.
+
+    await expect(page.locator("#knowledge-check input[type=radio]").first()).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Open the knowledge check" })).toHaveCount(0);
     const questions = assessmentBank["before-chatgpt"];
     expect(questions).toHaveLength(5);
     for (const q of questions)
@@ -662,7 +670,7 @@ test("Lesson 3 needs an account, then both routes, every activity and the check 
   await reader.close();
 });
 
-test("Lessons 4 and 5: open from the start, every activity and accessibility", async ({
+test("Lessons 4 and 5: locked until earlier checks pass, every activity and accessibility", async ({
   browser,
 }) => {
   for (const viewport of [
@@ -673,9 +681,16 @@ test("Lessons 4 and 5: open from the start, every activity and accessibility", a
     await signIn(context);
     const page = await context.newPage();
 
-    // Knowledge checks don't lock later lessons: Lesson 4 and its check open straight away.
+    // Lessons open in order: Lesson 4 is locked until Lessons 1 to 3 are passed.
+    await page.goto(lesson("ai-or-software"));
+    await expect(page.getByRole("heading", { name: "Lesson 4: AI or Ordinary Software?", level: 1 })).toBeVisible();
+    await expect(page.getByText("Not open yet")).toBeVisible();
+    await expect(page.getByRole("link", { name: /Go to Lesson 1/ })).toHaveAttribute("href", `${lesson()}#knowledge-check`);
+    await expect(page.locator("video")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     const early = await context.request.get(`${base}/api/assessments/ai-or-software`);
-    expect(early.status()).toBe(200);
+    expect(early.status()).toBe(403);
     await passUpTo(context, "ai-foundations", "ai-or-software");
 
     // Lesson 4: Step into Daniel's reception
@@ -762,7 +777,12 @@ test("Lessons 4 and 5: open from the start, every activity and accessibility", a
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await page.getByRole("link", { name: "Take the knowledge check →" }).click();
-    await page.getByRole("button", { name: "Open the knowledge check" }).click();
+
+    // The link opens the check by itself: no second button to press.
+
+    await expect(page.locator("#knowledge-check input[type=radio]").first()).toBeVisible();
+
+    await expect(page.getByRole("button", { name: "Open the knowledge check" })).toHaveCount(0);
     for (const q of assessmentBank["what-ai-can-do"])
       await expect(page.locator(`input[name="${q.id}"]`)).toHaveCount(q.options.length);
     await trackGuest(context);
@@ -770,15 +790,18 @@ test("Lessons 4 and 5: open from the start, every activity and accessibility", a
   }
 });
 
-test("Module 1 final assessment: open from the start, then the module is complete", async ({ browser }) => {
+test("Module 1 final assessment: locked until the lessons, then the module is complete", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const id = await signIn(context);
   const page = await context.newPage();
   const final = moduleAssessmentBank["ai-foundations"];
   expect(final).toHaveLength(8);
 
-  // Open before any lesson check is passed.
-  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(200);
+  // Locked until every lesson check is passed.
+  await page.goto("/modules/ai-foundations/final-assessment");
+  await expect(page.getByRole("heading", { name: "Module 1 final assessment", level: 1 })).toBeVisible();
+  await expect(page.getByText("Not open yet")).toBeVisible();
+  expect((await context.request.get(`${base}/api/modules/ai-foundations/final-assessment`)).status()).toBe(403);
   await passUpTo(context, "ai-foundations", "what-ai-can-do");
 
   // Not complete yet: the last lesson check isn't passed.
@@ -1407,7 +1430,8 @@ test("first-time journey: two ways in, then a returning learner is offered to co
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.getByRole("link", { name: /New to AI\?/ })).toHaveAttribute("href", "/welcome");
-    await expect(page.getByRole("link", { name: /Already use AI\?/ })).toHaveAttribute("href", "/modules/talking-to-ai");
+    // Hidden while lessons open in order: Module 2 would only show locked lessons.
+    await expect(page.getByRole("link", { name: /Already use AI\?/ })).toHaveCount(0);
     await expect(page.getByText("Continue where you left off")).toHaveCount(0);
     await expect(page.locator("main h2").first()).toHaveText("Start here");
     await expect(page.getByRole("link", { name: /Log in to start Lesson 1$/ })).toContainText("5 questions · 4 correct to pass");
@@ -1549,7 +1573,7 @@ test("the dashboard shows where the learner is, time to the next certificate and
     await expect(page.getByText("Time to your Essentials certificate")).toBeVisible();
     await expect(page.getByText("0 of 23", { exact: true })).toBeVisible();
     await expect(page.getByText("Your knowledge check results will show here.")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Ready to start");
+    await expect(page.getByRole("link", { name: /Talking to AI/ }).locator("..").locator("..")).toContainText("Locked");
 
     await passUpTo(context, "ai-foundations", "before-chatgpt");
     await page.reload();
@@ -2519,6 +2543,8 @@ test("prices: the public page shows what's free and what's paid, and Settings li
     await page.goto("/pricing");
     await expect(page.getByRole("heading", { name: /Free for everyone/ })).toBeVisible();
     await expect(page.getByText("Opening soon").first()).toBeVisible();
+    // No offer is mentioned while nothing can be bought.
+    await expect(page.getByText(/off your first purchase/)).toHaveCount(0);
     await sql`UPDATE learner_prices SET amount = CASE code WHEN 'course' THEN 2900 WHEN 'all_month' THEN 999 ELSE 7900 END, active = true`;
     await page.reload();
     await expect(page.getByText("$29.00", { exact: true })).toBeVisible();
@@ -2683,7 +2709,7 @@ test("invites and points: a learner shares their link, a friend signs up with it
     await expect(fpage.getByText(/Test invited you to Buggle Learn/)).toBeVisible();
     await fpage.getByLabel("I am 15 or over").check();
     await fpage.getByLabel("Name", { exact: true }).fill("Femi Friend");
-    await fpage.getByLabel("Email").fill(friendEmail);
+    await fpage.getByLabel("Email", { exact: true }).fill(friendEmail);
     await fpage.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await fpage.getByLabel("Type your password again").fill(PASSWORD);
     await fpage.getByRole("button", { name: "Create my account" }).click();
@@ -2851,11 +2877,12 @@ test("reminder emails: switch them off in Settings, or from the link in a remind
   const box = emails.getByRole("checkbox", { name: /Reminder emails/ });
   await expect(box).toBeChecked();
   await box.uncheck();
-  await emails.getByRole("button", { name: "Save" }).click();
+  // The Emails section has a form each for reminders and the newsletter: save the reminders one.
+  await box.locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(/Reminder emails are off/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ })).not.toBeChecked();
   await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).check();
-  await page.getByRole("region", { name: "Emails" }).getByRole("button", { name: "Save" }).click();
+  await page.getByRole("region", { name: "Emails" }).getByRole("checkbox", { name: /Reminder emails/ }).locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Reminder emails are on.")).toBeVisible();
 
   // The link in a reminder works without logging in, but only after pressing the button.
@@ -2945,7 +2972,7 @@ test("organisations are easy to find: the switch at the top, and a choice on sig
   const email = `qa-org-owner-${randomUUID()}@example.com`;
   await page.getByLabel("I am 15 or over").check();
   await page.getByLabel("Name", { exact: true }).fill("Ola Owner");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Type your password again").fill(PASSWORD);
   await page.getByRole("button", { name: "Create my account" }).click();
@@ -2996,4 +3023,78 @@ test("password boxes have an eye button to show and hide the password", async ({
   await expect(box).toHaveAttribute("type", "password");
   await expect(box).toHaveValue("my-secret-words");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("test team fixes: invite link, header, welcome slides", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  await signIn(context);
+  const page = await context.newPage();
+
+  // Astha, Jovita and Chinmay: the invite link stays inside its card on a laptop.
+  await page.goto("/dashboard");
+  const card = page.locator('[aria-labelledby="invite-title"]');
+  await card.scrollIntoViewIfNeeded();
+  const [c, l] = await Promise.all([card.boundingBox(), page.locator('code[aria-label="My invite link"]').boundingBox()]);
+  expect(l!.x + l!.width).toBeLessThanOrEqual(c!.x + c!.width);
+
+  // Astha: "My learning" stays in the top bar while changing page.
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: boolean[] };
+    w.seen = [];
+    new MutationObserver(() => w.seen.push(!!document.querySelector('nav[aria-label="Main navigation"] a[href="/dashboard"]'))).observe(document.body, { subtree: true, childList: true });
+  });
+  await page.getByRole("navigation", { name: "Main navigation" }).first().getByRole("link", { name: "All modules" }).click();
+  await expect(page).toHaveURL(`${base}/curriculum`);
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen.includes(false))).toBe(false);
+
+  // Jovita: the welcome slides keep the same height, and the bars jump to a part.
+  await page.goto("/welcome");
+  const ready = page.getByRole("heading", { name: /first lesson is ready/ });
+  const parts = page.getByRole("button", { name: /^Part \d+:/ });
+  await expect(parts).toHaveCount(11);
+  const tops = new Set<number>();
+  for (const i of [0, 4, 8, 10]) {
+    await parts.nth(i).click();
+    await page.evaluate(() => document.querySelector("audio")?.pause());
+    await expect(parts.nth(i)).toHaveAttribute("aria-current", "step");
+    tops.add(Math.round((await ready.boundingBox())!.y));
+  }
+  expect(tops.size).toBe(1);
+  await context.close();
+});
+
+test("newsletter: visitors confirm by email, signed-in learners subscribe in one click", async ({ browser }) => {
+  // A visitor: an email box in the footer, then "check your inbox" (nothing is subscribed yet).
+  const visitor = await browser.newContext();
+  const page = await visitor.newPage();
+  await page.goto("/curriculum");
+  const box = page.getByRole("region", { name: "The Buggle Learn newsletter" });
+  await box.getByLabel("Your email address").fill(`news-${Date.now()}@example.com`);
+  await box.getByRole("button", { name: "Subscribe" }).click();
+  await expect(box.getByText("Check your inbox and confirm to finish.")).toBeVisible();
+
+  // The sign-up page offers it, unticked.
+  await page.goto("/sign-up");
+  await expect(page.getByRole("checkbox", { name: /Send me the Buggle Learn newsletter/ })).not.toBeChecked();
+  await visitor.close();
+
+  // A signed-in learner: one click, then it shows as subscribed, and Settings agrees.
+  const context = await browser.newContext();
+  await signIn(context);
+  const me = await context.newPage();
+  await me.goto("/curriculum");
+  const footer = me.getByRole("region", { name: "The Buggle Learn newsletter" });
+  await footer.getByRole("button", { name: "Get the newsletter" }).click();
+  await expect(footer.getByText("You're subscribed")).toBeVisible();
+  await me.goto("/account#emails");
+  const toggle = me.getByRole("checkbox", { name: /The Buggle Learn newsletter/ });
+  await expect(toggle).toBeChecked();
+  // Turning it off in Settings.
+  await toggle.uncheck();
+  await toggle.locator("xpath=ancestor::form").getByRole("button", { name: "Save" }).click();
+  await expect(me.getByText("The newsletter is off.")).toBeVisible();
+  await me.goto("/curriculum");
+  await expect(me.getByRole("region", { name: "The Buggle Learn newsletter" }).getByRole("button", { name: "Get the newsletter" })).toBeVisible();
+  await context.close();
 });

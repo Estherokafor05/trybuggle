@@ -208,6 +208,28 @@ export async function mediaFile(id: string) {
   };
 }
 
+/**
+ * The Deep Dive course a file belongs to when the file is used only in paid
+ * chapters (so it should go only to learners who have the course), or null.
+ * Files used in a free chapter, or in any other kind of course, stay open.
+ */
+export async function paidOnlyCourse(id: string) {
+  const [row] = await db()`
+    WITH chapters AS (
+      SELECT s.id, row_number() OVER (ORDER BY s.position) - 1 AS n
+      FROM course_sections s WHERE s.course_id = (SELECT course_id FROM course_media WHERE id = ${id})
+    )
+    SELECT c.id, c.kind, c.free_chapters,
+      (SELECT min(ch.n) FROM chapters ch JOIN course_items i ON i.section_id = ch.id
+         JOIN content_blocks k ON k.item_id = i.id
+        WHERE strpos(k.data::text, ${id}) > 0) AS first_chapter
+    FROM course_media m JOIN courses c ON c.id = m.course_id WHERE m.id = ${id}`;
+  if (!row || row.kind !== "deep_dive") return null;
+  const first = row.first_chapter === null ? null : Number(row.first_chapter);
+  if (first !== null && first < Number(row.free_chapters)) return null;
+  return row.id as string;
+}
+
 /** A byte range of a file kept in the database (for seeking in audio and video). */
 export async function mediaBytes(id: string, start?: number, end?: number) {
   const sql = db();

@@ -61,12 +61,27 @@ export function AnalyticsChoiceControl() {
         {choice === "yes" ? "You have agreed to share usage data." : choice === "no" ? "You have said no to sharing usage data." : "You have not chosen yet."}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" disabled={choice === "yes"} onClick={() => set("yes")} className="inline-flex min-h-11 items-center rounded-full bg-navy px-4 text-sm font-semibold text-white disabled:opacity-50">
-          Share usage data
-        </button>
-        <button type="button" disabled={choice === "no"} onClick={() => set("no")} className="inline-flex min-h-11 items-center rounded-full border border-line px-4 text-sm font-semibold text-navy disabled:opacity-50">
-          Don&apos;t share
-        </button>
+        {(
+          [
+            ["yes", "Share usage data"],
+            ["no", "Don't share"],
+          ] as const
+        ).map(([value, label]) => (
+          // The chosen option is filled and ticked; the other is an outline button.
+          <button
+            key={value}
+            type="button"
+            aria-pressed={choice === value}
+            onClick={() => set(value)}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${
+              choice === value ? "bg-navy text-white" : "border border-line bg-white text-navy hover:bg-lavender"
+            }`}
+          >
+            {choice === value && <span aria-hidden="true">✓</span>}
+            {label}
+            {choice === value && <span className="sr-only"> (chosen)</span>}
+          </button>
+        ))}
       </div>
     </div>
   );

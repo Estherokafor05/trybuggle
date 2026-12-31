@@ -1,7 +1,7 @@
 "use client";
 import { Buggle } from "@/components/Buggle";
 import { POINTS } from "@/lib/points";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AskBuggle } from "./AskBuggle";
 type Question = {
   id: string;
@@ -88,6 +88,18 @@ export function KnowledgeCheck({
       setBusy(false);
     }
   }
+  // Coming from "Take the knowledge check" (for example in the text version)
+  // lands on #knowledge-check: open it, so there's no second button to press.
+  useEffect(() => {
+    const openFromLink = () => {
+      if (window.location.hash === "#knowledge-check") void load();
+    };
+    openFromLink();
+    window.addEventListener("hashchange", openFromLink);
+    return () => window.removeEventListener("hashchange", openFromLink);
+    // load is recreated each render; this only needs to run once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
