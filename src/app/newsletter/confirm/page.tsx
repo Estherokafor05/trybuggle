@@ -38,7 +38,7 @@ export default async function NewsletterConfirmPage({
             <>
               <h1 className="text-3xl font-bold">You&apos;re subscribed</h1>
               <p className="mt-3 leading-relaxed text-ink">
-                The next edition comes to your inbox: one real AI story and one habit to stay safe, every two weeks. Every email has a link to
+                The next edition comes to your inbox: real AI stories, habits to stay safe, and Buggle Learn news. Every email has a link to
                 stop.
               </p>
               <p className="mt-5">
@@ -59,7 +59,7 @@ export default async function NewsletterConfirmPage({
             <>
               <h1 className="text-3xl font-bold">Confirm your newsletter</h1>
               <p className="mt-3 leading-relaxed text-ink">
-                One short email every two weeks: a real AI story, what would have caught it, and one habit to try. You can stop any time.
+                Real AI stories, what would have caught them, habits to try, and Buggle Learn news. You can stop any time.
               </p>
               <form action={confirmAction} className="mt-6">
                 <input type="hidden" name="t" value={t} />

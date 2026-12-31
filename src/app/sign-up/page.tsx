@@ -94,7 +94,7 @@ export default async function SignUpPage({
           <input type="checkbox" name="newsletter" value="yes" className="mt-1 size-5 shrink-0 accent-brand" />
           <span>
             Send me the Buggle Learn newsletter
-            <span className="block text-sm text-muted">One real AI story and one safety habit, every two weeks. Stop any time.</span>
+            <span className="block text-sm text-muted">Real AI stories, habits to stay safe, and Buggle Learn news. Stop any time.</span>
           </span>
         </label>
         {googleAuthConfigured && (

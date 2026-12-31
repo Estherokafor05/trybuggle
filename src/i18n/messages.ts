@@ -29,7 +29,7 @@ const en = {
   "footer.terms": "Terms",
   "footer.nav": "Footer navigation",
   "newsletter.title": "The Buggle Learn newsletter",
-  "newsletter.pitch": "One real AI story and one habit to stay safe, every two weeks. Stop any time.",
+  "newsletter.pitch": "Real AI stories, habits to stay safe, and Buggle Learn news. Stop any time.",
   "newsletter.oneClick": "Get the newsletter",
   "newsletter.subscribe": "Subscribe",
   "newsletter.working": "One moment…",

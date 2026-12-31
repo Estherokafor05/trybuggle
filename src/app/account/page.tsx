@@ -355,7 +355,7 @@ export default async function AccountPage({
                   <span>
                     <span className="block font-semibold text-ink">The Buggle Learn newsletter</span>
                     <span className="block text-sm text-muted">
-                      One real AI story and one habit to stay safe, every two weeks, sent to {session.user.email}.
+                      Real AI stories, habits to stay safe, and Buggle Learn news, sent to {session.user.email}.
                     </span>
                   </span>
                 </label>

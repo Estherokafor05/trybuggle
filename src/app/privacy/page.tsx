@@ -75,7 +75,7 @@ export default function PrivacyPage() {
               The newsletter, only if you ask for it: by ticking the box when you sign up, pressing
               Subscribe at the bottom of a page, or turning it on in Settings. If you aren&apos;t
               signed in, we first email you a link to confirm. We keep your email address and when
-              you said yes, and send one email every two weeks. Every edition has a link to stop,
+              you said yes. Every edition has a link to stop,
               and you can also turn it off in Settings.
             </li>
             <li>

@@ -179,7 +179,7 @@ export async function subscribeVisitor(email: string, origin: string, ip: string
     subject: "Confirm your Buggle Learn newsletter",
     heading: "One click to confirm",
     message:
-      "Someone (we hope you) asked for the Buggle Learn newsletter: one short email every two weeks with a real AI story and one habit to stay safe. Press the button to confirm. If it wasn't you, ignore this email and you won't hear from us.",
+      "Someone (we hope you) asked for the Buggle Learn newsletter: real AI stories, habits to stay safe, and Buggle Learn news. Press the button to confirm. If it wasn't you, ignore this email and you won't hear from us.",
     action: { label: "Yes, send me the newsletter", url: `${origin}/newsletter/confirm?t=${encodeURIComponent(token)}` },
   });
   return { ok: true as const };
