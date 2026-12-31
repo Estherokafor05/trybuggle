@@ -57,5 +57,7 @@ export const notices: Record<string, string> = {
   PHOTO_SAVED: "Your photo has been saved.",
   REMINDERS_ON: "Reminder emails are on.",
   REMINDERS_OFF: "Reminder emails are off. You'll still get emails you need, such as password resets.",
+  NEWSLETTER_ON: "You're subscribed to the newsletter. It comes every two weeks.",
+  NEWSLETTER_OFF: "The newsletter is off. You can turn it back on any time.",
   PHOTO_REMOVED: "Your photo has been removed. Your initials show instead.",
 };

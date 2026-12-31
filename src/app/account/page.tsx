@@ -10,6 +10,7 @@ import {
   setLanguageAction,
   setLeaderboardAction,
   setRemindersAction,
+  setNewsletterAction,
   unlinkAction,
   updateNameAction,
 } from "@/app/actions/account";
@@ -36,6 +37,7 @@ import { myInvites } from "@/server/points";
 import { siteOrigin } from "@/server/site";
 import { InviteCard } from "@/components/rewards/InviteCard";
 import { remindersOn } from "@/server/reminders";
+import { newsletterStatus } from "@/server/newsletter";
 
 const button =
   "inline-flex min-h-11 items-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep";
@@ -98,11 +100,12 @@ export default async function AccountPage({
   const google = accounts.find((a) => a.providerId === "google");
   const [pref] = await db()`SELECT locale FROM learner_preferences WHERE learner_id = ${session.user.id}`.catch(() => []);
   const locale = isLocale(pref?.locale) ? pref.locale : DEFAULT_LOCALE;
-  const [hidden, purchases, tickets, reminders, invites, origin] = await Promise.all([
+  const [hidden, purchases, tickets, reminders, newsletter, invites, origin] = await Promise.all([
     hiddenFromLeaderboard(session.user.id).catch(() => false),
     myPurchases(session.user.id).catch(() => []),
     myTickets(session.user.id).catch(() => []),
     remindersOn(session.user.id).catch(() => true),
+    newsletterStatus(session.user.id).catch(() => null),
     myInvites(session.user.id).catch(() => null),
     siteOrigin().catch(() => "https://www.bugglelearn.com"),
   ]);
@@ -330,7 +333,7 @@ export default async function AccountPage({
               </div>
             </Section>
 
-            <Section id="emails" title="Emails" intro="Emails you need, such as password resets and replies to your support requests, always come. Reminders are up to you.">
+            <Section id="emails" title="Emails" intro="Emails you need, such as password resets and replies to your support requests, always come. Reminders and the newsletter are up to you.">
               {message("emails")}
               <form action={setRemindersAction} className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-canvas p-4">
                 <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3">
@@ -339,6 +342,20 @@ export default async function AccountPage({
                     <span className="block font-semibold text-ink">Reminder emails</span>
                     <span className="block text-sm text-muted">
                       A short nudge if you stop partway through a course, or when your certificate is ready. At most one every two weeks.
+                    </span>
+                  </span>
+                </label>
+                <button type="submit" className={outlineButton}>
+                  Save
+                </button>
+              </form>
+              <form action={setNewsletterAction} className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-canvas p-4">
+                <label className="flex min-h-11 flex-1 cursor-pointer items-start gap-3">
+                  <input type="checkbox" name="newsletter" defaultChecked={newsletter === "subscribed"} className="mt-1 size-5 shrink-0 accent-brand" />
+                  <span>
+                    <span className="block font-semibold text-ink">The Buggle Learn newsletter</span>
+                    <span className="block text-sm text-muted">
+                      One real AI story and one habit to stay safe, every two weeks, sent to {session.user.email}.
                     </span>
                   </span>
                 </label>

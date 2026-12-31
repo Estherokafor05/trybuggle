@@ -18,6 +18,8 @@ import { touchLastSeen, track } from "@/server/activity";
 import { legacyGoogleLearnerId, moveLearnerData, type Sql } from "@/server/identity";
 import { origin } from "@/server/request-origin";
 import { clearLock, isLocked, recordFailure } from "@/server/sign-in-lock";
+import { NEWSLETTER_COOKIE } from "@/server/newsletter-optin";
+import { onEmailVerified, subscribeLearner } from "@/server/newsletter";
 
 /** How someone signed in, in plain words, from the Better Auth endpoint that ran. */
 function signInMethod(path: string | undefined) {
@@ -171,6 +173,10 @@ export const auth = betterAuth({
   emailVerification: {
     sendOnSignUp: true,
     autoSignInAfterVerification: true,
+    // Ticked the newsletter box at sign-up: add them to the mailing list now their email is real.
+    async afterEmailVerification(user) {
+      await onEmailVerified(user.id).catch((error) => console.error("Newsletter after verification failed", error));
+    },
     async sendVerificationEmail({ user, url }) {
       await sendAccountEmail({
         to: user.email,
@@ -201,6 +207,14 @@ export const auth = betterAuth({
             sql.query("INSERT INTO learners(id) VALUES($1) ON CONFLICT DO NOTHING", [user.id]).then(() => undefined),
           );
           await track("account.created", { user: user.id, details: { method: signInMethod(context?.path) } });
+          // Ticked the newsletter box, then continued with Google: this new account said yes.
+          const cookieHeader = context?.request?.headers.get("cookie") ?? context?.headers?.get("cookie");
+          if (cookieValue(cookieHeader, NEWSLETTER_COOKIE) === "yes") {
+            await subscribeLearner(user.id, "signup")
+              .then(() => track("newsletter.subscribed", { user: user.id, details: { source: "signup" } }))
+              .catch((error) => console.error("Could not record the newsletter choice", error));
+            context?.setCookie(NEWSLETTER_COOKIE, "", { path: "/", maxAge: 0 });
+          }
           // Signed up through a friend's invite link: remember who invited them.
           const invite = cookieValue(context?.request?.headers.get("cookie") ?? context?.headers?.get("cookie"), INVITE_COOKIE);
           if (invite) {

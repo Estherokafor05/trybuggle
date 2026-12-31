@@ -28,6 +28,17 @@ const en = {
   "footer.privacy": "Privacy",
   "footer.terms": "Terms",
   "footer.nav": "Footer navigation",
+  "newsletter.title": "The Buggle Learn newsletter",
+  "newsletter.pitch": "One real AI story and one habit to stay safe, every two weeks. Stop any time.",
+  "newsletter.oneClick": "Get the newsletter",
+  "newsletter.subscribe": "Subscribe",
+  "newsletter.working": "One moment…",
+  "newsletter.subscribed": "You're subscribed",
+  "newsletter.manage": "Manage",
+  "newsletter.checkInbox": "Check your inbox and confirm to finish.",
+  "newsletter.emailLabel": "Your email address",
+  "newsletter.emailPlaceholder": "Your email address",
+  "newsletter.error": "Something went wrong. Please try again.",
 };
 
 export type MessageKey = keyof typeof en;

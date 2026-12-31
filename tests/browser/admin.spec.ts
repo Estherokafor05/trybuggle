@@ -34,7 +34,13 @@ test.afterAll(async () => {
 });
 
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-const axe = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+// The pointer is moved away first: a link left under it after a click is caught
+// mid hover-animation, which isn't the colour anyone reads.
+const axe = async (page: Page) => {
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(250);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+};
 
 test("admins are separate, set up with an authenticator app, and can change check settings and invite others", async ({ browser }) => {
   test.setTimeout(120_000);
